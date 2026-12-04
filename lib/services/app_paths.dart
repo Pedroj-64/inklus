@@ -44,6 +44,9 @@ abstract final class AppPaths {
   static Future<File> file(String name) async => File('${(await root()).path}/$name');
 
   static Future<Directory> images() => dir('images');
+
+  /// Adjuntos de documentos, hojas y libros (EPUB…), ver `Note.attachments`.
+  static Future<Directory> files() => dir('files');
   static Future<Directory> audio(String noteId) => dir('audio/${safeFileName(noteId) ?? '_'}');
   static Future<Directory> pdfImports() => dir('pdf_imports');
   static Future<Directory> templates() => dir('templates');

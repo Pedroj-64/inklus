@@ -237,7 +237,7 @@ class ExportService {
 
     // Trazos.
     for (final stroke in page.strokes) {
-      final outline = StrokeEngine.outlineFor(stroke);
+      for (final outline in StrokeEngine.outlinesFor(stroke)) {
       if (outline.length < 3) continue;
 
       final color = StrokeEngine.paintColor(stroke);
@@ -257,6 +257,7 @@ class ExportService {
         '  <path d="$pathData" fill="$hexColor" '
         'opacity="${opacity.toStringAsFixed(2)}" />',
       );
+      }
     }
 
     buffer.writeln('</svg>');

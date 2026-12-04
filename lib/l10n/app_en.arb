@@ -1296,5 +1296,322 @@
         "type": "int"
       }
     }
-  }
+  },
+  "commonDelete": "Delete",
+  "docAutoColor": "Automatic",
+  "docBlockMenu": "Block options",
+  "docBullets": "Bulleted list",
+  "docChecklist": "Checklist",
+  "docClearFormat": "Clear formatting",
+  "docCode": "Code",
+  "docDeleteBlock": "Delete block",
+  "docEmptyLineHint": "Type, or use # for a heading and - for a list",
+  "docFind": "Find",
+  "docFindNext": "Next",
+  "docFindNone": "Not found",
+  "docFont": "Font",
+  "docH1": "Heading 1",
+  "docH2": "Heading 2",
+  "docH3": "Heading 3",
+  "docImageFull": "Full width",
+  "docImageMedium": "Medium",
+  "docImageSmall": "Small",
+  "docIndent": "Increase indent",
+  "docInsert": "Insert",
+  "docInsertDivider": "Divider",
+  "docInsertImage": "Image",
+  "docInsertTable": "Table",
+  "docMoveDown": "Move down",
+  "docMoveUp": "Move up",
+  "docNormal": "Normal text",
+  "docNumbered": "Numbered list",
+  "docOutdent": "Decrease indent",
+  "docPlainText": "Text (.txt)",
+  "docQuote": "Quote",
+  "docReplaceAll": "Replace all",
+  "docReplaced": "Replacements: {count}",
+  "@docReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docReplaceWith": "Replace with",
+  "docSettings": "Document settings",
+  "docStartHint": "Start writing…",
+  "docStyle": "Paragraph style",
+  "docTableAddCol": "Column",
+  "docTableAddRow": "Row",
+  "docTableDelCol": "Column",
+  "docTableDelRow": "Row",
+  "docTextColor": "Text color",
+  "docTextSize": "Text size: {size}",
+  "@docTextSize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "docWordCount": "Words: {count}",
+  "@docWordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graphAddExpr": "Add expression",
+  "graphColor": "Color",
+  "graphDone": "Done",
+  "graphEdit": "Edit graph",
+  "graphExprHint": "Another expression",
+  "graphGrid": "Grid",
+  "graphHelp": "Examples: y = 2x + 1 · f(x) = sin(x) · x^2 + y^2 = 9 · y <= x^2 · g(x) = f(x) + a. Loose letters (a, b, k…) become sliders. Drag the graph to move it and pinch to zoom.",
+  "graphInsert": "Function graph",
+  "graphNo3d": "3D graphs are not available yet",
+  "graphParameters": "Parameters",
+  "graphResetView": "Reset view",
+  "graphTitle": "Graph",
+  "graphUnreadable": "This expression is not understood",
+  "graphZoomIn": "Zoom in",
+  "graphZoomOut": "Zoom out",
+  "sheetCut": "Cut",
+  "sheetCopied": "Copied",
+  "sheetColWidth": "Width of column {col}",
+  "@sheetColWidth": {
+    "placeholders": {
+      "col": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetCutAction": "Cut",
+  "sheetCopyAction": "Copy",
+  "sheetPasteAction": "Paste",
+  "sheetClear": "Clear contents",
+  "sheetRowAbove": "Insert row above",
+  "sheetRowBelow": "Insert row below",
+  "sheetRowDelete": "Delete row",
+  "sheetColLeft": "Insert column left",
+  "sheetColRight": "Insert column right",
+  "sheetColDelete": "Delete column",
+  "sheetFillDown": "Fill down",
+  "sheetFillRight": "Fill right",
+  "sheetSortAsc": "Sort A → Z",
+  "sheetSortDesc": "Sort Z → A",
+  "sheetColWidthAction": "Column width…",
+  "sheetRenameTab": "Rename sheet",
+  "sheetDeleteTab": "Delete this sheet?",
+  "sheetTabName": "Sheet {n}",
+  "@sheetTabName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAddTab": "New sheet",
+  "sheetChartSelectFirst": "Select the data first (press and hold, then drag)",
+  "sheetChartBar": "Bars",
+  "sheetChartLine": "Lines",
+  "sheetChartPie": "Pie",
+  "sheetChartTitle": "Chart title",
+  "sheetFormulaHint": "Value or formula, e.g. =SUM(A1:A5)",
+  "sheetFill": "Fill color",
+  "sheetNumberFormat": "Number format",
+  "sheetFmtAuto": "Automatic",
+  "sheetFmtNumber": "Number (1,234.50)",
+  "sheetFmtCurrency": "Currency ($)",
+  "sheetFmtText": "Text",
+  "sheetLessDecimals": "Fewer decimals",
+  "sheetMoreDecimals": "More decimals",
+  "sheetAutoSum": "AutoSum",
+  "sheetFreeze": "Freeze first row",
+  "sheetInsertChart": "Insert chart",
+  "sheetCellActions": "More cell actions",
+  "bookAddNote": "Add note",
+  "bookEditNote": "Edit note",
+  "bookRemoveHighlight": "Remove highlight",
+  "bookNoteTitle": "Highlight note",
+  "bookChapterN": "Chapter {n}",
+  "@bookChapterN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bookNoNotes": "No highlights or bookmarks yet.\nSelect text and choose “Highlight”.",
+  "bookSearch": "Search in book",
+  "bookNoResults": "No results",
+  "bookTextSize": "Text size",
+  "bookLineHeight": "Line spacing",
+  "bookThemePaper": "Paper",
+  "bookThemeSepia": "Sepia",
+  "bookThemeNight": "Night",
+  "bookContents": "Contents",
+  "bookBookmark": "Bookmark",
+  "bookNotes": "Highlights and bookmarks",
+  "bookReadingSettings": "Reading settings",
+  "bookOpenFailed": "Couldn’t open the book. The file may be damaged or DRM-protected.",
+  "bookPrevChapter": "Previous chapter",
+  "bookNextChapter": "Next chapter",
+  "bookHighlight": "Highlight",
+  "kindInk": "Handwriting",
+  "kindDocument": "Document",
+  "kindSheet": "Spreadsheet",
+  "kindBook": "Book (EPUB)",
+  "kindInkHint": "Pages for your stylus: notes, drawings and PDFs",
+  "kindDocumentHint": "Formatted text, headings, lists, tables and graphs",
+  "kindSheetHint": "Cells, formulas and charts (opens and saves Excel)",
+  "kindBookHint": "Read an EPUB with highlights, notes and bookmarks",
+  "importAnyTitle": "Import files",
+  "importAnyHint": "PDF, Word, Excel, CSV, EPUB, Markdown, Xournal++, images…",
+  "importAnyDone": "{n, plural, =1{1 note imported} other{{n} notes imported}}",
+  "@importAnyDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importAnyNotebooks": "{n, plural, =1{1 notebook added} other{{n} notebooks added}}",
+  "@importAnyNotebooks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importAnyFailed": "Couldn’t read: {files}",
+  "@importAnyFailed": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSectionModules": "Study modules",
+  "moduleDocumentHint": "Write like in Word or Google Docs",
+  "moduleSheetHint": "Tables with formulas and charts",
+  "moduleBookHint": "EPUB reader with highlights",
+  "moduleMath": "Math",
+  "moduleMathHint": "Math sheet and graphs: arithmetic, equations, derivatives and integrals",
+  "migrateTitle": "Move from another app",
+  "migrateSubtitle": "Bring your notes from GoodNotes, Notability, KiloNotes, Samsung Notes and more",
+  "migrateNotebookName": "Imported",
+  "migrateHowTitle": "How it works",
+  "migrateHowBody": "Export your notes from the other app (see how below) and pick all the files here at once. Inklus recognises each one by its content and creates an “Imported” notebook: PDFs are ready to write on, Word files become editable documents, Excel files spreadsheets and EPUBs books.",
+  "migrateChooseFiles": "Choose files",
+  "migrateByApp": "Step by step for your app",
+  "migrateGoodNotes": "1. In GoodNotes, open the notebook and tap Share → Export.\n2. Choose PDF (include the pages you want).\n3. Save it to Files or Drive and import it here: each page becomes a sheet you can keep writing on.",
+  "migrateNotability": "1. In Notability, swipe the note (or select several) and tap Share.\n2. Choose the PDF format.\n3. Save it and pick the file here.",
+  "migrateKiloNotes": "1. In KiloNotes, open the notebook and tap the ⋯ menu → Share/Export.\n2. Choose PDF (all pages).\n3. Save it to the device and import it here.",
+  "migrateSamsung": "1. In Samsung Notes, long-press the note and tap Share (or Save as file).\n2. Choose “PDF file” for handwritten notes or “Microsoft Word file” for text notes.\n3. Import it here: the PDF is ready to write on and the Word file becomes an editable document.",
+  "migrateGenericPdf": "Almost every handwriting app can export to PDF from Share or Export. Export each notebook as a PDF and pick them all here together.",
+  "migrateOneNote": "In OneNote: File → Export → Page or Section → PDF (for ink) or Word (.docx) for text. Then pick the files here.",
+  "migrateXournal": "Pick your .xopp or .xoj files directly: strokes arrive as editable ink (with pressure and colour), along with text and images.",
+  "migrateDocs": "In Google Docs: File → Download → Microsoft Word (.docx). In Word, save as .docx. They open as editable documents with headings, lists, tables and images.",
+  "migrateSheets": "In Google Sheets: File → Download → Microsoft Excel (.xlsx) or CSV. Tabs, values, formulas and bold text are kept.",
+  "migrateMarkdown": "Export your pages as Markdown (.md) — in Notion: ⋯ → Export → Markdown — and pick them here. Headings, lists, checkboxes and quotes become document formatting.",
+  "migrateEpub": "DRM-free EPUB books open in the reader with contents, highlights, notes and bookmarks. Books bought with DRM (Kindle, Google Play) can’t be opened outside their app.",
+  "selGraph": "Graph handwriting",
+  "docBigger": "Increase size",
+  "docSmaller": "Decrease size",
+  "docFontSize": "Font size",
+  "docFontSizeOther": "Other size…",
+  "docSuperscript": "Superscript",
+  "docSubscript": "Subscript",
+  "docMoreColors": "More colors (RGB)…",
+  "docFormatPainter": "Format painter",
+  "docLineSpacing": "Line spacing",
+  "docLineSpacingDefault": "Default",
+  "docLinkTitle": "Link",
+  "docLinkOpen": "Open link",
+  "docLinkEdit": "Edit link",
+  "docLinkRemove": "Remove link",
+  "docLinkSelectFirst": "Select the link text first",
+  "docLinkInvalid": "Invalid link (use http, https or an email)",
+  "docChangeCase": "Change case",
+  "docCaseSentence": "Sentence case",
+  "docCaseLower": "lowercase",
+  "docCaseUpper": "UPPERCASE",
+  "docCaseTitle": "Capitalize Each Word",
+  "docPageBreak": "Page break",
+  "docInsertSymbol": "Symbol",
+  "docInsertDate": "Today’s date",
+  "fontSearch": "Search {count} fonts",
+  "@fontSearch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fontCatAll": "All",
+  "fontCatSans": "Sans serif",
+  "fontCatSerif": "Serif",
+  "fontCatDisplay": "Display",
+  "fontCatHandwriting": "Handwriting",
+  "fontCatMono": "Monospace",
+  "fontCatDownloaded": "Downloaded",
+  "fontTapToDownload": "Tap to download",
+  "fontDownloadFailed": "Couldn’t download the font. Check your connection.",
+  "commonMore": "More options",
+  "kindMath": "Math sheet",
+  "kindMathHint": "Calculate, solve equations, differentiate and integrate line by line",
+  "mathCopied": "Copied",
+  "mathCopyAll": "Copy all",
+  "mathErrParse": "I can’t read this line",
+  "mathErrUnsupported": "I can’t do this yet",
+  "mathErrNoClosedForm": "No known elementary antiderivative (try with bounds: int(f, a, b))",
+  "mathErrUndefined": "Undefined (division by zero, root of a negative…)",
+  "mathErrUnknowns": "Several unknowns: use solve(equation, x) or a system",
+  "mathErrNoSolution": "No solution",
+  "mathErrIdentity": "True for every value",
+  "mathExBasic": "Arithmetic",
+  "mathExAlgebra": "Equations and algebra",
+  "mathExFunctions": "Variables and functions",
+  "mathExCalculus": "Calculus",
+  "mathTrue": "True",
+  "mathFalse": "False",
+  "mathGraph": "Graph it",
+  "mathRemoveGraph": "Remove graph",
+  "mathLineBelow": "Line below",
+  "mathLineHint": "Type a calculation: 2+2, x^2=9, integrar(x·sin x)…",
+  "mathNumericRange": "Numerical solutions between −100 and 100",
+  "mathHelpTitle": "What can I type",
+  "mathHelpBody": "One calculation per line; each line sees the variables and functions above it. Lines starting with # are notes. Tap a result to copy it and ⋮ to graph it.",
+  "selCalculate": "Calculate",
+  "commonEdit": "Edit",
+  "docColumns": "Columns (Word export)",
+  "docComment": "Comment",
+  "docFootnote": "Footnote",
+  "docHeader": "Header",
+  "docFooter": "Footer",
+  "docLandscape": "Landscape",
+  "docPageNumbers": "Page numbers",
+  "docPageSetup": "Page (export and print)",
+  "docPrint": "Print",
+  "docReview": "Comments and notes",
+  "docReviewEmpty": "No comments or footnotes yet. Select text and use 💬 or 📝.",
+  "docSelectTextFirst": "Select some text first",
+  "docToc": "Table of contents",
+  "docTocEmpty": "Add headings and they will show up here",
+  "docUnderlineStyle": "Underline style",
+  "docMargins": "Margins: {mm} mm",
+  "@docMargins": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "menuScribbleErase": "Scribble to erase",
+  "popLineStyle": "Line",
+  "popLineSolid": "Solid",
+  "popLineDashed": "Dashed",
+  "popLineDotted": "Dotted"
 }

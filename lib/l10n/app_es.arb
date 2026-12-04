@@ -1352,5 +1352,322 @@
         "type": "int"
       }
     }
-  }
+  },
+  "commonDelete": "Eliminar",
+  "docAutoColor": "Automático",
+  "docBlockMenu": "Opciones del bloque",
+  "docBullets": "Viñetas",
+  "docChecklist": "Lista de tareas",
+  "docClearFormat": "Quitar formato",
+  "docCode": "Código",
+  "docDeleteBlock": "Eliminar bloque",
+  "docEmptyLineHint": "Escribe, o usa # para un título y - para una lista",
+  "docFind": "Buscar",
+  "docFindNext": "Siguiente",
+  "docFindNone": "No se encontró",
+  "docFont": "Fuente",
+  "docH1": "Título 1",
+  "docH2": "Título 2",
+  "docH3": "Título 3",
+  "docImageFull": "Ancho completo",
+  "docImageMedium": "Mediana",
+  "docImageSmall": "Pequeña",
+  "docIndent": "Aumentar sangría",
+  "docInsert": "Insertar",
+  "docInsertDivider": "Línea divisoria",
+  "docInsertImage": "Imagen",
+  "docInsertTable": "Tabla",
+  "docMoveDown": "Bajar",
+  "docMoveUp": "Subir",
+  "docNormal": "Texto normal",
+  "docNumbered": "Lista numerada",
+  "docOutdent": "Reducir sangría",
+  "docPlainText": "Texto (.txt)",
+  "docQuote": "Cita",
+  "docReplaceAll": "Reemplazar todo",
+  "docReplaced": "Reemplazos: {count}",
+  "@docReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docReplaceWith": "Reemplazar por",
+  "docSettings": "Ajustes del documento",
+  "docStartHint": "Empieza a escribir…",
+  "docStyle": "Estilo de párrafo",
+  "docTableAddCol": "Columna",
+  "docTableAddRow": "Fila",
+  "docTableDelCol": "Columna",
+  "docTableDelRow": "Fila",
+  "docTextColor": "Color del texto",
+  "docTextSize": "Tamaño del texto: {size}",
+  "@docTextSize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "docWordCount": "Palabras: {count}",
+  "@docWordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graphAddExpr": "Añadir expresión",
+  "graphColor": "Color",
+  "graphDone": "Listo",
+  "graphEdit": "Editar gráfica",
+  "graphExprHint": "Otra expresión",
+  "graphGrid": "Cuadrícula",
+  "graphHelp": "Ejemplos: y = 2x + 1 · f(x) = sin(x) · x^2 + y^2 = 9 · y <= x^2 · g(x) = f(x) + a. Las letras sueltas (a, b, k…) se vuelven deslizadores. Arrastra la gráfica para moverla y pellizca para acercar.",
+  "graphInsert": "Gráfica de funciones",
+  "graphNo3d": "Las gráficas en 3D aún no están disponibles",
+  "graphParameters": "Parámetros",
+  "graphResetView": "Volver a centrar",
+  "graphTitle": "Gráfica",
+  "graphUnreadable": "No se entiende esta expresión",
+  "graphZoomIn": "Acercar",
+  "graphZoomOut": "Alejar",
+  "sheetCut": "Cortado",
+  "sheetCopied": "Copiado",
+  "sheetColWidth": "Ancho de la columna {col}",
+  "@sheetColWidth": {
+    "placeholders": {
+      "col": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetCutAction": "Cortar",
+  "sheetCopyAction": "Copiar",
+  "sheetPasteAction": "Pegar",
+  "sheetClear": "Borrar contenido",
+  "sheetRowAbove": "Insertar fila arriba",
+  "sheetRowBelow": "Insertar fila debajo",
+  "sheetRowDelete": "Eliminar fila",
+  "sheetColLeft": "Insertar columna a la izquierda",
+  "sheetColRight": "Insertar columna a la derecha",
+  "sheetColDelete": "Eliminar columna",
+  "sheetFillDown": "Rellenar hacia abajo",
+  "sheetFillRight": "Rellenar a la derecha",
+  "sheetSortAsc": "Ordenar A → Z",
+  "sheetSortDesc": "Ordenar Z → A",
+  "sheetColWidthAction": "Ancho de columna…",
+  "sheetRenameTab": "Renombrar hoja",
+  "sheetDeleteTab": "¿Eliminar esta hoja?",
+  "sheetTabName": "Hoja {n}",
+  "@sheetTabName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAddTab": "Nueva hoja",
+  "sheetChartSelectFirst": "Selecciona primero los datos (mantén pulsado y arrastra)",
+  "sheetChartBar": "Barras",
+  "sheetChartLine": "Líneas",
+  "sheetChartPie": "Circular",
+  "sheetChartTitle": "Título del gráfico",
+  "sheetFormulaHint": "Valor o fórmula, p. ej. =SUMA(A1:A5)",
+  "sheetFill": "Color de relleno",
+  "sheetNumberFormat": "Formato de número",
+  "sheetFmtAuto": "Automático",
+  "sheetFmtNumber": "Número (1,234.50)",
+  "sheetFmtCurrency": "Moneda ($)",
+  "sheetFmtText": "Texto",
+  "sheetLessDecimals": "Menos decimales",
+  "sheetMoreDecimals": "Más decimales",
+  "sheetAutoSum": "Autosuma",
+  "sheetFreeze": "Fijar la primera fila",
+  "sheetInsertChart": "Insertar gráfico",
+  "sheetCellActions": "Más acciones de celda",
+  "bookAddNote": "Añadir nota",
+  "bookEditNote": "Editar nota",
+  "bookRemoveHighlight": "Quitar subrayado",
+  "bookNoteTitle": "Nota del subrayado",
+  "bookChapterN": "Capítulo {n}",
+  "@bookChapterN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bookNoNotes": "Aún no hay subrayados ni marcadores.\nSelecciona texto y elige «Subrayar».",
+  "bookSearch": "Buscar en el libro",
+  "bookNoResults": "Sin resultados",
+  "bookTextSize": "Tamaño del texto",
+  "bookLineHeight": "Interlineado",
+  "bookThemePaper": "Papel",
+  "bookThemeSepia": "Sepia",
+  "bookThemeNight": "Noche",
+  "bookContents": "Índice",
+  "bookBookmark": "Marcador",
+  "bookNotes": "Subrayados y marcadores",
+  "bookReadingSettings": "Ajustes de lectura",
+  "bookOpenFailed": "No se pudo abrir el libro. El archivo puede estar dañado o protegido con DRM.",
+  "bookPrevChapter": "Capítulo anterior",
+  "bookNextChapter": "Siguiente capítulo",
+  "bookHighlight": "Subrayar",
+  "kindInk": "Escritura a mano",
+  "kindDocument": "Documento",
+  "kindSheet": "Hoja de cálculo",
+  "kindBook": "Libro (EPUB)",
+  "kindInkHint": "Páginas para el lápiz: apuntes, dibujos y PDF",
+  "kindDocumentHint": "Texto con formato, títulos, listas, tablas y gráficas",
+  "kindSheetHint": "Celdas, fórmulas y gráficos (abre y guarda Excel)",
+  "kindBookHint": "Lee un EPUB con subrayados, notas y marcadores",
+  "importAnyTitle": "Importar archivos",
+  "importAnyHint": "PDF, Word, Excel, CSV, EPUB, Markdown, Xournal++, imágenes…",
+  "importAnyDone": "{n, plural, =1{1 nota importada} other{{n} notas importadas}}",
+  "@importAnyDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importAnyNotebooks": "{n, plural, =1{1 cuaderno añadido} other{{n} cuadernos añadidos}}",
+  "@importAnyNotebooks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importAnyFailed": "No se pudo leer: {files}",
+  "@importAnyFailed": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSectionModules": "Módulos de estudio",
+  "moduleDocumentHint": "Escribir como en Word o Google Docs",
+  "moduleSheetHint": "Tablas con fórmulas y gráficos",
+  "moduleBookHint": "Lector de EPUB con subrayados",
+  "moduleMath": "Matemáticas",
+  "moduleMathHint": "Hoja matemática y gráficas: operaciones, ecuaciones, derivadas e integrales",
+  "migrateTitle": "Migrar desde otra app",
+  "migrateSubtitle": "Trae tus notas de GoodNotes, Notability, KiloNotes, Samsung Notes y más",
+  "migrateNotebookName": "Importado",
+  "migrateHowTitle": "Cómo funciona",
+  "migrateHowBody": "Exporta tus notas desde la otra app (abajo verás cómo) y elige aquí todos los archivos a la vez. Inklus reconoce cada uno por su contenido y crea un cuaderno «Importado»: los PDF quedan listos para seguir escribiendo encima, los Word como documentos editables, los Excel como hojas de cálculo y los EPUB como libros.",
+  "migrateChooseFiles": "Elegir archivos",
+  "migrateByApp": "Paso a paso según tu app",
+  "migrateGoodNotes": "1. En GoodNotes, abre el cuaderno y toca Compartir → Exportar.\n2. Elige PDF (incluye las páginas que quieras).\n3. Guárdalo en Archivos o Drive e impórtalo aquí: cada página se convierte en una hoja donde puedes seguir escribiendo.",
+  "migrateNotability": "1. En Notability, desliza la nota (o selecciona varias) y toca Compartir.\n2. Elige el formato PDF.\n3. Guárdalo y elige el archivo aquí.",
+  "migrateKiloNotes": "1. En KiloNotes, abre el cuaderno y toca el menú ⋯ → Compartir/Exportar.\n2. Elige PDF (todas las páginas).\n3. Guárdalo en el dispositivo e impórtalo aquí.",
+  "migrateSamsung": "1. En Samsung Notes, mantén pulsada la nota y toca Compartir (o Guardar como archivo).\n2. Elige «Archivo PDF» para notas a mano o «Archivo de Microsoft Word» para notas de texto.\n3. Impórtalo aquí: el PDF queda para escribir encima y el Word como documento editable.",
+  "migrateGenericPdf": "Casi todas las apps de notas a mano pueden exportar a PDF desde Compartir o Exportar. Exporta cada cuaderno como PDF y elígelos aquí todos juntos.",
+  "migrateOneNote": "En OneNote: Archivo → Exportar → Página o Sección → PDF (para tinta) o Word (.docx) para texto. Luego elige los archivos aquí.",
+  "migrateXournal": "Elige tus archivos .xopp o .xoj directamente: los trazos llegan como tinta editable (con presión y color), junto con los textos y las imágenes.",
+  "migrateDocs": "En Google Docs: Archivo → Descargar → Microsoft Word (.docx). En Word, guarda como .docx. Se abren como documentos editables con títulos, listas, tablas e imágenes.",
+  "migrateSheets": "En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx) o CSV. Se conservan las pestañas, los valores, las fórmulas y las negritas.",
+  "migrateMarkdown": "Exporta tus páginas como Markdown (.md) —en Notion: ⋯ → Exportar → Markdown— y elígelas aquí. Los títulos, listas, casillas y citas se convierten al formato del documento.",
+  "migrateEpub": "Los libros EPUB sin DRM se abren en el lector con índice, subrayados, notas y marcadores. Los libros comprados con DRM (Kindle, Google Play) no se pueden abrir fuera de su app.",
+  "selGraph": "Graficar escritura",
+  "docBigger": "Aumentar tamaño",
+  "docSmaller": "Reducir tamaño",
+  "docFontSize": "Tamaño de fuente",
+  "docFontSizeOther": "Otro tamaño…",
+  "docSuperscript": "Superíndice",
+  "docSubscript": "Subíndice",
+  "docMoreColors": "Más colores (RGB)…",
+  "docFormatPainter": "Copiar formato",
+  "docLineSpacing": "Interlineado",
+  "docLineSpacingDefault": "Por defecto",
+  "docLinkTitle": "Enlace",
+  "docLinkOpen": "Abrir enlace",
+  "docLinkEdit": "Editar enlace",
+  "docLinkRemove": "Quitar enlace",
+  "docLinkSelectFirst": "Selecciona el texto del enlace",
+  "docLinkInvalid": "Enlace no válido (usa http, https o un correo)",
+  "docChangeCase": "Mayúsculas y minúsculas",
+  "docCaseSentence": "Tipo oración",
+  "docCaseLower": "minúsculas",
+  "docCaseUpper": "MAYÚSCULAS",
+  "docCaseTitle": "Cada Palabra En Mayúscula",
+  "docPageBreak": "Salto de página",
+  "docInsertSymbol": "Símbolo",
+  "docInsertDate": "Fecha de hoy",
+  "fontSearch": "Buscar entre {count} fuentes",
+  "@fontSearch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fontCatAll": "Todas",
+  "fontCatSans": "Sin serifa",
+  "fontCatSerif": "Con serifa",
+  "fontCatDisplay": "Títulos",
+  "fontCatHandwriting": "Manuscritas",
+  "fontCatMono": "Monoespaciadas",
+  "fontCatDownloaded": "Descargadas",
+  "fontTapToDownload": "Toca para descargar",
+  "fontDownloadFailed": "No se pudo descargar la fuente. Revisa la conexión.",
+  "commonMore": "Más opciones",
+  "kindMath": "Hoja matemática",
+  "kindMathHint": "Calcula, resuelve ecuaciones, deriva e integra línea a línea",
+  "mathCopied": "Copiado",
+  "mathCopyAll": "Copiar todo",
+  "mathErrParse": "No entiendo esta línea",
+  "mathErrUnsupported": "Todavía no sé hacer esto",
+  "mathErrNoClosedForm": "No tiene una primitiva elemental conocida (prueba con límites: int(f, a, b))",
+  "mathErrUndefined": "No está definido (división por cero, raíz de un negativo…)",
+  "mathErrUnknowns": "Hay varias incógnitas: usa resolver(ecuación, x) o un sistema",
+  "mathErrNoSolution": "No tiene solución",
+  "mathErrIdentity": "Se cumple para cualquier valor",
+  "mathExBasic": "Operaciones",
+  "mathExAlgebra": "Ecuaciones y álgebra",
+  "mathExFunctions": "Variables y funciones",
+  "mathExCalculus": "Cálculo",
+  "mathTrue": "Verdadero",
+  "mathFalse": "Falso",
+  "mathGraph": "Graficar",
+  "mathRemoveGraph": "Quitar gráfica",
+  "mathLineBelow": "Línea debajo",
+  "mathLineHint": "Escribe una operación: 2+2, x^2=9, integrar(x·sin x)…",
+  "mathNumericRange": "Soluciones numéricas entre −100 y 100",
+  "mathHelpTitle": "Qué puedo escribir",
+  "mathHelpBody": "Una operación por línea; cada línea ve las variables y funciones de las anteriores. Las líneas que empiezan por # son notas. Toca un resultado para copiarlo y ⋮ para graficarlo.",
+  "selCalculate": "Calcular",
+  "commonEdit": "Editar",
+  "docColumns": "Columnas (al exportar a Word)",
+  "docComment": "Comentario",
+  "docFootnote": "Nota al pie",
+  "docHeader": "Encabezado",
+  "docFooter": "Pie de página",
+  "docLandscape": "Horizontal",
+  "docPageNumbers": "Números de página",
+  "docPageSetup": "Página (al exportar e imprimir)",
+  "docPrint": "Imprimir",
+  "docReview": "Comentarios y notas",
+  "docReviewEmpty": "Todavía no hay comentarios ni notas al pie. Selecciona texto y usa 💬 o 📝.",
+  "docSelectTextFirst": "Selecciona antes el texto",
+  "docToc": "Índice",
+  "docTocEmpty": "Añade títulos y aparecerán aquí",
+  "docUnderlineStyle": "Estilo de subrayado",
+  "docMargins": "Márgenes: {mm} mm",
+  "@docMargins": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "menuScribbleErase": "Tachar para borrar",
+  "popLineStyle": "Línea",
+  "popLineSolid": "Continua",
+  "popLineDashed": "Discontinua",
+  "popLineDotted": "Punteada"
 }

@@ -4,6 +4,54 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 Cada versión se escribe en español y en inglés (sección `### English`): el workflow de release copia la sección completa a las notas de GitHub.
 
+## [3.0.0] — 2026-12-03
+
+Inklus pasa de app de escritura a **centro de estudio**: además de las páginas para el lápiz, ahora hay documentos, hojas de cálculo, libros EPUB y gráficas de funciones, cada uno con su editor. Todo es opcional: Configuración → **Módulos de estudio** apaga lo que no uses.
+
+### Añadido
+- **Nueva nota por tipo**: al crear una nota eliges Escritura a mano, Documento, Hoja de cálculo o Libro (EPUB), o «Importar archivos». Cada nota abre su editor y la cuadrícula muestra su tipo y una vista previa.
+- **Documentos** (tipo Word/Google Docs): títulos, listas con viñetas, numeradas y de tareas, citas, código, separadores, tablas, imágenes y gráficas; negrita, cursiva, subrayado, tachado, color, resaltado, fuente y alineación; sangría; atajos Markdown al escribir (`# `, `- `, `1. `, `[] `, `> `…); buscar y reemplazar; mover/duplicar bloques; deshacer. Exporta a **PDF, Word (.docx), Markdown y texto** e importa **.docx, Markdown y texto**.
+- **Editor de documentos completo**: **más de 150 fuentes** (10 incluidas + 144 de Google Fonts que se descargan con un toque, con buscador, categorías y vista previa, y funcionan sin conexión), tamaño de letra por selección (8–96 o cualquiera, y botones aumentar/reducir), **colores RGB/HSV/hex** para el texto y el resaltado, superíndice y subíndice, **enlaces** (insertar, editar, abrir, quitar; Ctrl+K), interlineado por párrafo, **copiar formato** (brocha), mayúsculas/minúsculas/tipo oración, **salto de página**, símbolos (matemáticos, griego, flechas…) y fecha. Todo se conserva al exportar a PDF (con las fuentes incrustadas y enlaces clicables) y a Word, y al importar desde Word.
+- **Hojas de cálculo**: barra de fórmulas, más de 40 funciones (SUMA/SUM, PROMEDIO, SI, CONTAR.SI, funciones de texto, redondeo, trigonometría…; nombres en español e inglés), referencias absolutas `$A$1`, formato de celda (negrita, cursiva, colores, alineación, número/moneda/%/decimales), autosuma, fijar la primera fila, insertar/eliminar filas y columnas, rellenar, ordenar, copiar y pegar (también desde otras apps), varias pestañas y **gráficos** de barras, líneas y circular. Abre y guarda **Excel (.xlsx)** y **CSV**.
+- **Lector EPUB**: índice, búsqueda en todo el libro, **subrayados** en 5 colores con notas, marcadores, tamaño de texto, interlineado, fuente y temas papel/sepia/noche. Recuerda por dónde vas.
+- **Gráficas de funciones**: `y = x^2`, `x^2 + y^2 = 25`, desigualdades, parámetros con deslizador, asíntotas, zoom y desplazamiento. Se insertan en documentos y en las páginas de tinta (⋯ Más herramientas → «Gráfica de funciones»), y el lazo tiene **«Graficar escritura»**: reconoce la fórmula escrita a mano y la abre en el editor de gráficas.
+- **Migrar desde otra app** (Configuración y menú lateral): guía paso a paso para GoodNotes, Notability, KiloNotes, Samsung Notes, Noteshelf, OneNote, Google Docs/Sheets, Notion/Obsidian y EPUB, y un botón para importar **muchos archivos a la vez**: cada uno se reconoce por su contenido (PDF, Word, Excel, CSV, EPUB, Markdown, imágenes, `.inklus`).
+- **Xournal++ (.xopp/.xoj)**: se importan como **tinta editable** (trazos con presión y color, resaltador, textos e imágenes).
+- «Abrir con Inklus» acepta también Word, Excel, EPUB, PDF y Xournal++.
+- Las notas de tinta se abren en la página donde las dejaste.
+- **Hoja matemática** (nuevo tipo de nota): escribe una operación por línea y ve el resultado al momento, **exacto** (fracciones, raíces, π) y aproximado. Va desde `7 × 8` y porcentajes hasta variables, funciones `f(x) = …`, **derivadas**, **integrales** indefinidas (con `+ C`, comprobadas numéricamente) y definidas, límites, sumatorias, **ecuaciones** (también cuadráticas, cúbicas y numéricas), **sistemas**, simplificar, expandir y factorizar. Cada línea se puede graficar; teclado matemático y ejemplos en la ayuda.
+- **Calcular escritura** (lazo): reconoce la operación escrita a mano y pone el resultado al lado en la página.
+- Documentos: **comentarios**, **notas al pie**, **índice** (con saltos a cada título), estilos de **subrayado** (doble, ondulado, punteado, discontinuo), **encabezado y pie de página** con números de página, tamaño de papel (A4, Carta, Oficio, A5), horizontal, márgenes, columnas (en Word), **imprimir** y corrector ortográfico del sistema (Android). Todo se conserva al exportar e importar Word.
+- Lápiz: **tachar para borrar** (un garabato en zigzag sobre la escritura la borra; se deshace y se apaga en Ver) y líneas **discontinuas y punteadas** en el panel de la pluma.
+- Documentos, hojas y libros se guardan solos, entran en la búsqueda, el historial de versiones, la copia en Drive, las copias `.inklus` y el respaldo completo (con sus imágenes y el EPUB dentro).
+
+### Créditos
+- El analizador de expresiones matemáticas viene del fork [AgentKosticka/inklus](https://github.com/AgentKosticka/inklus) (GPL-3.0). ¡Gracias!
+
+### English
+
+Inklus grows from a writing app into a **study hub**: besides stylus pages there are now documents, spreadsheets, EPUB books and function graphs, each with its own editor. Everything is optional: Settings → **Study modules** turns off what you don't use.
+
+**Added**
+- **New note by type**: when creating a note pick Handwriting, Document, Spreadsheet or Book (EPUB), or “Import files”. Each note opens its own editor and the grid shows its type and a preview.
+- **Documents** (Word/Google Docs style): headings, bulleted, numbered and checklist lists, quotes, code, dividers, tables, images and graphs; bold, italic, underline, strikethrough, colour, highlight, font and alignment; indentation; Markdown shortcuts while typing (`# `, `- `, `1. `, `[] `, `> `…); find and replace; move/duplicate blocks; undo. Exports to **PDF, Word (.docx), Markdown and text** and imports **.docx, Markdown and text**.
+- **Full document editor**: **150+ fonts** (10 bundled + 144 Google Fonts downloaded with one tap, with search, categories and preview, working offline afterwards), font size per selection (8–96 or any value, plus grow/shrink buttons), **RGB/HSV/hex colours** for text and highlight, superscript and subscript, **links** (insert, edit, open, remove; Ctrl+K), per-paragraph line spacing, **format painter**, change case, **page breaks**, symbols (math, Greek, arrows…) and date. All of it survives PDF export (fonts embedded, clickable links), Word export and Word import.
+- **Spreadsheets**: formula bar, 40+ functions (SUM, AVERAGE, IF, COUNTIF, text, rounding, trigonometry…; Spanish and English names), absolute references `$A$1`, cell formatting (bold, italic, colours, alignment, number/currency/%/decimals), AutoSum, freeze first row, insert/delete rows and columns, fill, sort, copy and paste (also from other apps), multiple tabs and bar, line and pie **charts**. Opens and saves **Excel (.xlsx)** and **CSV**.
+- **EPUB reader**: contents, search across the book, **highlights** in 5 colours with notes, bookmarks, text size, line spacing, font and paper/sepia/night themes. Remembers where you are.
+- **Function graphs**: `y = x^2`, `x^2 + y^2 = 25`, inequalities, slider parameters, asymptotes, zoom and pan. Insert them in documents and on ink pages (⋯ More tools → “Function graph”), and the lasso has **“Graph handwriting”**: it recognises the handwritten formula and opens it in the graph editor.
+- **Move from another app** (Settings and side menu): step-by-step guides for GoodNotes, Notability, KiloNotes, Samsung Notes, Noteshelf, OneNote, Google Docs/Sheets, Notion/Obsidian and EPUB, and a button to import **many files at once**: each is recognised by its content (PDF, Word, Excel, CSV, EPUB, Markdown, images, `.inklus`).
+- **Xournal++ (.xopp/.xoj)** files import as **editable ink** (strokes with pressure and colour, highlighter, text and images).
+- “Open with Inklus” also accepts Word, Excel, EPUB, PDF and Xournal++.
+- Ink notes reopen on the page where you left them.
+- **Math sheet** (new note type): type one calculation per line and see the result instantly, **exact** (fractions, roots, π) and approximate. From `7 × 8` and percentages to variables, functions `f(x) = …`, **derivatives**, indefinite **integrals** (with `+ C`, checked numerically) and definite ones, limits, sums, **equations** (also quadratic, cubic and numeric), **systems**, simplify, expand and factor. Any line can be graphed; math keypad and examples in the help.
+- **Calculate handwriting** (lasso): recognises the handwritten calculation and writes the result next to it on the page.
+- Documents: **comments**, **footnotes**, **table of contents** (jumps to each heading), **underline** styles (double, wavy, dotted, dashed), **header and footer** with page numbers, paper size (A4, Letter, Legal, A5), landscape, margins, columns (Word), **print** and the system spell checker (Android). All of it survives Word export and import.
+- Pen: **scribble to erase** (a zig-zag over writing erases it; undoable, can be turned off in View) and **dashed and dotted** lines in the pen panel.
+- Documents, sheets and books save automatically and are included in search, version history, Drive backup, `.inklus` copies and the full backup (with their images and the EPUB inside).
+
+**Credits**
+- The math expression parser comes from the [AgentKosticka/inklus](https://github.com/AgentKosticka/inklus) fork (GPL-3.0). Thank you!
+
 ## [2.0.0] — 2026-11-26
 
 ### Añadido

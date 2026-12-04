@@ -755,6 +755,8 @@ class StorageService {
     List<String>? tags,
     PageTemplate? template,
     List<Page>? pages,
+    /// Sin la nota en blanco inicial (cuadernos que se llenan importando).
+    bool empty = false,
   }) async {
     final note = Note.newBlank();
     if (pages != null && pages.isNotEmpty) {
@@ -771,7 +773,7 @@ class StorageService {
       coverStyle: coverStyle,
       coverImagePath: coverImagePath,
       tags: tags,
-      notes: [note],
+      notes: empty ? [] : [note],
     );
     await saveNotebook(notebook);
     return notebook;
@@ -924,9 +926,17 @@ class StorageService {
     String notebookId, {
     String? title,
     PageTemplate? template,
+    NoteKind kind = NoteKind.ink,
+    Map<String, dynamic>? body,
+    List<String>? attachments,
+    List<Page>? pages,
   }) async {
-    final note = Note.newBlank(title: title);
-    if (template != null && note.pages.isNotEmpty) {
+    final note = Note.newBlank(title: title, kind: kind, body: body, attachments: attachments);
+    if (pages != null && pages.isNotEmpty) {
+      note.pages
+        ..clear()
+        ..addAll(pages);
+    } else if (template != null && note.pages.isNotEmpty) {
       note.pages.first.template = template;
     }
     await _saveNoteRaw(await _baseDir(), note);
@@ -1265,6 +1275,7 @@ class StorageService {
     _notesFolder,
     _documentsFolder,
     'images',
+    'files', // adjuntos de documentos, hojas y libros
     'restored', // imágenes extraídas de .inklus / Drive
     'pdf_imports',
     'templates',
@@ -1517,6 +1528,7 @@ class StorageService {
     for (final r in note.recordings) {
       referenced.add(r.path);
     }
+    referenced.addAll(note.attachments);
   }
 
   bool _collectingOrphans = false;
@@ -1538,7 +1550,7 @@ class StorageService {
       var deleted = 0;
 
       // Imágenes y audios de notas (los audios se graban en `audio/<nota>/`).
-      for (final name in ['images', 'audio']) {
+      for (final name in ['images', 'audio', 'files']) {
         final dir = Directory('${base.path}/$name');
         if (!await dir.exists()) continue;
         await for (final entity in dir.list(recursive: true)) {

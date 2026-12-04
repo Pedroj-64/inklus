@@ -666,5 +666,322 @@
   "updateCheckNow": "Rechercher des mises à jour",
   "tabOpen": "Ouvrir dans un onglet",
   "tabClose": "Fermer l’onglet",
-  "tabLimit": "{n} onglets au maximum : fermez-en un d’abord"
+  "tabLimit": "{n} onglets au maximum : fermez-en un d’abord",
+  "commonDelete": "Supprimer",
+  "docAutoColor": "Automatique",
+  "docBlockMenu": "Options du bloc",
+  "docBullets": "Liste à puces",
+  "docChecklist": "Liste de tâches",
+  "docClearFormat": "Effacer la mise en forme",
+  "docCode": "Code",
+  "docDeleteBlock": "Supprimer le bloc",
+  "docEmptyLineHint": "Écrivez, ou utilisez # pour un titre et - pour une liste",
+  "docFind": "Rechercher",
+  "docFindNext": "Suivant",
+  "docFindNone": "Introuvable",
+  "docFont": "Police",
+  "docH1": "Titre 1",
+  "docH2": "Titre 2",
+  "docH3": "Titre 3",
+  "docImageFull": "Pleine largeur",
+  "docImageMedium": "Moyenne",
+  "docImageSmall": "Petite",
+  "docIndent": "Augmenter le retrait",
+  "docInsert": "Insérer",
+  "docInsertDivider": "Séparateur",
+  "docInsertImage": "Image",
+  "docInsertTable": "Tableau",
+  "docMoveDown": "Descendre",
+  "docMoveUp": "Monter",
+  "docNormal": "Texte normal",
+  "docNumbered": "Liste numérotée",
+  "docOutdent": "Diminuer le retrait",
+  "docPlainText": "Texte (.txt)",
+  "docQuote": "Citation",
+  "docReplaceAll": "Tout remplacer",
+  "docReplaced": "Remplacements : {count}",
+  "@docReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docReplaceWith": "Remplacer par",
+  "docSettings": "Paramètres du document",
+  "docStartHint": "Commencez à écrire…",
+  "docStyle": "Style de paragraphe",
+  "docTableAddCol": "Colonne",
+  "docTableAddRow": "Ligne",
+  "docTableDelCol": "Colonne",
+  "docTableDelRow": "Ligne",
+  "docTextColor": "Couleur du texte",
+  "docTextSize": "Taille du texte : {size}",
+  "@docTextSize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "docWordCount": "Mots : {count}",
+  "@docWordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "graphAddExpr": "Ajouter une expression",
+  "graphColor": "Couleur",
+  "graphDone": "Terminé",
+  "graphEdit": "Modifier le graphique",
+  "graphExprHint": "Autre expression",
+  "graphGrid": "Grille",
+  "graphHelp": "Exemples : y = 2x + 1 · f(x) = sin(x) · x^2 + y^2 = 9 · y <= x^2 · g(x) = f(x) + a. Les lettres libres (a, b, k…) deviennent des curseurs. Faites glisser le graphique pour le déplacer et pincez pour zoomer.",
+  "graphInsert": "Graphique de fonctions",
+  "graphNo3d": "Les graphiques 3D ne sont pas encore disponibles",
+  "graphParameters": "Paramètres",
+  "graphResetView": "Recentrer",
+  "graphTitle": "Graphique",
+  "graphUnreadable": "Cette expression n’est pas comprise",
+  "graphZoomIn": "Zoom avant",
+  "graphZoomOut": "Zoom arrière",
+  "sheetCut": "Coupé",
+  "sheetCopied": "Copié",
+  "sheetColWidth": "Largeur de la colonne {col}",
+  "@sheetColWidth": {
+    "placeholders": {
+      "col": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetCutAction": "Couper",
+  "sheetCopyAction": "Copier",
+  "sheetPasteAction": "Coller",
+  "sheetClear": "Effacer le contenu",
+  "sheetRowAbove": "Insérer une ligne au-dessus",
+  "sheetRowBelow": "Insérer une ligne en dessous",
+  "sheetRowDelete": "Supprimer la ligne",
+  "sheetColLeft": "Insérer une colonne à gauche",
+  "sheetColRight": "Insérer une colonne à droite",
+  "sheetColDelete": "Supprimer la colonne",
+  "sheetFillDown": "Recopier vers le bas",
+  "sheetFillRight": "Recopier vers la droite",
+  "sheetSortAsc": "Trier A → Z",
+  "sheetSortDesc": "Trier Z → A",
+  "sheetColWidthAction": "Largeur de colonne…",
+  "sheetRenameTab": "Renommer la feuille",
+  "sheetDeleteTab": "Supprimer cette feuille ?",
+  "sheetTabName": "Feuille {n}",
+  "@sheetTabName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAddTab": "Nouvelle feuille",
+  "sheetChartSelectFirst": "Sélectionnez d’abord les données (appui long puis glisser)",
+  "sheetChartBar": "Barres",
+  "sheetChartLine": "Lignes",
+  "sheetChartPie": "Secteurs",
+  "sheetChartTitle": "Titre du graphique",
+  "sheetFormulaHint": "Valeur ou formule, ex. =SOMME(A1:A5)",
+  "sheetFill": "Couleur de remplissage",
+  "sheetNumberFormat": "Format de nombre",
+  "sheetFmtAuto": "Automatique",
+  "sheetFmtNumber": "Nombre (1,234.50)",
+  "sheetFmtCurrency": "Devise ($)",
+  "sheetFmtText": "Texte",
+  "sheetLessDecimals": "Moins de décimales",
+  "sheetMoreDecimals": "Plus de décimales",
+  "sheetAutoSum": "Somme automatique",
+  "sheetFreeze": "Figer la première ligne",
+  "sheetInsertChart": "Insérer un graphique",
+  "sheetCellActions": "Plus d’actions sur la cellule",
+  "bookAddNote": "Ajouter une note",
+  "bookEditNote": "Modifier la note",
+  "bookRemoveHighlight": "Supprimer le surlignage",
+  "bookNoteTitle": "Note du surlignage",
+  "bookChapterN": "Chapitre {n}",
+  "@bookChapterN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bookNoNotes": "Aucun surlignage ni signet.\nSélectionnez du texte et choisissez « Surligner ».",
+  "bookSearch": "Rechercher dans le livre",
+  "bookNoResults": "Aucun résultat",
+  "bookTextSize": "Taille du texte",
+  "bookLineHeight": "Interligne",
+  "bookThemePaper": "Papier",
+  "bookThemeSepia": "Sépia",
+  "bookThemeNight": "Nuit",
+  "bookContents": "Table des matières",
+  "bookBookmark": "Signet",
+  "bookNotes": "Surlignages et signets",
+  "bookReadingSettings": "Réglages de lecture",
+  "bookOpenFailed": "Impossible d’ouvrir le livre. Le fichier est peut-être endommagé ou protégé par DRM.",
+  "bookPrevChapter": "Chapitre précédent",
+  "bookNextChapter": "Chapitre suivant",
+  "bookHighlight": "Surligner",
+  "kindInk": "Écriture manuscrite",
+  "kindDocument": "Document",
+  "kindSheet": "Feuille de calcul",
+  "kindBook": "Livre (EPUB)",
+  "kindInkHint": "Des pages pour le stylet : notes, dessins et PDF",
+  "kindDocumentHint": "Texte mis en forme, titres, listes, tableaux et graphiques",
+  "kindSheetHint": "Cellules, formules et graphiques (ouvre et enregistre Excel)",
+  "kindBookHint": "Lisez un EPUB avec surlignages, notes et signets",
+  "importAnyTitle": "Importer des fichiers",
+  "importAnyHint": "PDF, Word, Excel, CSV, EPUB, Markdown, Xournal++, images…",
+  "importAnyDone": "{n, plural, =1{1 note importée} other{{n} notes importées}}",
+  "@importAnyDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importAnyNotebooks": "{n, plural, =1{1 carnet ajouté} other{{n} carnets ajoutés}}",
+  "@importAnyNotebooks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importAnyFailed": "Lecture impossible : {files}",
+  "@importAnyFailed": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSectionModules": "Modules d’étude",
+  "moduleDocumentHint": "Écrire comme dans Word ou Google Docs",
+  "moduleSheetHint": "Tableaux avec formules et graphiques",
+  "moduleBookHint": "Lecteur EPUB avec surlignages",
+  "moduleMath": "Mathématiques",
+  "moduleMathHint": "Feuille de calcul mathématique et graphiques : opérations, équations, dérivées et intégrales",
+  "migrateTitle": "Migrer depuis une autre app",
+  "migrateSubtitle": "Importez vos notes de GoodNotes, Notability, KiloNotes, Samsung Notes et plus",
+  "migrateNotebookName": "Importé",
+  "migrateHowTitle": "Comment ça marche",
+  "migrateHowBody": "Exportez vos notes depuis l’autre app (voir ci-dessous) et choisissez ici tous les fichiers d’un coup. Inklus reconnaît chacun par son contenu et crée un carnet « Importé » : les PDF sont prêts à être annotés, les Word deviennent des documents modifiables, les Excel des feuilles de calcul et les EPUB des livres.",
+  "migrateChooseFiles": "Choisir des fichiers",
+  "migrateByApp": "Pas à pas selon votre app",
+  "migrateGoodNotes": "1. Dans GoodNotes, ouvrez le carnet et touchez Partager → Exporter.\n2. Choisissez PDF (avec les pages voulues).\n3. Enregistrez-le dans Fichiers ou Drive et importez-le ici : chaque page devient une feuille où continuer à écrire.",
+  "migrateNotability": "1. Dans Notability, balayez la note (ou sélectionnez-en plusieurs) et touchez Partager.\n2. Choisissez le format PDF.\n3. Enregistrez et choisissez le fichier ici.",
+  "migrateKiloNotes": "1. Dans KiloNotes, ouvrez le carnet et touchez le menu ⋯ → Partager/Exporter.\n2. Choisissez PDF (toutes les pages).\n3. Enregistrez sur l’appareil et importez ici.",
+  "migrateSamsung": "1. Dans Samsung Notes, appuyez longuement sur la note puis Partager (ou Enregistrer comme fichier).\n2. Choisissez « Fichier PDF » pour les notes manuscrites ou « Fichier Microsoft Word » pour les notes texte.\n3. Importez-le ici : le PDF est prêt à annoter et le Word devient un document modifiable.",
+  "migrateGenericPdf": "Presque toutes les apps manuscrites exportent en PDF via Partager ou Exporter. Exportez chaque carnet en PDF et choisissez-les tous ici.",
+  "migrateOneNote": "Dans OneNote : Fichier → Exporter → Page ou Section → PDF (pour l’encre) ou Word (.docx) pour le texte. Puis choisissez les fichiers ici.",
+  "migrateXournal": "Choisissez directement vos fichiers .xopp ou .xoj : les traits arrivent en encre modifiable (pression et couleur), avec textes et images.",
+  "migrateDocs": "Dans Google Docs : Fichier → Télécharger → Microsoft Word (.docx). Dans Word, enregistrez en .docx. Ils s’ouvrent en documents modifiables avec titres, listes, tableaux et images.",
+  "migrateSheets": "Dans Google Sheets : Fichier → Télécharger → Microsoft Excel (.xlsx) ou CSV. Onglets, valeurs, formules et gras sont conservés.",
+  "migrateMarkdown": "Exportez vos pages en Markdown (.md) — dans Notion : ⋯ → Exporter → Markdown — et choisissez-les ici. Titres, listes, cases à cocher et citations deviennent la mise en forme du document.",
+  "migrateEpub": "Les livres EPUB sans DRM s’ouvrent dans le lecteur avec sommaire, surlignages, notes et signets. Les livres achetés avec DRM (Kindle, Google Play) ne s’ouvrent pas hors de leur app.",
+  "selGraph": "Tracer l’écriture",
+  "docBigger": "Agrandir",
+  "docSmaller": "Réduire",
+  "docFontSize": "Taille de police",
+  "docFontSizeOther": "Autre taille…",
+  "docSuperscript": "Exposant",
+  "docSubscript": "Indice",
+  "docMoreColors": "Plus de couleurs (RVB)…",
+  "docFormatPainter": "Reproduire la mise en forme",
+  "docLineSpacing": "Interligne",
+  "docLineSpacingDefault": "Par défaut",
+  "docLinkTitle": "Lien",
+  "docLinkOpen": "Ouvrir le lien",
+  "docLinkEdit": "Modifier le lien",
+  "docLinkRemove": "Supprimer le lien",
+  "docLinkSelectFirst": "Sélectionnez d’abord le texte du lien",
+  "docLinkInvalid": "Lien non valide (http, https ou e-mail)",
+  "docChangeCase": "Modifier la casse",
+  "docCaseSentence": "Majuscule en début de phrase",
+  "docCaseLower": "minuscules",
+  "docCaseUpper": "MAJUSCULES",
+  "docCaseTitle": "Majuscule À Chaque Mot",
+  "docPageBreak": "Saut de page",
+  "docInsertSymbol": "Symbole",
+  "docInsertDate": "Date du jour",
+  "fontSearch": "Rechercher parmi {count} polices",
+  "@fontSearch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fontCatAll": "Toutes",
+  "fontCatSans": "Sans empattement",
+  "fontCatSerif": "Avec empattement",
+  "fontCatDisplay": "Titres",
+  "fontCatHandwriting": "Manuscrites",
+  "fontCatMono": "Chasse fixe",
+  "fontCatDownloaded": "Téléchargées",
+  "fontTapToDownload": "Touchez pour télécharger",
+  "fontDownloadFailed": "Impossible de télécharger la police. Vérifiez la connexion.",
+  "commonMore": "Plus d’options",
+  "kindMath": "Feuille de maths",
+  "kindMathHint": "Calculez, résolvez, dérivez et intégrez ligne par ligne",
+  "mathCopied": "Copié",
+  "mathCopyAll": "Tout copier",
+  "mathErrParse": "Ligne incompréhensible",
+  "mathErrUnsupported": "Je ne sais pas encore faire ça",
+  "mathErrNoClosedForm": "Pas de primitive élémentaire connue (essayez avec des bornes : int(f, a, b))",
+  "mathErrUndefined": "Non défini (division par zéro, racine d’un négatif…)",
+  "mathErrUnknowns": "Plusieurs inconnues : utilisez resolver(équation, x) ou un système",
+  "mathErrNoSolution": "Pas de solution",
+  "mathErrIdentity": "Vrai pour toute valeur",
+  "mathExBasic": "Calculs",
+  "mathExAlgebra": "Équations et algèbre",
+  "mathExFunctions": "Variables et fonctions",
+  "mathExCalculus": "Analyse",
+  "mathTrue": "Vrai",
+  "mathFalse": "Faux",
+  "mathGraph": "Tracer",
+  "mathRemoveGraph": "Retirer le graphique",
+  "mathLineBelow": "Ligne en dessous",
+  "mathLineHint": "Tapez un calcul : 2+2, x^2=9, integrar(x·sin x)…",
+  "mathNumericRange": "Solutions numériques entre −100 et 100",
+  "mathHelpTitle": "Que puis-je écrire",
+  "mathHelpBody": "Un calcul par ligne ; chaque ligne voit les variables et fonctions au-dessus. Les lignes commençant par # sont des notes. Touchez un résultat pour le copier et ⋮ pour le tracer.",
+  "selCalculate": "Calculer",
+  "commonEdit": "Modifier",
+  "docColumns": "Colonnes (export Word)",
+  "docComment": "Commentaire",
+  "docFootnote": "Note de bas de page",
+  "docHeader": "En-tête",
+  "docFooter": "Pied de page",
+  "docLandscape": "Paysage",
+  "docPageNumbers": "Numéros de page",
+  "docPageSetup": "Page (export et impression)",
+  "docPrint": "Imprimer",
+  "docReview": "Commentaires et notes",
+  "docReviewEmpty": "Aucun commentaire ni note. Sélectionnez du texte et utilisez 💬 ou 📝.",
+  "docSelectTextFirst": "Sélectionnez d’abord du texte",
+  "docToc": "Table des matières",
+  "docTocEmpty": "Ajoutez des titres, ils apparaîtront ici",
+  "docUnderlineStyle": "Style de soulignement",
+  "docMargins": "Marges : {mm} mm",
+  "@docMargins": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "menuScribbleErase": "Gribouiller pour effacer",
+  "popLineStyle": "Trait",
+  "popLineSolid": "Continu",
+  "popLineDashed": "Tirets",
+  "popLineDotted": "Pointillés"
 }

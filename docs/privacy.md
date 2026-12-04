@@ -33,6 +33,10 @@ Las funciones "Convertir a texto" e "Indexar escritura" usan **Google ML Kit**, 
 
 Al abrir el Marketplace, la app descarga el catálogo y los paquetes gratuitos (plantillas, paletas, stickers) desde la CDN pública de jsDelivr (`cdn.jsdelivr.net`), que sirve el repositorio público `inklus-marketplace` de GitHub. Como cualquier descarga web, esa CDN ve tu dirección IP. No se envía ningún otro dato.
 
+## Fuentes de Google Fonts
+
+El editor de documentos incluye algunas fuentes y permite descargar más de Google Fonts. **Solo cuando tocas una fuente para descargarla**, la app la pide a `fonts.googleapis.com` / `fonts.gstatic.com` y la guarda en el dispositivo; desde entonces funciona sin conexión. No se envía ningún dato tuyo; como cualquier descarga web, Google ve tu dirección IP.
+
 ## Avisos de nuevas versiones
 
 Una vez al día, la app consulta la API pública de GitHub (`api.github.com`) para saber cuál es la última versión publicada de Inklus. No se envía ningún dato tuyo; como cualquier petición web, GitHub ve tu dirección IP. Si hay una versión nueva, la app te avisa y el instalador solo se descarga si tú lo pides. Puedes desactivarlo en Configuración → "Avisar de nuevas versiones".

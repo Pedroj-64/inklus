@@ -33,13 +33,19 @@ Future<void> showCustomColorDialog(
   BuildContext context,
   CanvasController controller,
 ) async {
-  final previousColor = controller.color;
-  var hsv = HSVColor.fromColor(controller.color);
+  final result = await pickCustomColor(context, controller.color);
+  if (result != null) controller.setColor(result);
+}
+
+/// Elige un color (rueda, HSV o RGB, y hex). Devuelve null si se cancela.
+Future<Color?> pickCustomColor(BuildContext context, Color initial) async {
+  final previousColor = initial;
+  var hsv = HSVColor.fromColor(initial);
   final hexController = TextEditingController(
-    text: '#${controller.color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
+    text: '#${initial.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
   );
 
-  // 0 = Rueda, 1 = Sliders
+  // 0 = Rueda, 1 = Sliders HSV, 2 = RGB
   int mode = 0;
 
   final result = await showDialog<Color>(
@@ -145,6 +151,14 @@ Future<void> showCustomColorDialog(
                         onTap: () => setState(() => mode = 1),
                       ),
                     ),
+                    Expanded(
+                      child: _ModeButton(
+                        icon: Icons.palette_outlined,
+                        label: 'RGB',
+                        selected: mode == 2,
+                        onTap: () => setState(() => mode = 2),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -162,6 +176,40 @@ Future<void> showCustomColorDialog(
                       _syncHex(hexController, hsv);
                     });
                   },
+                )
+              else if (mode == 2)
+                // Sliders RGB (0–255)
+                Column(
+                  children: [
+                    for (final (i, label, end) in const [
+                      (0, 'R', Color(0xFFFF0000)),
+                      (1, 'G', Color(0xFF00FF00)),
+                      (2, 'B', Color(0xFF0000FF)),
+                    ]) ...[
+                      Builder(builder: (context) {
+                        final c = hsv.toColor();
+                        final rgb = [(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()];
+                        Color with_(int v) {
+                          final x = [...rgb]..[i] = v;
+                          return Color.fromARGB(255, x[0], x[1], x[2]);
+                        }
+
+                        return _HsvSliderWithGradient(
+                          label: label,
+                          value: rgb[i].toDouble(),
+                          min: 0,
+                          max: 255,
+                          gradient: LinearGradient(colors: [with_(0), with_(255)]),
+                          valueLabel: '${rgb[i]}',
+                          onChanged: (v) => setState(() {
+                            hsv = HSVColor.fromColor(with_(v.round()));
+                            _syncHex(hexController, hsv);
+                          }),
+                        );
+                      }),
+                      if (end != const Color(0xFF0000FF)) const SizedBox(height: Spacing.xs),
+                    ],
+                  ],
                 )
               else
                 // Sliders HSV
@@ -241,10 +289,8 @@ Future<void> showCustomColorDialog(
     ),
   );
 
-  if (result != null) {
-    controller.setColor(result);
-  }
   hexController.dispose();
+  return result;
 }
 
 class _ModeButton extends StatelessWidget {

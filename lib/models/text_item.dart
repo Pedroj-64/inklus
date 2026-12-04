@@ -17,6 +17,12 @@ class TextRun {
     this.color,
     this.highlight,
     this.font,
+    this.size,
+    this.script,
+    this.link,
+    this.underlineStyle,
+    this.comment,
+    this.note,
   });
 
   /// Rango `[start, end)` en unidades UTF-16 (como `TextSelection`).
@@ -32,6 +38,25 @@ class TextRun {
   final int? highlight;
   final String? font;
 
+  /// Tamaño de letra propio (px de pantalla; null = el del párrafo).
+  final double? size;
+
+  /// `sup` (superíndice) o `sub` (subíndice).
+  final String? script;
+
+  /// Enlace (http/https/mailto).
+  final String? link;
+
+  /// Estilo del subrayado: `double`, `wavy`, `dotted` o `dashed` (null =
+  /// sencillo). Solo cuenta con [underline].
+  final String? underlineStyle;
+
+  /// Comentario sobre el texto (como los de Word).
+  final String? comment;
+
+  /// Nota al pie que se ancla al final del tramo.
+  final String? note;
+
   bool get isBlank =>
       bold == null &&
       italic == null &&
@@ -39,7 +64,13 @@ class TextRun {
       strike == null &&
       color == null &&
       highlight == null &&
-      font == null;
+      font == null &&
+      size == null &&
+      script == null &&
+      link == null &&
+      underlineStyle == null &&
+      comment == null &&
+      note == null;
 
   /// Mismo formato (ignora el rango).
   bool sameStyle(TextRun o) =>
@@ -49,7 +80,13 @@ class TextRun {
       strike == o.strike &&
       color == o.color &&
       highlight == o.highlight &&
-      font == o.font;
+      font == o.font &&
+      size == o.size &&
+      script == o.script &&
+      link == o.link &&
+      underlineStyle == o.underlineStyle &&
+      comment == o.comment &&
+      note == o.note;
 
   TextRun withRange(int s, int e) => TextRun(s, e,
       bold: bold,
@@ -58,7 +95,13 @@ class TextRun {
       strike: strike,
       color: color,
       highlight: highlight,
-      font: font);
+      font: font,
+      size: size,
+      script: script,
+      link: link,
+      underlineStyle: underlineStyle,
+      comment: comment,
+      note: note);
 
   /// [clearColor]/[clearHighlight]/[clearFont] devuelven el campo a "heredar".
   TextRun copyStyle({
@@ -69,9 +112,21 @@ class TextRun {
     int? color,
     int? highlight,
     String? font,
+    double? size,
+    String? script,
+    String? link,
+    String? underlineStyle,
+    String? comment,
+    String? note,
     bool clearColor = false,
     bool clearHighlight = false,
     bool clearFont = false,
+    bool clearSize = false,
+    bool clearScript = false,
+    bool clearLink = false,
+    bool clearUnderlineStyle = false,
+    bool clearComment = false,
+    bool clearNote = false,
   }) =>
       TextRun(start, end,
           bold: bold ?? this.bold,
@@ -80,7 +135,13 @@ class TextRun {
           strike: strike ?? this.strike,
           color: clearColor ? null : (color ?? this.color),
           highlight: clearHighlight ? null : (highlight ?? this.highlight),
-          font: clearFont ? null : (font ?? this.font));
+          font: clearFont ? null : (font ?? this.font),
+          size: clearSize ? null : (size ?? this.size),
+          script: clearScript ? null : (script ?? this.script),
+          link: clearLink ? null : (link ?? this.link),
+          underlineStyle: clearUnderlineStyle ? null : (underlineStyle ?? this.underlineStyle),
+          comment: clearComment ? null : (comment ?? this.comment),
+          note: clearNote ? null : (note ?? this.note));
 
   Map<String, dynamic> toJson() => {
         's': start,
@@ -92,6 +153,12 @@ class TextRun {
         if (color != null) 'c': color,
         if (highlight != null) 'h': highlight,
         if (font != null) 'f': font,
+        if (size != null) 'z': size,
+        if (script != null) 'sc': script,
+        if (link != null) 'l': link,
+        if (underlineStyle != null) 'us': underlineStyle,
+        if (comment != null) 'cm': comment,
+        if (note != null) 'fn': note,
       };
 
   factory TextRun.fromJson(Map<String, dynamic> j) => TextRun(
@@ -104,6 +171,12 @@ class TextRun {
         color: (j['c'] as num?)?.toInt(),
         highlight: (j['h'] as num?)?.toInt(),
         font: j['f'] as String?,
+        size: (j['z'] as num?)?.toDouble(),
+        script: j['sc'] as String?,
+        link: j['l'] as String?,
+        underlineStyle: j['us'] as String?,
+        comment: j['cm'] as String?,
+        note: j['fn'] as String?,
       );
 }
 

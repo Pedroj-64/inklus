@@ -4106,6 +4106,1446 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Como máximo {n} pestañas: cierra alguna primero'**
   String tabLimit(int n);
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get commonDelete;
+
+  /// No description provided for @docAutoColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Automático'**
+  String get docAutoColor;
+
+  /// No description provided for @docBlockMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones del bloque'**
+  String get docBlockMenu;
+
+  /// No description provided for @docBullets.
+  ///
+  /// In es, this message translates to:
+  /// **'Viñetas'**
+  String get docBullets;
+
+  /// No description provided for @docChecklist.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista de tareas'**
+  String get docChecklist;
+
+  /// No description provided for @docClearFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar formato'**
+  String get docClearFormat;
+
+  /// No description provided for @docCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código'**
+  String get docCode;
+
+  /// No description provided for @docDeleteBlock.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar bloque'**
+  String get docDeleteBlock;
+
+  /// No description provided for @docEmptyLineHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe, o usa # para un título y - para una lista'**
+  String get docEmptyLineHint;
+
+  /// No description provided for @docFind.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get docFind;
+
+  /// No description provided for @docFindNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get docFindNext;
+
+  /// No description provided for @docFindNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró'**
+  String get docFindNone;
+
+  /// No description provided for @docFont.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuente'**
+  String get docFont;
+
+  /// No description provided for @docH1.
+  ///
+  /// In es, this message translates to:
+  /// **'Título 1'**
+  String get docH1;
+
+  /// No description provided for @docH2.
+  ///
+  /// In es, this message translates to:
+  /// **'Título 2'**
+  String get docH2;
+
+  /// No description provided for @docH3.
+  ///
+  /// In es, this message translates to:
+  /// **'Título 3'**
+  String get docH3;
+
+  /// No description provided for @docImageFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Ancho completo'**
+  String get docImageFull;
+
+  /// No description provided for @docImageMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Mediana'**
+  String get docImageMedium;
+
+  /// No description provided for @docImageSmall.
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeña'**
+  String get docImageSmall;
+
+  /// No description provided for @docIndent.
+  ///
+  /// In es, this message translates to:
+  /// **'Aumentar sangría'**
+  String get docIndent;
+
+  /// No description provided for @docInsert.
+  ///
+  /// In es, this message translates to:
+  /// **'Insertar'**
+  String get docInsert;
+
+  /// No description provided for @docInsertDivider.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea divisoria'**
+  String get docInsertDivider;
+
+  /// No description provided for @docInsertImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen'**
+  String get docInsertImage;
+
+  /// No description provided for @docInsertTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla'**
+  String get docInsertTable;
+
+  /// No description provided for @docMoveDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar'**
+  String get docMoveDown;
+
+  /// No description provided for @docMoveUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir'**
+  String get docMoveUp;
+
+  /// No description provided for @docNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto normal'**
+  String get docNormal;
+
+  /// No description provided for @docNumbered.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista numerada'**
+  String get docNumbered;
+
+  /// No description provided for @docOutdent.
+  ///
+  /// In es, this message translates to:
+  /// **'Reducir sangría'**
+  String get docOutdent;
+
+  /// No description provided for @docPlainText.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto (.txt)'**
+  String get docPlainText;
+
+  /// No description provided for @docQuote.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita'**
+  String get docQuote;
+
+  /// No description provided for @docReplaceAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazar todo'**
+  String get docReplaceAll;
+
+  /// No description provided for @docReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazos: {count}'**
+  String docReplaced(int count);
+
+  /// No description provided for @docReplaceWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazar por'**
+  String get docReplaceWith;
+
+  /// No description provided for @docSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes del documento'**
+  String get docSettings;
+
+  /// No description provided for @docStartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza a escribir…'**
+  String get docStartHint;
+
+  /// No description provided for @docStyle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilo de párrafo'**
+  String get docStyle;
+
+  /// No description provided for @docTableAddCol.
+  ///
+  /// In es, this message translates to:
+  /// **'Columna'**
+  String get docTableAddCol;
+
+  /// No description provided for @docTableAddRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Fila'**
+  String get docTableAddRow;
+
+  /// No description provided for @docTableDelCol.
+  ///
+  /// In es, this message translates to:
+  /// **'Columna'**
+  String get docTableDelCol;
+
+  /// No description provided for @docTableDelRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Fila'**
+  String get docTableDelRow;
+
+  /// No description provided for @docTextColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color del texto'**
+  String get docTextColor;
+
+  /// No description provided for @docTextSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño del texto: {size}'**
+  String docTextSize(int size);
+
+  /// No description provided for @docWordCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabras: {count}'**
+  String docWordCount(int count);
+
+  /// No description provided for @graphAddExpr.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir expresión'**
+  String get graphAddExpr;
+
+  /// No description provided for @graphColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color'**
+  String get graphColor;
+
+  /// No description provided for @graphDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get graphDone;
+
+  /// No description provided for @graphEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar gráfica'**
+  String get graphEdit;
+
+  /// No description provided for @graphExprHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra expresión'**
+  String get graphExprHint;
+
+  /// No description provided for @graphGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadrícula'**
+  String get graphGrid;
+
+  /// No description provided for @graphHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejemplos: y = 2x + 1 · f(x) = sin(x) · x^2 + y^2 = 9 · y <= x^2 · g(x) = f(x) + a. Las letras sueltas (a, b, k…) se vuelven deslizadores. Arrastra la gráfica para moverla y pellizca para acercar.'**
+  String get graphHelp;
+
+  /// No description provided for @graphInsert.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfica de funciones'**
+  String get graphInsert;
+
+  /// No description provided for @graphNo3d.
+  ///
+  /// In es, this message translates to:
+  /// **'Las gráficas en 3D aún no están disponibles'**
+  String get graphNo3d;
+
+  /// No description provided for @graphParameters.
+  ///
+  /// In es, this message translates to:
+  /// **'Parámetros'**
+  String get graphParameters;
+
+  /// No description provided for @graphResetView.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a centrar'**
+  String get graphResetView;
+
+  /// No description provided for @graphTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfica'**
+  String get graphTitle;
+
+  /// No description provided for @graphUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se entiende esta expresión'**
+  String get graphUnreadable;
+
+  /// No description provided for @graphZoomIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Acercar'**
+  String get graphZoomIn;
+
+  /// No description provided for @graphZoomOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Alejar'**
+  String get graphZoomOut;
+
+  /// No description provided for @sheetCut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortado'**
+  String get sheetCut;
+
+  /// No description provided for @sheetCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado'**
+  String get sheetCopied;
+
+  /// No description provided for @sheetColWidth.
+  ///
+  /// In es, this message translates to:
+  /// **'Ancho de la columna {col}'**
+  String sheetColWidth(String col);
+
+  /// No description provided for @sheetCutAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortar'**
+  String get sheetCutAction;
+
+  /// No description provided for @sheetCopyAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get sheetCopyAction;
+
+  /// No description provided for @sheetPasteAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Pegar'**
+  String get sheetPasteAction;
+
+  /// No description provided for @sheetClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar contenido'**
+  String get sheetClear;
+
+  /// No description provided for @sheetRowAbove.
+  ///
+  /// In es, this message translates to:
+  /// **'Insertar fila arriba'**
+  String get sheetRowAbove;
+
+  /// No description provided for @sheetRowBelow.
+  ///
+  /// In es, this message translates to:
+  /// **'Insertar fila debajo'**
+  String get sheetRowBelow;
+
+  /// No description provided for @sheetRowDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar fila'**
+  String get sheetRowDelete;
+
+  /// No description provided for @sheetColLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Insertar columna a la izquierda'**
+  String get sheetColLeft;
+
+  /// No description provided for @sheetColRight.
+  ///
+  /// In es, this message translates to:
+  /// **'Insertar columna a la derecha'**
+  String get sheetColRight;
+
+  /// No description provided for @sheetColDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar columna'**
+  String get sheetColDelete;
+
+  /// No description provided for @sheetFillDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Rellenar hacia abajo'**
+  String get sheetFillDown;
+
+  /// No description provided for @sheetFillRight.
+  ///
+  /// In es, this message translates to:
+  /// **'Rellenar a la derecha'**
+  String get sheetFillRight;
+
+  /// No description provided for @sheetSortAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar A → Z'**
+  String get sheetSortAsc;
+
+  /// No description provided for @sheetSortDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar Z → A'**
+  String get sheetSortDesc;
+
+  /// No description provided for @sheetColWidthAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Ancho de columna…'**
+  String get sheetColWidthAction;
+
+  /// No description provided for @sheetRenameTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar hoja'**
+  String get sheetRenameTab;
+
+  /// No description provided for @sheetDeleteTab.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar esta hoja?'**
+  String get sheetDeleteTab;
+
+  /// No description provided for @sheetTabName.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja {n}'**
+  String sheetTabName(int n);
+
+  /// No description provided for @sheetAddTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva hoja'**
+  String get sheetAddTab;
+
+  /// No description provided for @sheetChartSelectFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona primero los datos (mantén pulsado y arrastra)'**
+  String get sheetChartSelectFirst;
+
+  /// No description provided for @sheetChartBar.
+  ///
+  /// In es, this message translates to:
+  /// **'Barras'**
+  String get sheetChartBar;
+
+  /// No description provided for @sheetChartLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas'**
+  String get sheetChartLine;
+
+  /// No description provided for @sheetChartPie.
+  ///
+  /// In es, this message translates to:
+  /// **'Circular'**
+  String get sheetChartPie;
+
+  /// No description provided for @sheetChartTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título del gráfico'**
+  String get sheetChartTitle;
+
+  /// No description provided for @sheetFormulaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor o fórmula, p. ej. =SUMA(A1:A5)'**
+  String get sheetFormulaHint;
+
+  /// No description provided for @sheetFill.
+  ///
+  /// In es, this message translates to:
+  /// **'Color de relleno'**
+  String get sheetFill;
+
+  /// No description provided for @sheetNumberFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato de número'**
+  String get sheetNumberFormat;
+
+  /// No description provided for @sheetFmtAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Automático'**
+  String get sheetFmtAuto;
+
+  /// No description provided for @sheetFmtNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Número (1,234.50)'**
+  String get sheetFmtNumber;
+
+  /// No description provided for @sheetFmtCurrency.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda (\$)'**
+  String get sheetFmtCurrency;
+
+  /// No description provided for @sheetFmtText.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto'**
+  String get sheetFmtText;
+
+  /// No description provided for @sheetLessDecimals.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos decimales'**
+  String get sheetLessDecimals;
+
+  /// No description provided for @sheetMoreDecimals.
+  ///
+  /// In es, this message translates to:
+  /// **'Más decimales'**
+  String get sheetMoreDecimals;
+
+  /// No description provided for @sheetAutoSum.
+  ///
+  /// In es, this message translates to:
+  /// **'Autosuma'**
+  String get sheetAutoSum;
+
+  /// No description provided for @sheetFreeze.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijar la primera fila'**
+  String get sheetFreeze;
+
+  /// No description provided for @sheetInsertChart.
+  ///
+  /// In es, this message translates to:
+  /// **'Insertar gráfico'**
+  String get sheetInsertChart;
+
+  /// No description provided for @sheetCellActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más acciones de celda'**
+  String get sheetCellActions;
+
+  /// No description provided for @bookAddNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir nota'**
+  String get bookAddNote;
+
+  /// No description provided for @bookEditNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar nota'**
+  String get bookEditNote;
+
+  /// No description provided for @bookRemoveHighlight.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar subrayado'**
+  String get bookRemoveHighlight;
+
+  /// No description provided for @bookNoteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota del subrayado'**
+  String get bookNoteTitle;
+
+  /// No description provided for @bookChapterN.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {n}'**
+  String bookChapterN(int n);
+
+  /// No description provided for @bookNoNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay subrayados ni marcadores.\nSelecciona texto y elige «Subrayar».'**
+  String get bookNoNotes;
+
+  /// No description provided for @bookSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en el libro'**
+  String get bookSearch;
+
+  /// No description provided for @bookNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get bookNoResults;
+
+  /// No description provided for @bookTextSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño del texto'**
+  String get bookTextSize;
+
+  /// No description provided for @bookLineHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Interlineado'**
+  String get bookLineHeight;
+
+  /// No description provided for @bookThemePaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel'**
+  String get bookThemePaper;
+
+  /// No description provided for @bookThemeSepia.
+  ///
+  /// In es, this message translates to:
+  /// **'Sepia'**
+  String get bookThemeSepia;
+
+  /// No description provided for @bookThemeNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Noche'**
+  String get bookThemeNight;
+
+  /// No description provided for @bookContents.
+  ///
+  /// In es, this message translates to:
+  /// **'Índice'**
+  String get bookContents;
+
+  /// No description provided for @bookBookmark.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcador'**
+  String get bookBookmark;
+
+  /// No description provided for @bookNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Subrayados y marcadores'**
+  String get bookNotes;
+
+  /// No description provided for @bookReadingSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes de lectura'**
+  String get bookReadingSettings;
+
+  /// No description provided for @bookOpenFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el libro. El archivo puede estar dañado o protegido con DRM.'**
+  String get bookOpenFailed;
+
+  /// No description provided for @bookPrevChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo anterior'**
+  String get bookPrevChapter;
+
+  /// No description provided for @bookNextChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente capítulo'**
+  String get bookNextChapter;
+
+  /// No description provided for @bookHighlight.
+  ///
+  /// In es, this message translates to:
+  /// **'Subrayar'**
+  String get bookHighlight;
+
+  /// No description provided for @kindInk.
+  ///
+  /// In es, this message translates to:
+  /// **'Escritura a mano'**
+  String get kindInk;
+
+  /// No description provided for @kindDocument.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento'**
+  String get kindDocument;
+
+  /// No description provided for @kindSheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja de cálculo'**
+  String get kindSheet;
+
+  /// No description provided for @kindBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro (EPUB)'**
+  String get kindBook;
+
+  /// No description provided for @kindInkHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas para el lápiz: apuntes, dibujos y PDF'**
+  String get kindInkHint;
+
+  /// No description provided for @kindDocumentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto con formato, títulos, listas, tablas y gráficas'**
+  String get kindDocumentHint;
+
+  /// No description provided for @kindSheetHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Celdas, fórmulas y gráficos (abre y guarda Excel)'**
+  String get kindSheetHint;
+
+  /// No description provided for @kindBookHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lee un EPUB con subrayados, notas y marcadores'**
+  String get kindBookHint;
+
+  /// No description provided for @importAnyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar archivos'**
+  String get importAnyTitle;
+
+  /// No description provided for @importAnyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF, Word, Excel, CSV, EPUB, Markdown, Xournal++, imágenes…'**
+  String get importAnyHint;
+
+  /// No description provided for @importAnyDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 nota importada} other{{n} notas importadas}}'**
+  String importAnyDone(int n);
+
+  /// No description provided for @importAnyNotebooks.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 cuaderno añadido} other{{n} cuadernos añadidos}}'**
+  String importAnyNotebooks(int n);
+
+  /// No description provided for @importAnyFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer: {files}'**
+  String importAnyFailed(String files);
+
+  /// No description provided for @settingsSectionModules.
+  ///
+  /// In es, this message translates to:
+  /// **'Módulos de estudio'**
+  String get settingsSectionModules;
+
+  /// No description provided for @moduleDocumentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir como en Word o Google Docs'**
+  String get moduleDocumentHint;
+
+  /// No description provided for @moduleSheetHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tablas con fórmulas y gráficos'**
+  String get moduleSheetHint;
+
+  /// No description provided for @moduleBookHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lector de EPUB con subrayados'**
+  String get moduleBookHint;
+
+  /// No description provided for @moduleMath.
+  ///
+  /// In es, this message translates to:
+  /// **'Matemáticas'**
+  String get moduleMath;
+
+  /// No description provided for @moduleMathHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja matemática y gráficas: operaciones, ecuaciones, derivadas e integrales'**
+  String get moduleMathHint;
+
+  /// No description provided for @migrateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Migrar desde otra app'**
+  String get migrateTitle;
+
+  /// No description provided for @migrateSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trae tus notas de GoodNotes, Notability, KiloNotes, Samsung Notes y más'**
+  String get migrateSubtitle;
+
+  /// No description provided for @migrateNotebookName.
+  ///
+  /// In es, this message translates to:
+  /// **'Importado'**
+  String get migrateNotebookName;
+
+  /// No description provided for @migrateHowTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo funciona'**
+  String get migrateHowTitle;
+
+  /// No description provided for @migrateHowBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Exporta tus notas desde la otra app (abajo verás cómo) y elige aquí todos los archivos a la vez. Inklus reconoce cada uno por su contenido y crea un cuaderno «Importado»: los PDF quedan listos para seguir escribiendo encima, los Word como documentos editables, los Excel como hojas de cálculo y los EPUB como libros.'**
+  String get migrateHowBody;
+
+  /// No description provided for @migrateChooseFiles.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivos'**
+  String get migrateChooseFiles;
+
+  /// No description provided for @migrateByApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso a paso según tu app'**
+  String get migrateByApp;
+
+  /// No description provided for @migrateGoodNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'1. En GoodNotes, abre el cuaderno y toca Compartir → Exportar.\n2. Elige PDF (incluye las páginas que quieras).\n3. Guárdalo en Archivos o Drive e impórtalo aquí: cada página se convierte en una hoja donde puedes seguir escribiendo.'**
+  String get migrateGoodNotes;
+
+  /// No description provided for @migrateNotability.
+  ///
+  /// In es, this message translates to:
+  /// **'1. En Notability, desliza la nota (o selecciona varias) y toca Compartir.\n2. Elige el formato PDF.\n3. Guárdalo y elige el archivo aquí.'**
+  String get migrateNotability;
+
+  /// No description provided for @migrateKiloNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'1. En KiloNotes, abre el cuaderno y toca el menú ⋯ → Compartir/Exportar.\n2. Elige PDF (todas las páginas).\n3. Guárdalo en el dispositivo e impórtalo aquí.'**
+  String get migrateKiloNotes;
+
+  /// No description provided for @migrateSamsung.
+  ///
+  /// In es, this message translates to:
+  /// **'1. En Samsung Notes, mantén pulsada la nota y toca Compartir (o Guardar como archivo).\n2. Elige «Archivo PDF» para notas a mano o «Archivo de Microsoft Word» para notas de texto.\n3. Impórtalo aquí: el PDF queda para escribir encima y el Word como documento editable.'**
+  String get migrateSamsung;
+
+  /// No description provided for @migrateGenericPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Casi todas las apps de notas a mano pueden exportar a PDF desde Compartir o Exportar. Exporta cada cuaderno como PDF y elígelos aquí todos juntos.'**
+  String get migrateGenericPdf;
+
+  /// No description provided for @migrateOneNote.
+  ///
+  /// In es, this message translates to:
+  /// **'En OneNote: Archivo → Exportar → Página o Sección → PDF (para tinta) o Word (.docx) para texto. Luego elige los archivos aquí.'**
+  String get migrateOneNote;
+
+  /// No description provided for @migrateXournal.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tus archivos .xopp o .xoj directamente: los trazos llegan como tinta editable (con presión y color), junto con los textos y las imágenes.'**
+  String get migrateXournal;
+
+  /// No description provided for @migrateDocs.
+  ///
+  /// In es, this message translates to:
+  /// **'En Google Docs: Archivo → Descargar → Microsoft Word (.docx). En Word, guarda como .docx. Se abren como documentos editables con títulos, listas, tablas e imágenes.'**
+  String get migrateDocs;
+
+  /// No description provided for @migrateSheets.
+  ///
+  /// In es, this message translates to:
+  /// **'En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx) o CSV. Se conservan las pestañas, los valores, las fórmulas y las negritas.'**
+  String get migrateSheets;
+
+  /// No description provided for @migrateMarkdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Exporta tus páginas como Markdown (.md) —en Notion: ⋯ → Exportar → Markdown— y elígelas aquí. Los títulos, listas, casillas y citas se convierten al formato del documento.'**
+  String get migrateMarkdown;
+
+  /// No description provided for @migrateEpub.
+  ///
+  /// In es, this message translates to:
+  /// **'Los libros EPUB sin DRM se abren en el lector con índice, subrayados, notas y marcadores. Los libros comprados con DRM (Kindle, Google Play) no se pueden abrir fuera de su app.'**
+  String get migrateEpub;
+
+  /// No description provided for @selGraph.
+  ///
+  /// In es, this message translates to:
+  /// **'Graficar escritura'**
+  String get selGraph;
+
+  /// No description provided for @docBigger.
+  ///
+  /// In es, this message translates to:
+  /// **'Aumentar tamaño'**
+  String get docBigger;
+
+  /// No description provided for @docSmaller.
+  ///
+  /// In es, this message translates to:
+  /// **'Reducir tamaño'**
+  String get docSmaller;
+
+  /// No description provided for @docFontSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño de fuente'**
+  String get docFontSize;
+
+  /// No description provided for @docFontSizeOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro tamaño…'**
+  String get docFontSizeOther;
+
+  /// No description provided for @docSuperscript.
+  ///
+  /// In es, this message translates to:
+  /// **'Superíndice'**
+  String get docSuperscript;
+
+  /// No description provided for @docSubscript.
+  ///
+  /// In es, this message translates to:
+  /// **'Subíndice'**
+  String get docSubscript;
+
+  /// No description provided for @docMoreColors.
+  ///
+  /// In es, this message translates to:
+  /// **'Más colores (RGB)…'**
+  String get docMoreColors;
+
+  /// No description provided for @docFormatPainter.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar formato'**
+  String get docFormatPainter;
+
+  /// No description provided for @docLineSpacing.
+  ///
+  /// In es, this message translates to:
+  /// **'Interlineado'**
+  String get docLineSpacing;
+
+  /// No description provided for @docLineSpacingDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto'**
+  String get docLineSpacingDefault;
+
+  /// No description provided for @docLinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace'**
+  String get docLinkTitle;
+
+  /// No description provided for @docLinkOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir enlace'**
+  String get docLinkOpen;
+
+  /// No description provided for @docLinkEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar enlace'**
+  String get docLinkEdit;
+
+  /// No description provided for @docLinkRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar enlace'**
+  String get docLinkRemove;
+
+  /// No description provided for @docLinkSelectFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona el texto del enlace'**
+  String get docLinkSelectFirst;
+
+  /// No description provided for @docLinkInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace no válido (usa http, https o un correo)'**
+  String get docLinkInvalid;
+
+  /// No description provided for @docChangeCase.
+  ///
+  /// In es, this message translates to:
+  /// **'Mayúsculas y minúsculas'**
+  String get docChangeCase;
+
+  /// No description provided for @docCaseSentence.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo oración'**
+  String get docCaseSentence;
+
+  /// No description provided for @docCaseLower.
+  ///
+  /// In es, this message translates to:
+  /// **'minúsculas'**
+  String get docCaseLower;
+
+  /// No description provided for @docCaseUpper.
+  ///
+  /// In es, this message translates to:
+  /// **'MAYÚSCULAS'**
+  String get docCaseUpper;
+
+  /// No description provided for @docCaseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada Palabra En Mayúscula'**
+  String get docCaseTitle;
+
+  /// No description provided for @docPageBreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Salto de página'**
+  String get docPageBreak;
+
+  /// No description provided for @docInsertSymbol.
+  ///
+  /// In es, this message translates to:
+  /// **'Símbolo'**
+  String get docInsertSymbol;
+
+  /// No description provided for @docInsertDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de hoy'**
+  String get docInsertDate;
+
+  /// No description provided for @fontSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar entre {count} fuentes'**
+  String fontSearch(int count);
+
+  /// No description provided for @fontCatAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get fontCatAll;
+
+  /// No description provided for @fontCatSans.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin serifa'**
+  String get fontCatSans;
+
+  /// No description provided for @fontCatSerif.
+  ///
+  /// In es, this message translates to:
+  /// **'Con serifa'**
+  String get fontCatSerif;
+
+  /// No description provided for @fontCatDisplay.
+  ///
+  /// In es, this message translates to:
+  /// **'Títulos'**
+  String get fontCatDisplay;
+
+  /// No description provided for @fontCatHandwriting.
+  ///
+  /// In es, this message translates to:
+  /// **'Manuscritas'**
+  String get fontCatHandwriting;
+
+  /// No description provided for @fontCatMono.
+  ///
+  /// In es, this message translates to:
+  /// **'Monoespaciadas'**
+  String get fontCatMono;
+
+  /// No description provided for @fontCatDownloaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargadas'**
+  String get fontCatDownloaded;
+
+  /// No description provided for @fontTapToDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para descargar'**
+  String get fontTapToDownload;
+
+  /// No description provided for @fontDownloadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo descargar la fuente. Revisa la conexión.'**
+  String get fontDownloadFailed;
+
+  /// No description provided for @commonMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get commonMore;
+
+  /// No description provided for @kindMath.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja matemática'**
+  String get kindMath;
+
+  /// No description provided for @kindMathHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Calcula, resuelve ecuaciones, deriva e integra línea a línea'**
+  String get kindMathHint;
+
+  /// No description provided for @mathCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado'**
+  String get mathCopied;
+
+  /// No description provided for @mathCopyAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar todo'**
+  String get mathCopyAll;
+
+  /// No description provided for @mathErrParse.
+  ///
+  /// In es, this message translates to:
+  /// **'No entiendo esta línea'**
+  String get mathErrParse;
+
+  /// No description provided for @mathErrUnsupported.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no sé hacer esto'**
+  String get mathErrUnsupported;
+
+  /// No description provided for @mathErrNoClosedForm.
+  ///
+  /// In es, this message translates to:
+  /// **'No tiene una primitiva elemental conocida (prueba con límites: int(f, a, b))'**
+  String get mathErrNoClosedForm;
+
+  /// No description provided for @mathErrUndefined.
+  ///
+  /// In es, this message translates to:
+  /// **'No está definido (división por cero, raíz de un negativo…)'**
+  String get mathErrUndefined;
+
+  /// No description provided for @mathErrUnknowns.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay varias incógnitas: usa resolver(ecuación, x) o un sistema'**
+  String get mathErrUnknowns;
+
+  /// No description provided for @mathErrNoSolution.
+  ///
+  /// In es, this message translates to:
+  /// **'No tiene solución'**
+  String get mathErrNoSolution;
+
+  /// No description provided for @mathErrIdentity.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cumple para cualquier valor'**
+  String get mathErrIdentity;
+
+  /// No description provided for @mathExBasic.
+  ///
+  /// In es, this message translates to:
+  /// **'Operaciones'**
+  String get mathExBasic;
+
+  /// No description provided for @mathExAlgebra.
+  ///
+  /// In es, this message translates to:
+  /// **'Ecuaciones y álgebra'**
+  String get mathExAlgebra;
+
+  /// No description provided for @mathExFunctions.
+  ///
+  /// In es, this message translates to:
+  /// **'Variables y funciones'**
+  String get mathExFunctions;
+
+  /// No description provided for @mathExCalculus.
+  ///
+  /// In es, this message translates to:
+  /// **'Cálculo'**
+  String get mathExCalculus;
+
+  /// No description provided for @mathTrue.
+  ///
+  /// In es, this message translates to:
+  /// **'Verdadero'**
+  String get mathTrue;
+
+  /// No description provided for @mathFalse.
+  ///
+  /// In es, this message translates to:
+  /// **'Falso'**
+  String get mathFalse;
+
+  /// No description provided for @mathGraph.
+  ///
+  /// In es, this message translates to:
+  /// **'Graficar'**
+  String get mathGraph;
+
+  /// No description provided for @mathRemoveGraph.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar gráfica'**
+  String get mathRemoveGraph;
+
+  /// No description provided for @mathLineBelow.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea debajo'**
+  String get mathLineBelow;
+
+  /// No description provided for @mathLineHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una operación: 2+2, x^2=9, integrar(x·sin x)…'**
+  String get mathLineHint;
+
+  /// No description provided for @mathNumericRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Soluciones numéricas entre −100 y 100'**
+  String get mathNumericRange;
+
+  /// No description provided for @mathHelpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué puedo escribir'**
+  String get mathHelpTitle;
+
+  /// No description provided for @mathHelpBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Una operación por línea; cada línea ve las variables y funciones de las anteriores. Las líneas que empiezan por # son notas. Toca un resultado para copiarlo y ⋮ para graficarlo.'**
+  String get mathHelpBody;
+
+  /// No description provided for @selCalculate.
+  ///
+  /// In es, this message translates to:
+  /// **'Calcular'**
+  String get selCalculate;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get commonEdit;
+
+  /// No description provided for @docColumns.
+  ///
+  /// In es, this message translates to:
+  /// **'Columnas (al exportar a Word)'**
+  String get docColumns;
+
+  /// No description provided for @docComment.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario'**
+  String get docComment;
+
+  /// No description provided for @docFootnote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota al pie'**
+  String get docFootnote;
+
+  /// No description provided for @docHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Encabezado'**
+  String get docHeader;
+
+  /// No description provided for @docFooter.
+  ///
+  /// In es, this message translates to:
+  /// **'Pie de página'**
+  String get docFooter;
+
+  /// No description provided for @docLandscape.
+  ///
+  /// In es, this message translates to:
+  /// **'Horizontal'**
+  String get docLandscape;
+
+  /// No description provided for @docPageNumbers.
+  ///
+  /// In es, this message translates to:
+  /// **'Números de página'**
+  String get docPageNumbers;
+
+  /// No description provided for @docPageSetup.
+  ///
+  /// In es, this message translates to:
+  /// **'Página (al exportar e imprimir)'**
+  String get docPageSetup;
+
+  /// No description provided for @docPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir'**
+  String get docPrint;
+
+  /// No description provided for @docReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentarios y notas'**
+  String get docReview;
+
+  /// No description provided for @docReviewEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay comentarios ni notas al pie. Selecciona texto y usa 💬 o 📝.'**
+  String get docReviewEmpty;
+
+  /// No description provided for @docSelectTextFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona antes el texto'**
+  String get docSelectTextFirst;
+
+  /// No description provided for @docToc.
+  ///
+  /// In es, this message translates to:
+  /// **'Índice'**
+  String get docToc;
+
+  /// No description provided for @docTocEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade títulos y aparecerán aquí'**
+  String get docTocEmpty;
+
+  /// No description provided for @docUnderlineStyle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilo de subrayado'**
+  String get docUnderlineStyle;
+
+  /// No description provided for @docMargins.
+  ///
+  /// In es, this message translates to:
+  /// **'Márgenes: {mm} mm'**
+  String docMargins(int mm);
+
+  /// No description provided for @menuScribbleErase.
+  ///
+  /// In es, this message translates to:
+  /// **'Tachar para borrar'**
+  String get menuScribbleErase;
+
+  /// No description provided for @popLineStyle.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea'**
+  String get popLineStyle;
+
+  /// No description provided for @popLineSolid.
+  ///
+  /// In es, this message translates to:
+  /// **'Continua'**
+  String get popLineSolid;
+
+  /// No description provided for @popLineDashed.
+  ///
+  /// In es, this message translates to:
+  /// **'Discontinua'**
+  String get popLineDashed;
+
+  /// No description provided for @popLineDotted.
+  ///
+  /// In es, this message translates to:
+  /// **'Punteada'**
+  String get popLineDotted;
 }
 
 class _AppLocalizationsDelegate

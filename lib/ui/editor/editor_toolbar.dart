@@ -34,6 +34,7 @@ class EditorToolbar extends StatelessWidget {
     required this.onInsertImage,
     required this.onTemplates,
     required this.onInsertSticker,
+    this.onInsertGraph,
     required this.pagesOpen,
     required this.onTogglePages,
     required this.layersOpen,
@@ -48,6 +49,9 @@ class EditorToolbar extends StatelessWidget {
   final VoidCallback onInsertImage;
   final VoidCallback onTemplates;
   final VoidCallback onInsertSticker;
+
+  /// Insertar una gráfica de funciones (null = módulo de matemáticas apagado).
+  final VoidCallback? onInsertGraph;
   final bool pagesOpen;
   final VoidCallback onTogglePages;
   final bool layersOpen;
@@ -181,6 +185,7 @@ class EditorToolbar extends StatelessWidget {
         presets: presets,
         onTemplates: onTemplates,
         onInsertSticker: onInsertSticker,
+        onInsertGraph: onInsertGraph,
       ),
     ];
   }
@@ -251,12 +256,14 @@ class _MoreToolsButton extends StatelessWidget {
     required this.presets,
     required this.onTemplates,
     required this.onInsertSticker,
+    this.onInsertGraph,
   });
 
   final CanvasController canvas;
   final PenPresetsController presets;
   final VoidCallback onTemplates;
   final VoidCallback onInsertSticker;
+  final VoidCallback? onInsertGraph;
 
   @override
   Widget build(BuildContext context) {
@@ -311,6 +318,12 @@ class _MoreToolsButton extends StatelessWidget {
           onPressed: onInsertSticker,
           child: Text(context.l10n.tbInsertSticker),
         ),
+        if (onInsertGraph != null)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.functions),
+            onPressed: onInsertGraph,
+            child: Text(context.l10n.graphInsert),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.dashboard_customize_outlined),
           onPressed: onTemplates,

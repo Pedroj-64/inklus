@@ -23,7 +23,9 @@ import 'settings_screen.dart';
 import 'widgets/notebook_covers.dart';
 import 'widgets/dialogs.dart';
 import '../theme_controller.dart';
-import 'home_screen.dart';
+import 'study/migrate_screen.dart';
+import 'study/open_note.dart';
+import '../services/study/study_import.dart';
 import 'widgets/search_sheet.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -177,6 +179,18 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
     try {
       final bytes = await File(path).readAsBytes();
       if (!mounted) return;
+      final kind = StudyImport.detect(path, bytes);
+      if (kind != null && kind != StudyFileKind.inklus) {
+        // Word, Excel, EPUB, PDF, Xournal++…: una nota en un cuaderno nuevo.
+        final nbId = await runWithLoading(context, () async {
+          final nb = await _storage.createNotebook(title: l10n.migrateNotebookName, empty: true);
+          await importOneFile(_storage, nb.id, path.split(RegExp(r'[\\/]')).last, bytes, path: path);
+          return nb.id;
+        });
+        await _reload();
+        if (mounted) await _openNotebookById(nbId);
+        return;
+      }
       final result = await runWithLoading(
         context,
         () => ImportService.importBytes(bytes),
@@ -442,11 +456,8 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
         if (note == null || !mounted) return;
         await Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => HomeScreen(
-              note: note,
-              notebookId: result.notebookId,
-              initialPage: match.pageIndex < 0 ? 0 : match.pageIndex,
-            ),
+            builder: (_) => noteEditor(note, result.notebookId,
+                initialPage: match.pageIndex < 0 ? 0 : match.pageIndex),
           ),
         );
         await _reload();
@@ -676,6 +687,12 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
           false,
           _importInklus,
         ),
+        tile(Icons.move_down_outlined, context.l10n.migrateTitle, false, () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute<bool>(builder: (_) => MigrateScreen(storage: _storage)),
+          );
+          await _reload();
+        }),
         tile(Icons.delete_outline, context.l10n.libTrash, false, _openTrash),
         tile(
           Icons.settings_outlined,

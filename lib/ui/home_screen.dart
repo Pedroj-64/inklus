@@ -52,6 +52,10 @@ import 'writing_stats_screen.dart';
 import '../services/marketplace/marketplace_service.dart';
 import 'marketplace_screen.dart';
 import '../services/app_paths.dart';
+import '../services/file_utils.dart' show writeAtomic;
+import '../services/study_modules.dart';
+import 'study/math/graph_editor.dart';
+import 'study/math/graph_view.dart' show renderGraphPng;
 import '../l10n/l10n.dart';
 import '../services/app_errors.dart';
 
@@ -231,7 +235,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _loadSyncEnabled();
     _loadNightMode();
     _loadPagesPanelPref();
-    if (widget.initialPage > 0) _controller.goToPage(widget.initialPage);
+    if (widget.initialPage > 0) {
+      _controller.goToPage(widget.initialPage);
+    } else {
+      _resumeLastPage();
+    }
     // Plumas favoritas: al cargar, aplicar la activa al lienzo y desde ahí
     // mantenerlas sincronizadas con lo que el usuario cambie.
     _presets.load().then((_) {
@@ -287,6 +295,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   CanvasController get _c => _controller;
 
+  /// Abre la nota en la página donde se dejó.
+  Future<void> _resumeLastPage() async {
+    final page = (await SharedPreferences.getInstance()).getInt('last_page_${widget.note.id}') ?? 0;
+    if (mounted && page > 0 && page < widget.note.pages.length) _controller.goToPage(page);
+  }
+
   // -------------------------------------------------------------------------
   // Acciones
   // -------------------------------------------------------------------------
@@ -322,6 +336,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         );
       }
+      _c.setTool(ToolType.select);
+    } catch (e) {
+      _snack(_l10n.edInsertImageFailed('$e'));
+    }
+  }
+
+  /// Gráfica de funciones como imagen en el centro de la vista.
+  Future<void> _insertGraph({String? initialText}) async {
+    final spec = await showGraphEditor(context, null, initialText: initialText);
+    if (spec == null || !mounted) return;
+    try {
+      final png = await renderGraphPng(spec);
+      final dir = await AppPaths.images();
+      await dir.create(recursive: true);
+      final localPath = '${dir.path}/${newId('img')}.png';
+      await writeAtomic(File(localPath), png);
+      final img = await _imageService.decode(localPath);
+      _imageService.cache[localPath] = img;
+      if (!mounted) return;
+      final center = _c.viewportToWorld(
+        Offset(_c.viewportSize.width / 2, _c.viewportSize.height / 2),
+        _c.viewportSize,
+      );
+      _c.addImage(ImageItem(
+        id: newId('img'),
+        localPath: localPath,
+        x: center.dx,
+        y: center.dy,
+        width: 600,
+        height: 600 * img.height / img.width,
+      ));
       _c.setTool(ToolType.select);
     } catch (e) {
       _snack(_l10n.edInsertImageFailed('$e'));
@@ -1274,6 +1319,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Recordar la página para volver a ella (fuera de la nota: abrir y
+    // hojear no cambia su fecha).
+    final page = _controller.pageIndex;
+    unawaited(SharedPreferences.getInstance().then((p) => page > 0
+        ? p.setInt('last_page_${widget.note.id}', page)
+        : p.remove('last_page_${widget.note.id}')));
     // Guardar estadísticas de sesión.
     if (_sessionStart != null) {
       final minutes = DateTime.now().difference(_sessionStart!).inMinutes;
@@ -1319,6 +1370,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     onInsertImage: _insertImages,
                     onTemplates: _openTemplates,
                     onInsertSticker: _insertSticker,
+                    onInsertGraph: StudyModules.isOn(StudyModule.math) ? _insertGraph : null,
                     pagesOpen: _pagesOpen,
                     onTogglePages: () => _setPagesOpen(!_pagesOpen),
                     layersOpen: _layersSidebarOpen,
@@ -1374,6 +1426,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     canvas: controller,
                                     presets: _presets,
                                     onMessage: _snack,
+                                    onGraphText: StudyModules.isOn(StudyModule.math)
+                                        ? (t) => _insertGraph(initialText: t)
+                                        : null,
                                   ),
                                 ),
                               ),
@@ -1692,6 +1747,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               value: _c.twoFingerUndo,
               onChanged: (v) => _c.setTwoFingerUndo(v ?? false),
               child: Text(context.l10n.menuTwoFingerUndo),
+            ),
+            CheckboxMenuButton(
+              value: _c.scribbleErase,
+              onChanged: (v) => _c.setScribbleErase(v ?? true),
+              child: Text(context.l10n.menuScribbleErase),
             ),
             CheckboxMenuButton(
               value: _c.strictPalmRejection,

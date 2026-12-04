@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.0.0+17
+version: 3.0.0+18
 
 environment:
   sdk: ^3.13.0
@@ -86,7 +86,15 @@ flutter:
   # Fuentes para las cajas de texto (licencia OFL: third_party_licenses/).
   fonts:
     - family: Lato
-      fonts: [{asset: assets/fonts/Lato-Regular.ttf}]
+      fonts:
+        - asset: assets/fonts/Lato-Regular.ttf
+        - asset: assets/fonts/Lato-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Lato-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Lato-BoldItalic.ttf
+          weight: 700
+          style: italic
     - family: Lora
       fonts: [{asset: assets/fonts/Lora.ttf}]
     - family: Caveat

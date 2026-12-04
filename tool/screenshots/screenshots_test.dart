@@ -17,6 +17,14 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' hide Page;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:inklus/models/sheet_body.dart';
+import 'package:inklus/services/study/doc_import.dart';
+import 'package:inklus/services/study/sheet_io.dart';
+import 'package:inklus/ui/study/document/doc_editor_screen.dart';
+import 'package:inklus/ui/study/migrate_screen.dart';
+import 'package:inklus/ui/study/math/math_sheet_screen.dart';
+import 'package:inklus/ui/study/open_note.dart';
+import 'package:inklus/ui/study/sheet/sheet_editor_screen.dart';
 import 'package:inklus/models/page.dart';
 import 'package:inklus/models/note.dart';
 import 'package:flutter/gestures.dart';
@@ -61,6 +69,18 @@ Future<void> loadFonts() async {
   final icons = FontLoader('MaterialIcons')
     ..addFont(Future.value(ByteData.view(File('$base/MaterialIcons-Regular.otf').readAsBytesSync().buffer)));
   await icons.load();
+  // Fuentes de la app (documentos y lector).
+  for (final (family, files) in [
+    ('Lato', ['Lato-Regular.ttf', 'Lato-Bold.ttf', 'Lato-Italic.ttf']),
+    ('Lora', ['Lora.ttf']),
+    ('SourceCodePro', ['SourceCodePro.ttf']),
+  ]) {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      loader.addFont(Future.value(ByteData.view(File('assets/fonts/$f').readAsBytesSync().buffer)));
+    }
+    await loader.load();
+  }
 }
 
 /// Idioma de las capturas (por defecto el de la app; p. ej. `de` para textos largos).
@@ -409,5 +429,43 @@ void main() {
       ),
     );
     await shot(tester, 'layers');
+  });
+  testWidgets('study screens', (tester) async {
+    final note = Note.newBlank(kind: NoteKind.document, body: DocImport.markdown(
+      '# Termodinámica\n\nLa **primera ley** dice que la energía *se conserva*.\n\n'
+      '## Ideas clave\n\n- Calor y trabajo\n- Energía interna\n\n[x] Repasar ejemplos\n\n> Nada se crea ni se destruye.\n',
+    ).body.toJson());
+    await app(tester, DocEditorScreen(note: note, notebookId: 'nb'));
+    await shot(tester, 'study_document');
+
+    final tab = SheetIO.csv('Mes;Gastos;Ingresos\nEne;120;300\nFeb;180;320\nMar;90;310\nAbr;200;330');
+    for (final c in ['A1', 'B1', 'C1']) {
+      tab.cells[c] = tab.cells[c]!.copyWith(bold: true);
+    }
+    tab
+      ..setRaw(5, 0, 'Total')
+      ..setRaw(5, 1, '=SUMA(B2:B5)')
+      ..setRaw(5, 2, '=SUM(C2:C5)')
+      ..charts.add(SheetChart(range: 'A1:C5', type: ChartType.bar));
+    await app(tester, SheetEditorScreen(note: Note.newBlank(kind: NoteKind.sheet, body: SheetBody(tabs: [tab]).toJson()), notebookId: 'nb'));
+    await shot(tester, 'study_sheet');
+
+    await app(tester, MigrateScreen(storage: StorageService.instance));
+    await shot(tester, 'study_migrate');
+
+    final lines = [
+      '# Repaso de cálculo', '1/3 + 1/6', 'f(x) = x^3 - 2x', "f'(x)", 'integrar(x·e^x)', 'int(x^2, 0, 3)',
+      'x^2 - 5x + 6 = 0', 'resolver(x + y = 10, x - y = 2)', '30!',
+    ];
+    await app(tester, MathSheetScreen(
+        note: Note.newBlank(kind: NoteKind.math, body: {
+          'lines': [for (var i = 0; i < lines.length; i++) {'id': 'm$i', 't': lines[i]}],
+        }),
+        notebookId: 'nb'));
+    await shot(tester, 'study_math');
+  });
+
+  testWidgets('new note sheet', (tester) async {
+    await sheet(tester, 'study_new_note', (ctx) => showNewNoteSheet(ctx));
   });
 }

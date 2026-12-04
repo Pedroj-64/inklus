@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart';
 import 'text_item.dart';
 
 /// Familia de fuente de Flutter para el id guardado en el modelo.
-String? textFontFamily(String id) => switch (id) {
+String? textFontFamily(String id) => id.startsWith('g:') ? 'gf_${id.substring(2)}' : switch (id) {
       'serif' => 'serif',
       'mono' => 'monospace',
       'lato' => 'Lato',
@@ -17,6 +17,23 @@ String? textFontFamily(String id) => switch (id) {
       'pacifico' => 'Pacifico',
       _ => null, // fuente por defecto del sistema
     };
+
+/// Nombre de la familia para Word y otros programas (null = la por defecto).
+String? textFontOfficeName(String id) => id.startsWith('g:')
+    ? id.substring(2)
+    : switch (id) {
+        'serif' => 'Times New Roman',
+        'mono' => 'Consolas',
+        'lato' => 'Lato',
+        'lora' => 'Lora',
+        'playfair' => 'Playfair Display',
+        'oswald' => 'Oswald',
+        'sourcecode' => 'Source Code Pro',
+        'caveat' => 'Caveat',
+        'indie' => 'Indie Flower',
+        'pacifico' => 'Pacifico',
+        _ => null,
+      };
 
 /// Nombre que ve el usuario para cada familia.
 String textFontLabel(String id) => switch (id) {
@@ -31,7 +48,7 @@ String textFontLabel(String id) => switch (id) {
       'caveat' => 'Caveat',
       'indie' => 'Indie Flower',
       'pacifico' => 'Pacifico',
-      _ => id,
+      _ => id.startsWith('g:') ? id.substring(2) : id,
     };
 
 /// Estilo de una caja de texto. **Única fuente** para el lienzo, la

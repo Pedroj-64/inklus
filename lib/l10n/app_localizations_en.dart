@@ -2362,4 +2362,789 @@ class AppLocalizationsEn extends AppLocalizations {
   String tabLimit(int n) {
     return 'At most $n tabs: close one first';
   }
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get docAutoColor => 'Automatic';
+
+  @override
+  String get docBlockMenu => 'Block options';
+
+  @override
+  String get docBullets => 'Bulleted list';
+
+  @override
+  String get docChecklist => 'Checklist';
+
+  @override
+  String get docClearFormat => 'Clear formatting';
+
+  @override
+  String get docCode => 'Code';
+
+  @override
+  String get docDeleteBlock => 'Delete block';
+
+  @override
+  String get docEmptyLineHint =>
+      'Type, or use # for a heading and - for a list';
+
+  @override
+  String get docFind => 'Find';
+
+  @override
+  String get docFindNext => 'Next';
+
+  @override
+  String get docFindNone => 'Not found';
+
+  @override
+  String get docFont => 'Font';
+
+  @override
+  String get docH1 => 'Heading 1';
+
+  @override
+  String get docH2 => 'Heading 2';
+
+  @override
+  String get docH3 => 'Heading 3';
+
+  @override
+  String get docImageFull => 'Full width';
+
+  @override
+  String get docImageMedium => 'Medium';
+
+  @override
+  String get docImageSmall => 'Small';
+
+  @override
+  String get docIndent => 'Increase indent';
+
+  @override
+  String get docInsert => 'Insert';
+
+  @override
+  String get docInsertDivider => 'Divider';
+
+  @override
+  String get docInsertImage => 'Image';
+
+  @override
+  String get docInsertTable => 'Table';
+
+  @override
+  String get docMoveDown => 'Move down';
+
+  @override
+  String get docMoveUp => 'Move up';
+
+  @override
+  String get docNormal => 'Normal text';
+
+  @override
+  String get docNumbered => 'Numbered list';
+
+  @override
+  String get docOutdent => 'Decrease indent';
+
+  @override
+  String get docPlainText => 'Text (.txt)';
+
+  @override
+  String get docQuote => 'Quote';
+
+  @override
+  String get docReplaceAll => 'Replace all';
+
+  @override
+  String docReplaced(int count) {
+    return 'Replacements: $count';
+  }
+
+  @override
+  String get docReplaceWith => 'Replace with';
+
+  @override
+  String get docSettings => 'Document settings';
+
+  @override
+  String get docStartHint => 'Start writing…';
+
+  @override
+  String get docStyle => 'Paragraph style';
+
+  @override
+  String get docTableAddCol => 'Column';
+
+  @override
+  String get docTableAddRow => 'Row';
+
+  @override
+  String get docTableDelCol => 'Column';
+
+  @override
+  String get docTableDelRow => 'Row';
+
+  @override
+  String get docTextColor => 'Text color';
+
+  @override
+  String docTextSize(int size) {
+    return 'Text size: $size';
+  }
+
+  @override
+  String docWordCount(int count) {
+    return 'Words: $count';
+  }
+
+  @override
+  String get graphAddExpr => 'Add expression';
+
+  @override
+  String get graphColor => 'Color';
+
+  @override
+  String get graphDone => 'Done';
+
+  @override
+  String get graphEdit => 'Edit graph';
+
+  @override
+  String get graphExprHint => 'Another expression';
+
+  @override
+  String get graphGrid => 'Grid';
+
+  @override
+  String get graphHelp =>
+      'Examples: y = 2x + 1 · f(x) = sin(x) · x^2 + y^2 = 9 · y <= x^2 · g(x) = f(x) + a. Loose letters (a, b, k…) become sliders. Drag the graph to move it and pinch to zoom.';
+
+  @override
+  String get graphInsert => 'Function graph';
+
+  @override
+  String get graphNo3d => '3D graphs are not available yet';
+
+  @override
+  String get graphParameters => 'Parameters';
+
+  @override
+  String get graphResetView => 'Reset view';
+
+  @override
+  String get graphTitle => 'Graph';
+
+  @override
+  String get graphUnreadable => 'This expression is not understood';
+
+  @override
+  String get graphZoomIn => 'Zoom in';
+
+  @override
+  String get graphZoomOut => 'Zoom out';
+
+  @override
+  String get sheetCut => 'Cut';
+
+  @override
+  String get sheetCopied => 'Copied';
+
+  @override
+  String sheetColWidth(String col) {
+    return 'Width of column $col';
+  }
+
+  @override
+  String get sheetCutAction => 'Cut';
+
+  @override
+  String get sheetCopyAction => 'Copy';
+
+  @override
+  String get sheetPasteAction => 'Paste';
+
+  @override
+  String get sheetClear => 'Clear contents';
+
+  @override
+  String get sheetRowAbove => 'Insert row above';
+
+  @override
+  String get sheetRowBelow => 'Insert row below';
+
+  @override
+  String get sheetRowDelete => 'Delete row';
+
+  @override
+  String get sheetColLeft => 'Insert column left';
+
+  @override
+  String get sheetColRight => 'Insert column right';
+
+  @override
+  String get sheetColDelete => 'Delete column';
+
+  @override
+  String get sheetFillDown => 'Fill down';
+
+  @override
+  String get sheetFillRight => 'Fill right';
+
+  @override
+  String get sheetSortAsc => 'Sort A → Z';
+
+  @override
+  String get sheetSortDesc => 'Sort Z → A';
+
+  @override
+  String get sheetColWidthAction => 'Column width…';
+
+  @override
+  String get sheetRenameTab => 'Rename sheet';
+
+  @override
+  String get sheetDeleteTab => 'Delete this sheet?';
+
+  @override
+  String sheetTabName(int n) {
+    return 'Sheet $n';
+  }
+
+  @override
+  String get sheetAddTab => 'New sheet';
+
+  @override
+  String get sheetChartSelectFirst =>
+      'Select the data first (press and hold, then drag)';
+
+  @override
+  String get sheetChartBar => 'Bars';
+
+  @override
+  String get sheetChartLine => 'Lines';
+
+  @override
+  String get sheetChartPie => 'Pie';
+
+  @override
+  String get sheetChartTitle => 'Chart title';
+
+  @override
+  String get sheetFormulaHint => 'Value or formula, e.g. =SUM(A1:A5)';
+
+  @override
+  String get sheetFill => 'Fill color';
+
+  @override
+  String get sheetNumberFormat => 'Number format';
+
+  @override
+  String get sheetFmtAuto => 'Automatic';
+
+  @override
+  String get sheetFmtNumber => 'Number (1,234.50)';
+
+  @override
+  String get sheetFmtCurrency => 'Currency (\$)';
+
+  @override
+  String get sheetFmtText => 'Text';
+
+  @override
+  String get sheetLessDecimals => 'Fewer decimals';
+
+  @override
+  String get sheetMoreDecimals => 'More decimals';
+
+  @override
+  String get sheetAutoSum => 'AutoSum';
+
+  @override
+  String get sheetFreeze => 'Freeze first row';
+
+  @override
+  String get sheetInsertChart => 'Insert chart';
+
+  @override
+  String get sheetCellActions => 'More cell actions';
+
+  @override
+  String get bookAddNote => 'Add note';
+
+  @override
+  String get bookEditNote => 'Edit note';
+
+  @override
+  String get bookRemoveHighlight => 'Remove highlight';
+
+  @override
+  String get bookNoteTitle => 'Highlight note';
+
+  @override
+  String bookChapterN(int n) {
+    return 'Chapter $n';
+  }
+
+  @override
+  String get bookNoNotes =>
+      'No highlights or bookmarks yet.\nSelect text and choose “Highlight”.';
+
+  @override
+  String get bookSearch => 'Search in book';
+
+  @override
+  String get bookNoResults => 'No results';
+
+  @override
+  String get bookTextSize => 'Text size';
+
+  @override
+  String get bookLineHeight => 'Line spacing';
+
+  @override
+  String get bookThemePaper => 'Paper';
+
+  @override
+  String get bookThemeSepia => 'Sepia';
+
+  @override
+  String get bookThemeNight => 'Night';
+
+  @override
+  String get bookContents => 'Contents';
+
+  @override
+  String get bookBookmark => 'Bookmark';
+
+  @override
+  String get bookNotes => 'Highlights and bookmarks';
+
+  @override
+  String get bookReadingSettings => 'Reading settings';
+
+  @override
+  String get bookOpenFailed =>
+      'Couldn’t open the book. The file may be damaged or DRM-protected.';
+
+  @override
+  String get bookPrevChapter => 'Previous chapter';
+
+  @override
+  String get bookNextChapter => 'Next chapter';
+
+  @override
+  String get bookHighlight => 'Highlight';
+
+  @override
+  String get kindInk => 'Handwriting';
+
+  @override
+  String get kindDocument => 'Document';
+
+  @override
+  String get kindSheet => 'Spreadsheet';
+
+  @override
+  String get kindBook => 'Book (EPUB)';
+
+  @override
+  String get kindInkHint => 'Pages for your stylus: notes, drawings and PDFs';
+
+  @override
+  String get kindDocumentHint =>
+      'Formatted text, headings, lists, tables and graphs';
+
+  @override
+  String get kindSheetHint =>
+      'Cells, formulas and charts (opens and saves Excel)';
+
+  @override
+  String get kindBookHint =>
+      'Read an EPUB with highlights, notes and bookmarks';
+
+  @override
+  String get importAnyTitle => 'Import files';
+
+  @override
+  String get importAnyHint =>
+      'PDF, Word, Excel, CSV, EPUB, Markdown, Xournal++, images…';
+
+  @override
+  String importAnyDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n notes imported',
+      one: '1 note imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAnyNotebooks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n notebooks added',
+      one: '1 notebook added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAnyFailed(String files) {
+    return 'Couldn’t read: $files';
+  }
+
+  @override
+  String get settingsSectionModules => 'Study modules';
+
+  @override
+  String get moduleDocumentHint => 'Write like in Word or Google Docs';
+
+  @override
+  String get moduleSheetHint => 'Tables with formulas and charts';
+
+  @override
+  String get moduleBookHint => 'EPUB reader with highlights';
+
+  @override
+  String get moduleMath => 'Math';
+
+  @override
+  String get moduleMathHint =>
+      'Math sheet and graphs: arithmetic, equations, derivatives and integrals';
+
+  @override
+  String get migrateTitle => 'Move from another app';
+
+  @override
+  String get migrateSubtitle =>
+      'Bring your notes from GoodNotes, Notability, KiloNotes, Samsung Notes and more';
+
+  @override
+  String get migrateNotebookName => 'Imported';
+
+  @override
+  String get migrateHowTitle => 'How it works';
+
+  @override
+  String get migrateHowBody =>
+      'Export your notes from the other app (see how below) and pick all the files here at once. Inklus recognises each one by its content and creates an “Imported” notebook: PDFs are ready to write on, Word files become editable documents, Excel files spreadsheets and EPUBs books.';
+
+  @override
+  String get migrateChooseFiles => 'Choose files';
+
+  @override
+  String get migrateByApp => 'Step by step for your app';
+
+  @override
+  String get migrateGoodNotes =>
+      '1. In GoodNotes, open the notebook and tap Share → Export.\n2. Choose PDF (include the pages you want).\n3. Save it to Files or Drive and import it here: each page becomes a sheet you can keep writing on.';
+
+  @override
+  String get migrateNotability =>
+      '1. In Notability, swipe the note (or select several) and tap Share.\n2. Choose the PDF format.\n3. Save it and pick the file here.';
+
+  @override
+  String get migrateKiloNotes =>
+      '1. In KiloNotes, open the notebook and tap the ⋯ menu → Share/Export.\n2. Choose PDF (all pages).\n3. Save it to the device and import it here.';
+
+  @override
+  String get migrateSamsung =>
+      '1. In Samsung Notes, long-press the note and tap Share (or Save as file).\n2. Choose “PDF file” for handwritten notes or “Microsoft Word file” for text notes.\n3. Import it here: the PDF is ready to write on and the Word file becomes an editable document.';
+
+  @override
+  String get migrateGenericPdf =>
+      'Almost every handwriting app can export to PDF from Share or Export. Export each notebook as a PDF and pick them all here together.';
+
+  @override
+  String get migrateOneNote =>
+      'In OneNote: File → Export → Page or Section → PDF (for ink) or Word (.docx) for text. Then pick the files here.';
+
+  @override
+  String get migrateXournal =>
+      'Pick your .xopp or .xoj files directly: strokes arrive as editable ink (with pressure and colour), along with text and images.';
+
+  @override
+  String get migrateDocs =>
+      'In Google Docs: File → Download → Microsoft Word (.docx). In Word, save as .docx. They open as editable documents with headings, lists, tables and images.';
+
+  @override
+  String get migrateSheets =>
+      'In Google Sheets: File → Download → Microsoft Excel (.xlsx) or CSV. Tabs, values, formulas and bold text are kept.';
+
+  @override
+  String get migrateMarkdown =>
+      'Export your pages as Markdown (.md) — in Notion: ⋯ → Export → Markdown — and pick them here. Headings, lists, checkboxes and quotes become document formatting.';
+
+  @override
+  String get migrateEpub =>
+      'DRM-free EPUB books open in the reader with contents, highlights, notes and bookmarks. Books bought with DRM (Kindle, Google Play) can’t be opened outside their app.';
+
+  @override
+  String get selGraph => 'Graph handwriting';
+
+  @override
+  String get docBigger => 'Increase size';
+
+  @override
+  String get docSmaller => 'Decrease size';
+
+  @override
+  String get docFontSize => 'Font size';
+
+  @override
+  String get docFontSizeOther => 'Other size…';
+
+  @override
+  String get docSuperscript => 'Superscript';
+
+  @override
+  String get docSubscript => 'Subscript';
+
+  @override
+  String get docMoreColors => 'More colors (RGB)…';
+
+  @override
+  String get docFormatPainter => 'Format painter';
+
+  @override
+  String get docLineSpacing => 'Line spacing';
+
+  @override
+  String get docLineSpacingDefault => 'Default';
+
+  @override
+  String get docLinkTitle => 'Link';
+
+  @override
+  String get docLinkOpen => 'Open link';
+
+  @override
+  String get docLinkEdit => 'Edit link';
+
+  @override
+  String get docLinkRemove => 'Remove link';
+
+  @override
+  String get docLinkSelectFirst => 'Select the link text first';
+
+  @override
+  String get docLinkInvalid => 'Invalid link (use http, https or an email)';
+
+  @override
+  String get docChangeCase => 'Change case';
+
+  @override
+  String get docCaseSentence => 'Sentence case';
+
+  @override
+  String get docCaseLower => 'lowercase';
+
+  @override
+  String get docCaseUpper => 'UPPERCASE';
+
+  @override
+  String get docCaseTitle => 'Capitalize Each Word';
+
+  @override
+  String get docPageBreak => 'Page break';
+
+  @override
+  String get docInsertSymbol => 'Symbol';
+
+  @override
+  String get docInsertDate => 'Today’s date';
+
+  @override
+  String fontSearch(int count) {
+    return 'Search $count fonts';
+  }
+
+  @override
+  String get fontCatAll => 'All';
+
+  @override
+  String get fontCatSans => 'Sans serif';
+
+  @override
+  String get fontCatSerif => 'Serif';
+
+  @override
+  String get fontCatDisplay => 'Display';
+
+  @override
+  String get fontCatHandwriting => 'Handwriting';
+
+  @override
+  String get fontCatMono => 'Monospace';
+
+  @override
+  String get fontCatDownloaded => 'Downloaded';
+
+  @override
+  String get fontTapToDownload => 'Tap to download';
+
+  @override
+  String get fontDownloadFailed =>
+      'Couldn’t download the font. Check your connection.';
+
+  @override
+  String get commonMore => 'More options';
+
+  @override
+  String get kindMath => 'Math sheet';
+
+  @override
+  String get kindMathHint =>
+      'Calculate, solve equations, differentiate and integrate line by line';
+
+  @override
+  String get mathCopied => 'Copied';
+
+  @override
+  String get mathCopyAll => 'Copy all';
+
+  @override
+  String get mathErrParse => 'I can’t read this line';
+
+  @override
+  String get mathErrUnsupported => 'I can’t do this yet';
+
+  @override
+  String get mathErrNoClosedForm =>
+      'No known elementary antiderivative (try with bounds: int(f, a, b))';
+
+  @override
+  String get mathErrUndefined =>
+      'Undefined (division by zero, root of a negative…)';
+
+  @override
+  String get mathErrUnknowns =>
+      'Several unknowns: use solve(equation, x) or a system';
+
+  @override
+  String get mathErrNoSolution => 'No solution';
+
+  @override
+  String get mathErrIdentity => 'True for every value';
+
+  @override
+  String get mathExBasic => 'Arithmetic';
+
+  @override
+  String get mathExAlgebra => 'Equations and algebra';
+
+  @override
+  String get mathExFunctions => 'Variables and functions';
+
+  @override
+  String get mathExCalculus => 'Calculus';
+
+  @override
+  String get mathTrue => 'True';
+
+  @override
+  String get mathFalse => 'False';
+
+  @override
+  String get mathGraph => 'Graph it';
+
+  @override
+  String get mathRemoveGraph => 'Remove graph';
+
+  @override
+  String get mathLineBelow => 'Line below';
+
+  @override
+  String get mathLineHint =>
+      'Type a calculation: 2+2, x^2=9, integrar(x·sin x)…';
+
+  @override
+  String get mathNumericRange => 'Numerical solutions between −100 and 100';
+
+  @override
+  String get mathHelpTitle => 'What can I type';
+
+  @override
+  String get mathHelpBody =>
+      'One calculation per line; each line sees the variables and functions above it. Lines starting with # are notes. Tap a result to copy it and ⋮ to graph it.';
+
+  @override
+  String get selCalculate => 'Calculate';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get docColumns => 'Columns (Word export)';
+
+  @override
+  String get docComment => 'Comment';
+
+  @override
+  String get docFootnote => 'Footnote';
+
+  @override
+  String get docHeader => 'Header';
+
+  @override
+  String get docFooter => 'Footer';
+
+  @override
+  String get docLandscape => 'Landscape';
+
+  @override
+  String get docPageNumbers => 'Page numbers';
+
+  @override
+  String get docPageSetup => 'Page (export and print)';
+
+  @override
+  String get docPrint => 'Print';
+
+  @override
+  String get docReview => 'Comments and notes';
+
+  @override
+  String get docReviewEmpty =>
+      'No comments or footnotes yet. Select text and use 💬 or 📝.';
+
+  @override
+  String get docSelectTextFirst => 'Select some text first';
+
+  @override
+  String get docToc => 'Table of contents';
+
+  @override
+  String get docTocEmpty => 'Add headings and they will show up here';
+
+  @override
+  String get docUnderlineStyle => 'Underline style';
+
+  @override
+  String docMargins(int mm) {
+    return 'Margins: $mm mm';
+  }
+
+  @override
+  String get menuScribbleErase => 'Scribble to erase';
+
+  @override
+  String get popLineStyle => 'Line';
+
+  @override
+  String get popLineSolid => 'Solid';
+
+  @override
+  String get popLineDashed => 'Dashed';
+
+  @override
+  String get popLineDotted => 'Dotted';
 }

@@ -43,6 +43,8 @@ class InklusFormat {
   static const _notesPrefix = 'notes/';
   static const _imagesPrefix = 'images/';
   static const _audioPrefix = 'audio/';
+  static const _filesPrefix = 'files/'; // adjuntos de documentos, hojas y libros
+  static const _studyEntry = 'study.json'; // v1: tipo y contenido de la nota
   static const _recordingsEntry = 'recordings.json'; // v1: grabaciones de la nota
   static const _flashcardsEntry = 'flashcards.json'; // v1: tarjetas de estudio
   static const scheme = 'inklus://';
@@ -61,10 +63,11 @@ class InklusFormat {
     // 1) Recopilar imágenes de todos los notes.
     final images = <String, Future<Uint8List>>{};
     final audio = <String, Future<Uint8List>>{};
+    final files = <String, Future<Uint8List>>{};
 
     final notesData = <String, Map<String, dynamic>>{};
     for (final note in notebook.notes) {
-      final processedNote = await _processNoteForExport(note, images, audio);
+      final processedNote = await _processNoteForExport(note, images, audio, files);
       notesData[note.id] = processedNote;
     }
 
@@ -104,6 +107,7 @@ class InklusFormat {
       );
     }
     await _addAudio(archive, audio);
+    await _addFiles(archive, files);
 
     return ZipEncoder().encodeBytes(archive);
   }
@@ -153,7 +157,9 @@ class InklusFormat {
             .substring(_notesPrefix.length)
             .replaceAll('.json', '');
         noteEntries[noteId] = data;
-      } else if (file.name.startsWith(_imagesPrefix) || file.name.startsWith(_audioPrefix)) {
+      } else if (file.name.startsWith(_imagesPrefix) ||
+          file.name.startsWith(_audioPrefix) ||
+          file.name.startsWith(_filesPrefix)) {
         imageEntries[file.name] = data;
       }
     }
@@ -192,7 +198,7 @@ class InklusFormat {
       final note = _rebuildNote(noteJson, extractedImages);
       note.recordings.addAll(_rebuildRecordings(noteJson['recordings'], extractedImages));
       note.flashcards.addAll(Note.fromJson({'id': '', 'flashcards': noteJson['flashcards']}).flashcards);
-      notes.add(note);
+      notes.add(_withStudy(note, noteJson, extractedImages));
     }
 
     return Notebook(
@@ -210,7 +216,7 @@ class InklusFormat {
   // Exportación v1 legacy (Document → bytes .inklus)
   // -------------------------------------------------------------------------
 
-  static Future<Uint8List> exportBytes(Document document) async {
+  static Future<Uint8List> exportBytes(Document document, {Note? study}) async {
     final images = <String, Future<Uint8List>>{};
     final pages = <Page>[];
     for (final page in document.pages) {
@@ -266,6 +272,12 @@ class InklusFormat {
       final recBytes = utf8.encode(jsonEncode(await _embedRecordings(document.recordings, audio)));
       archive.addFile(ArchiveFile(_recordingsEntry, recBytes.length, recBytes));
       await _addAudio(archive, audio);
+    }
+    if (study != null && (!study.isInk || study.attachments.isNotEmpty)) {
+      final files = <String, Future<Uint8List>>{};
+      final b = utf8.encode(jsonEncode(await _embedStudy(study, files)));
+      archive.addFile(ArchiveFile(_studyEntry, b.length, b));
+      await _addFiles(archive, files);
     }
     return ZipEncoder().encodeBytes(archive);
   }
@@ -363,7 +375,7 @@ class InklusFormat {
       recordings: note.recordings,
       flashcards: note.flashcards,
     );
-    return exportBytes(doc);
+    return exportBytes(doc, study: note);
   }
 
   static Future<Note> importNoteBytes(
@@ -371,7 +383,7 @@ class InklusFormat {
     Directory? extractTo,
   }) async {
     final doc = await importBytes(bytes, extractTo: extractTo);
-    return Note(
+    final note = Note(
       id: doc.id,
       title: doc.title,
       createdAt: doc.createdAt,
@@ -380,6 +392,78 @@ class InklusFormat {
       recordings: doc.recordings,
       flashcards: doc.flashcards,
     );
+    // Documento, hoja o libro: su contenido y sus adjuntos van aparte.
+    final archive = ZipDecoder().decodeBytes(bytes);
+    final study = archive.findFile(_studyEntry)?.readBytes();
+    if (study == null) return note;
+    final dir = extractTo ?? Directory((await AppPaths.restored(doc.id)).path);
+    await dir.create(recursive: true);
+    final extracted = <String, String>{};
+    for (final f in archive.files) {
+      if (!f.isFile || !f.name.startsWith(_filesPrefix)) continue;
+      final data = f.readBytes();
+      final name = safeFileName(f.name);
+      if (data == null || name == null) continue;
+      final out = File('${dir.path}/$name');
+      await writeAtomic(out, data);
+      extracted[f.name] = out.path;
+    }
+    return _withStudy(note, jsonDecode(utf8.decode(study)) as Map<String, dynamic>, extracted);
+  }
+
+  /// Tipo, contenido y adjuntos de [note] con las rutas cambiadas a
+  /// `inklus://files/<nombre>`; recoge los bytes de los archivos que existen.
+  static Future<Map<String, dynamic>> _embedStudy(
+    Note note,
+    Map<String, Future<Uint8List>> files,
+  ) async {
+    final copy = Note.fromJson(note.toJson());
+    final mapping = <String, String>{};
+    for (final path in note.attachments) {
+      final file = File(path);
+      if (!await file.exists()) continue;
+      final name = _basename(path);
+      files.putIfAbsent(name, file.readAsBytes);
+      mapping[path] = '$scheme$_filesPrefix$name';
+    }
+    copy.remapPaths((p) => mapping[p]);
+    return {
+      'kind': copy.kind.name,
+      if (copy.body.isNotEmpty) 'body': copy.body,
+      if (copy.attachments.isNotEmpty) 'attachments': copy.attachments,
+    };
+  }
+
+  /// Copia en [note] el tipo y contenido de [json] (de `study.json` o de la
+  /// propia nota en v2) con los adjuntos apuntando a lo extraído.
+  static Note _withStudy(Note note, Map<String, dynamic> json, Map<String, String> extracted) {
+    final kind = NoteKind.parse(json['kind']);
+    final attachments = [
+      for (final a in json['attachments'] as List? ?? const [])
+        if (a is String) a,
+    ];
+    if (kind == NoteKind.ink && attachments.isEmpty) return note;
+    final out = Note(
+      id: note.id,
+      title: note.title,
+      createdAt: note.createdAt,
+      updatedAt: note.updatedAt,
+      pages: note.pages,
+      recordings: note.recordings,
+      flashcards: note.flashcards,
+      kind: kind,
+      body: json['body'] is Map<String, dynamic> ? json['body'] as Map<String, dynamic> : null,
+      attachments: attachments,
+    );
+    out.remapPaths((p) => p.startsWith(scheme) ? extracted[p.substring(scheme.length)] : null);
+    return out;
+  }
+
+  static Future<void> _addFiles(Archive archive, Map<String, Future<Uint8List>> files) async {
+    for (final e in files.entries) {
+      final bytes = await e.value;
+      archive.addFile(ArchiveFile('$_filesPrefix${e.key}', bytes.length, bytes));
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -392,6 +476,7 @@ class InklusFormat {
     Note note,
     Map<String, Future<Uint8List>> images,
     Map<String, Future<Uint8List>> audio,
+    Map<String, Future<Uint8List>> files,
   ) async {
     final pages = <Map<String, dynamic>>[];
     for (final page in note.pages) {
@@ -434,6 +519,7 @@ class InklusFormat {
         'recordings': await _embedRecordings(note.recordings, audio),
       if (note.flashcards.isNotEmpty)
         'flashcards': [for (final c in note.flashcards) c.toJson()],
+      if (!note.isInk || note.attachments.isNotEmpty) ...await _embedStudy(note, files),
     };
   }
 

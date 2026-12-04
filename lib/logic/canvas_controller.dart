@@ -24,6 +24,7 @@ import 'bucket_fill.dart';
 import 'eraser.dart';
 import 'lasso.dart';
 import 'ruler.dart';
+import 'scribble.dart';
 import 'shape_detector.dart';
 import 'stroke_engine.dart';
 import 'undo_stack.dart';
@@ -302,6 +303,50 @@ class CanvasController extends _CanvasCore
   bool get continuousScroll => _continuousScroll;
 
   static const _prefTwoFingerUndo = 'two_finger_undo';
+  static const _prefScribbleErase = 'scribble_erase';
+
+  /// Estilo de línea de la pluma: null (continua), `dash` o `dot`.
+  String? _lineStyle;
+  String? get lineStyle => _lineStyle;
+
+  void setLineStyle(String? value) {
+    if (value == _lineStyle) return;
+    _lineStyle = value;
+    notifyListeners();
+  }
+  bool _scribbleErase = true;
+
+  /// Tachar para borrar: un garabato en zigzag sobre la escritura la borra.
+  bool get scribbleErase => _scribbleErase;
+
+  void setScribbleErase(bool value) {
+    if (value == _scribbleErase) return;
+    _scribbleErase = value;
+    notifyListeners();
+    SharedPreferences.getInstance()
+        .then((p) => p.setBool(_prefScribbleErase, value))
+        .catchError((_) => false);
+  }
+
+  /// Si [scribble] es un tachón sobre trazos, los borra (una acción de
+  /// deshacer) y devuelve true; el tachón no se dibuja.
+  bool _eraseUnderScribble(Stroke scribble) {
+    const writing = {ToolType.pen, ToolType.pencil, ToolType.calligraphy, ToolType.brush, ToolType.marker};
+    if (!_scribbleErase || !writing.contains(scribble.tool)) return false;
+    final pts = [for (final p in scribble.points) p.offset];
+    if (!Scribble.isScribble(pts)) return false;
+    final candidates = [
+      for (final s in page.strokes)
+        if (_isLayerVisible(s.layerIndex) && !_isLayerLocked(s.layerIndex) && s.tool != ToolType.tape) s,
+    ];
+    final hit = Scribble.covered(pts, [for (final s in candidates) [for (final p in s.points) p.offset]]);
+    if (hit.isEmpty) return false;
+    final gone = Set<Stroke>.identity()..addAll(hit.map((i) => candidates[i]));
+    final before = List<Stroke>.of(page.strokes);
+    page.strokes.removeWhere(gone.contains);
+    _undoStack.push(CanvasAction.strokeDiff(before, page.strokes));
+    return true;
+  }
   static const _prefEraserAutoRevert = 'eraser_auto_revert';
   static const _prefStrictPalm = 'strict_palm_rejection';
   bool _twoFingerUndo = false;
@@ -538,6 +583,7 @@ class CanvasController extends _CanvasCore
       _fingerDrawingUserSet = prefs.getBool(_prefFingerDrawingUserSet) ?? false;
       _continuousScroll = prefs.getBool(_prefContinuousScroll) ?? true;
       _twoFingerUndo = prefs.getBool(_prefTwoFingerUndo) ?? false;
+      _scribbleErase = prefs.getBool(_prefScribbleErase) ?? true;
       _strictPalmRejection = prefs.getBool(_prefStrictPalm) ?? false;
       _eraserAutoRevert = prefs.getBool(_prefEraserAutoRevert) ?? true;
       _loadStrokeSettings(prefs);
@@ -917,6 +963,7 @@ class CanvasController extends _CanvasCore
         smoothing: _customOption(_smoothing, kDefaultSmoothing, tool),
         streamline: _customOption(_streamline, kDefaultStreamline, tool),
         ts: recordingStartedAt == null ? null : DateTime.now().millisecondsSinceEpoch,
+        dash: tool == ToolType.highlighter || tool == ToolType.tape ? null : _lineStyle,
       );
       _activeEraserPath = [];
     }
@@ -1017,6 +1064,10 @@ class CanvasController extends _CanvasCore
             shapeType: shape.type.name,
           );
         }
+      }
+      if (heldShape == null && _eraseUnderScribble(finalStroke)) {
+        _touch();
+        return;
       }
       page.strokes.add(finalStroke);
       _undoStack.push(CanvasAction(

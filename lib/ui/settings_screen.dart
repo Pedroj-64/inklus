@@ -14,9 +14,11 @@ import '../services/app_errors.dart';
 import '../services/error_log.dart';
 import '../services/import_service.dart';
 import '../services/storage_service.dart';
+import '../services/study_modules.dart';
 import '../l10n/l10n.dart';
 import '../theme_controller.dart';
 import 'reminder_screen.dart';
+import 'study/migrate_screen.dart';
 import 'theme/inklus_colors.dart';
 import 'theme/tokens.dart';
 import 'trash_screen.dart';
@@ -83,9 +85,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ]),
+            SectionLabel(context.l10n.settingsSectionModules),
+            ValueListenableBuilder<Set<StudyModule>>(
+              valueListenable: StudyModules.enabled,
+              builder: (context, on, _) {
+                final l = context.l10n;
+                Widget tile(StudyModule m, IconData icon, String title, String subtitle) => SwitchListTile(
+                      secondary: IconBadge(icon: icon),
+                      title: Text(title),
+                      subtitle: Text(subtitle),
+                      value: on.contains(m),
+                      onChanged: (v) => StudyModules.set(m, v),
+                    );
+                return SectionCard(children: [
+                  tile(StudyModule.document, Icons.description_outlined, l.kindDocument, l.moduleDocumentHint),
+                  tile(StudyModule.sheet, Icons.table_chart_outlined, l.kindSheet, l.moduleSheetHint),
+                  tile(StudyModule.book, Icons.menu_book_outlined, l.kindBook, l.moduleBookHint),
+                  tile(StudyModule.math, Icons.functions, l.moduleMath, l.moduleMathHint),
+                ]);
+              },
+            ),
             SectionLabel(context.l10n.settingsSectionFiles),
             SectionCard(
               children: [
+                SettingsTile(
+                  icon: Icons.move_down_outlined,
+                  title: context.l10n.migrateTitle,
+                  subtitle: context.l10n.migrateSubtitle,
+                  onTap: () => _push(MigrateScreen(storage: _storage)),
+                ),
                 SettingsTile(
                   icon: Icons.file_download_outlined,
                   title: context.l10n.settingsImportTitle,

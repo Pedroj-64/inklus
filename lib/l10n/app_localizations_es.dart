@@ -2364,4 +2364,788 @@ class AppLocalizationsEs extends AppLocalizations {
   String tabLimit(int n) {
     return 'Como máximo $n pestañas: cierra alguna primero';
   }
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get docAutoColor => 'Automático';
+
+  @override
+  String get docBlockMenu => 'Opciones del bloque';
+
+  @override
+  String get docBullets => 'Viñetas';
+
+  @override
+  String get docChecklist => 'Lista de tareas';
+
+  @override
+  String get docClearFormat => 'Quitar formato';
+
+  @override
+  String get docCode => 'Código';
+
+  @override
+  String get docDeleteBlock => 'Eliminar bloque';
+
+  @override
+  String get docEmptyLineHint =>
+      'Escribe, o usa # para un título y - para una lista';
+
+  @override
+  String get docFind => 'Buscar';
+
+  @override
+  String get docFindNext => 'Siguiente';
+
+  @override
+  String get docFindNone => 'No se encontró';
+
+  @override
+  String get docFont => 'Fuente';
+
+  @override
+  String get docH1 => 'Título 1';
+
+  @override
+  String get docH2 => 'Título 2';
+
+  @override
+  String get docH3 => 'Título 3';
+
+  @override
+  String get docImageFull => 'Ancho completo';
+
+  @override
+  String get docImageMedium => 'Mediana';
+
+  @override
+  String get docImageSmall => 'Pequeña';
+
+  @override
+  String get docIndent => 'Aumentar sangría';
+
+  @override
+  String get docInsert => 'Insertar';
+
+  @override
+  String get docInsertDivider => 'Línea divisoria';
+
+  @override
+  String get docInsertImage => 'Imagen';
+
+  @override
+  String get docInsertTable => 'Tabla';
+
+  @override
+  String get docMoveDown => 'Bajar';
+
+  @override
+  String get docMoveUp => 'Subir';
+
+  @override
+  String get docNormal => 'Texto normal';
+
+  @override
+  String get docNumbered => 'Lista numerada';
+
+  @override
+  String get docOutdent => 'Reducir sangría';
+
+  @override
+  String get docPlainText => 'Texto (.txt)';
+
+  @override
+  String get docQuote => 'Cita';
+
+  @override
+  String get docReplaceAll => 'Reemplazar todo';
+
+  @override
+  String docReplaced(int count) {
+    return 'Reemplazos: $count';
+  }
+
+  @override
+  String get docReplaceWith => 'Reemplazar por';
+
+  @override
+  String get docSettings => 'Ajustes del documento';
+
+  @override
+  String get docStartHint => 'Empieza a escribir…';
+
+  @override
+  String get docStyle => 'Estilo de párrafo';
+
+  @override
+  String get docTableAddCol => 'Columna';
+
+  @override
+  String get docTableAddRow => 'Fila';
+
+  @override
+  String get docTableDelCol => 'Columna';
+
+  @override
+  String get docTableDelRow => 'Fila';
+
+  @override
+  String get docTextColor => 'Color del texto';
+
+  @override
+  String docTextSize(int size) {
+    return 'Tamaño del texto: $size';
+  }
+
+  @override
+  String docWordCount(int count) {
+    return 'Palabras: $count';
+  }
+
+  @override
+  String get graphAddExpr => 'Añadir expresión';
+
+  @override
+  String get graphColor => 'Color';
+
+  @override
+  String get graphDone => 'Listo';
+
+  @override
+  String get graphEdit => 'Editar gráfica';
+
+  @override
+  String get graphExprHint => 'Otra expresión';
+
+  @override
+  String get graphGrid => 'Cuadrícula';
+
+  @override
+  String get graphHelp =>
+      'Ejemplos: y = 2x + 1 · f(x) = sin(x) · x^2 + y^2 = 9 · y <= x^2 · g(x) = f(x) + a. Las letras sueltas (a, b, k…) se vuelven deslizadores. Arrastra la gráfica para moverla y pellizca para acercar.';
+
+  @override
+  String get graphInsert => 'Gráfica de funciones';
+
+  @override
+  String get graphNo3d => 'Las gráficas en 3D aún no están disponibles';
+
+  @override
+  String get graphParameters => 'Parámetros';
+
+  @override
+  String get graphResetView => 'Volver a centrar';
+
+  @override
+  String get graphTitle => 'Gráfica';
+
+  @override
+  String get graphUnreadable => 'No se entiende esta expresión';
+
+  @override
+  String get graphZoomIn => 'Acercar';
+
+  @override
+  String get graphZoomOut => 'Alejar';
+
+  @override
+  String get sheetCut => 'Cortado';
+
+  @override
+  String get sheetCopied => 'Copiado';
+
+  @override
+  String sheetColWidth(String col) {
+    return 'Ancho de la columna $col';
+  }
+
+  @override
+  String get sheetCutAction => 'Cortar';
+
+  @override
+  String get sheetCopyAction => 'Copiar';
+
+  @override
+  String get sheetPasteAction => 'Pegar';
+
+  @override
+  String get sheetClear => 'Borrar contenido';
+
+  @override
+  String get sheetRowAbove => 'Insertar fila arriba';
+
+  @override
+  String get sheetRowBelow => 'Insertar fila debajo';
+
+  @override
+  String get sheetRowDelete => 'Eliminar fila';
+
+  @override
+  String get sheetColLeft => 'Insertar columna a la izquierda';
+
+  @override
+  String get sheetColRight => 'Insertar columna a la derecha';
+
+  @override
+  String get sheetColDelete => 'Eliminar columna';
+
+  @override
+  String get sheetFillDown => 'Rellenar hacia abajo';
+
+  @override
+  String get sheetFillRight => 'Rellenar a la derecha';
+
+  @override
+  String get sheetSortAsc => 'Ordenar A → Z';
+
+  @override
+  String get sheetSortDesc => 'Ordenar Z → A';
+
+  @override
+  String get sheetColWidthAction => 'Ancho de columna…';
+
+  @override
+  String get sheetRenameTab => 'Renombrar hoja';
+
+  @override
+  String get sheetDeleteTab => '¿Eliminar esta hoja?';
+
+  @override
+  String sheetTabName(int n) {
+    return 'Hoja $n';
+  }
+
+  @override
+  String get sheetAddTab => 'Nueva hoja';
+
+  @override
+  String get sheetChartSelectFirst =>
+      'Selecciona primero los datos (mantén pulsado y arrastra)';
+
+  @override
+  String get sheetChartBar => 'Barras';
+
+  @override
+  String get sheetChartLine => 'Líneas';
+
+  @override
+  String get sheetChartPie => 'Circular';
+
+  @override
+  String get sheetChartTitle => 'Título del gráfico';
+
+  @override
+  String get sheetFormulaHint => 'Valor o fórmula, p. ej. =SUMA(A1:A5)';
+
+  @override
+  String get sheetFill => 'Color de relleno';
+
+  @override
+  String get sheetNumberFormat => 'Formato de número';
+
+  @override
+  String get sheetFmtAuto => 'Automático';
+
+  @override
+  String get sheetFmtNumber => 'Número (1,234.50)';
+
+  @override
+  String get sheetFmtCurrency => 'Moneda (\$)';
+
+  @override
+  String get sheetFmtText => 'Texto';
+
+  @override
+  String get sheetLessDecimals => 'Menos decimales';
+
+  @override
+  String get sheetMoreDecimals => 'Más decimales';
+
+  @override
+  String get sheetAutoSum => 'Autosuma';
+
+  @override
+  String get sheetFreeze => 'Fijar la primera fila';
+
+  @override
+  String get sheetInsertChart => 'Insertar gráfico';
+
+  @override
+  String get sheetCellActions => 'Más acciones de celda';
+
+  @override
+  String get bookAddNote => 'Añadir nota';
+
+  @override
+  String get bookEditNote => 'Editar nota';
+
+  @override
+  String get bookRemoveHighlight => 'Quitar subrayado';
+
+  @override
+  String get bookNoteTitle => 'Nota del subrayado';
+
+  @override
+  String bookChapterN(int n) {
+    return 'Capítulo $n';
+  }
+
+  @override
+  String get bookNoNotes =>
+      'Aún no hay subrayados ni marcadores.\nSelecciona texto y elige «Subrayar».';
+
+  @override
+  String get bookSearch => 'Buscar en el libro';
+
+  @override
+  String get bookNoResults => 'Sin resultados';
+
+  @override
+  String get bookTextSize => 'Tamaño del texto';
+
+  @override
+  String get bookLineHeight => 'Interlineado';
+
+  @override
+  String get bookThemePaper => 'Papel';
+
+  @override
+  String get bookThemeSepia => 'Sepia';
+
+  @override
+  String get bookThemeNight => 'Noche';
+
+  @override
+  String get bookContents => 'Índice';
+
+  @override
+  String get bookBookmark => 'Marcador';
+
+  @override
+  String get bookNotes => 'Subrayados y marcadores';
+
+  @override
+  String get bookReadingSettings => 'Ajustes de lectura';
+
+  @override
+  String get bookOpenFailed =>
+      'No se pudo abrir el libro. El archivo puede estar dañado o protegido con DRM.';
+
+  @override
+  String get bookPrevChapter => 'Capítulo anterior';
+
+  @override
+  String get bookNextChapter => 'Siguiente capítulo';
+
+  @override
+  String get bookHighlight => 'Subrayar';
+
+  @override
+  String get kindInk => 'Escritura a mano';
+
+  @override
+  String get kindDocument => 'Documento';
+
+  @override
+  String get kindSheet => 'Hoja de cálculo';
+
+  @override
+  String get kindBook => 'Libro (EPUB)';
+
+  @override
+  String get kindInkHint => 'Páginas para el lápiz: apuntes, dibujos y PDF';
+
+  @override
+  String get kindDocumentHint =>
+      'Texto con formato, títulos, listas, tablas y gráficas';
+
+  @override
+  String get kindSheetHint =>
+      'Celdas, fórmulas y gráficos (abre y guarda Excel)';
+
+  @override
+  String get kindBookHint => 'Lee un EPUB con subrayados, notas y marcadores';
+
+  @override
+  String get importAnyTitle => 'Importar archivos';
+
+  @override
+  String get importAnyHint =>
+      'PDF, Word, Excel, CSV, EPUB, Markdown, Xournal++, imágenes…';
+
+  @override
+  String importAnyDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n notas importadas',
+      one: '1 nota importada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAnyNotebooks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cuadernos añadidos',
+      one: '1 cuaderno añadido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAnyFailed(String files) {
+    return 'No se pudo leer: $files';
+  }
+
+  @override
+  String get settingsSectionModules => 'Módulos de estudio';
+
+  @override
+  String get moduleDocumentHint => 'Escribir como en Word o Google Docs';
+
+  @override
+  String get moduleSheetHint => 'Tablas con fórmulas y gráficos';
+
+  @override
+  String get moduleBookHint => 'Lector de EPUB con subrayados';
+
+  @override
+  String get moduleMath => 'Matemáticas';
+
+  @override
+  String get moduleMathHint =>
+      'Hoja matemática y gráficas: operaciones, ecuaciones, derivadas e integrales';
+
+  @override
+  String get migrateTitle => 'Migrar desde otra app';
+
+  @override
+  String get migrateSubtitle =>
+      'Trae tus notas de GoodNotes, Notability, KiloNotes, Samsung Notes y más';
+
+  @override
+  String get migrateNotebookName => 'Importado';
+
+  @override
+  String get migrateHowTitle => 'Cómo funciona';
+
+  @override
+  String get migrateHowBody =>
+      'Exporta tus notas desde la otra app (abajo verás cómo) y elige aquí todos los archivos a la vez. Inklus reconoce cada uno por su contenido y crea un cuaderno «Importado»: los PDF quedan listos para seguir escribiendo encima, los Word como documentos editables, los Excel como hojas de cálculo y los EPUB como libros.';
+
+  @override
+  String get migrateChooseFiles => 'Elegir archivos';
+
+  @override
+  String get migrateByApp => 'Paso a paso según tu app';
+
+  @override
+  String get migrateGoodNotes =>
+      '1. En GoodNotes, abre el cuaderno y toca Compartir → Exportar.\n2. Elige PDF (incluye las páginas que quieras).\n3. Guárdalo en Archivos o Drive e impórtalo aquí: cada página se convierte en una hoja donde puedes seguir escribiendo.';
+
+  @override
+  String get migrateNotability =>
+      '1. En Notability, desliza la nota (o selecciona varias) y toca Compartir.\n2. Elige el formato PDF.\n3. Guárdalo y elige el archivo aquí.';
+
+  @override
+  String get migrateKiloNotes =>
+      '1. En KiloNotes, abre el cuaderno y toca el menú ⋯ → Compartir/Exportar.\n2. Elige PDF (todas las páginas).\n3. Guárdalo en el dispositivo e impórtalo aquí.';
+
+  @override
+  String get migrateSamsung =>
+      '1. En Samsung Notes, mantén pulsada la nota y toca Compartir (o Guardar como archivo).\n2. Elige «Archivo PDF» para notas a mano o «Archivo de Microsoft Word» para notas de texto.\n3. Impórtalo aquí: el PDF queda para escribir encima y el Word como documento editable.';
+
+  @override
+  String get migrateGenericPdf =>
+      'Casi todas las apps de notas a mano pueden exportar a PDF desde Compartir o Exportar. Exporta cada cuaderno como PDF y elígelos aquí todos juntos.';
+
+  @override
+  String get migrateOneNote =>
+      'En OneNote: Archivo → Exportar → Página o Sección → PDF (para tinta) o Word (.docx) para texto. Luego elige los archivos aquí.';
+
+  @override
+  String get migrateXournal =>
+      'Elige tus archivos .xopp o .xoj directamente: los trazos llegan como tinta editable (con presión y color), junto con los textos y las imágenes.';
+
+  @override
+  String get migrateDocs =>
+      'En Google Docs: Archivo → Descargar → Microsoft Word (.docx). En Word, guarda como .docx. Se abren como documentos editables con títulos, listas, tablas e imágenes.';
+
+  @override
+  String get migrateSheets =>
+      'En Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx) o CSV. Se conservan las pestañas, los valores, las fórmulas y las negritas.';
+
+  @override
+  String get migrateMarkdown =>
+      'Exporta tus páginas como Markdown (.md) —en Notion: ⋯ → Exportar → Markdown— y elígelas aquí. Los títulos, listas, casillas y citas se convierten al formato del documento.';
+
+  @override
+  String get migrateEpub =>
+      'Los libros EPUB sin DRM se abren en el lector con índice, subrayados, notas y marcadores. Los libros comprados con DRM (Kindle, Google Play) no se pueden abrir fuera de su app.';
+
+  @override
+  String get selGraph => 'Graficar escritura';
+
+  @override
+  String get docBigger => 'Aumentar tamaño';
+
+  @override
+  String get docSmaller => 'Reducir tamaño';
+
+  @override
+  String get docFontSize => 'Tamaño de fuente';
+
+  @override
+  String get docFontSizeOther => 'Otro tamaño…';
+
+  @override
+  String get docSuperscript => 'Superíndice';
+
+  @override
+  String get docSubscript => 'Subíndice';
+
+  @override
+  String get docMoreColors => 'Más colores (RGB)…';
+
+  @override
+  String get docFormatPainter => 'Copiar formato';
+
+  @override
+  String get docLineSpacing => 'Interlineado';
+
+  @override
+  String get docLineSpacingDefault => 'Por defecto';
+
+  @override
+  String get docLinkTitle => 'Enlace';
+
+  @override
+  String get docLinkOpen => 'Abrir enlace';
+
+  @override
+  String get docLinkEdit => 'Editar enlace';
+
+  @override
+  String get docLinkRemove => 'Quitar enlace';
+
+  @override
+  String get docLinkSelectFirst => 'Selecciona el texto del enlace';
+
+  @override
+  String get docLinkInvalid => 'Enlace no válido (usa http, https o un correo)';
+
+  @override
+  String get docChangeCase => 'Mayúsculas y minúsculas';
+
+  @override
+  String get docCaseSentence => 'Tipo oración';
+
+  @override
+  String get docCaseLower => 'minúsculas';
+
+  @override
+  String get docCaseUpper => 'MAYÚSCULAS';
+
+  @override
+  String get docCaseTitle => 'Cada Palabra En Mayúscula';
+
+  @override
+  String get docPageBreak => 'Salto de página';
+
+  @override
+  String get docInsertSymbol => 'Símbolo';
+
+  @override
+  String get docInsertDate => 'Fecha de hoy';
+
+  @override
+  String fontSearch(int count) {
+    return 'Buscar entre $count fuentes';
+  }
+
+  @override
+  String get fontCatAll => 'Todas';
+
+  @override
+  String get fontCatSans => 'Sin serifa';
+
+  @override
+  String get fontCatSerif => 'Con serifa';
+
+  @override
+  String get fontCatDisplay => 'Títulos';
+
+  @override
+  String get fontCatHandwriting => 'Manuscritas';
+
+  @override
+  String get fontCatMono => 'Monoespaciadas';
+
+  @override
+  String get fontCatDownloaded => 'Descargadas';
+
+  @override
+  String get fontTapToDownload => 'Toca para descargar';
+
+  @override
+  String get fontDownloadFailed =>
+      'No se pudo descargar la fuente. Revisa la conexión.';
+
+  @override
+  String get commonMore => 'Más opciones';
+
+  @override
+  String get kindMath => 'Hoja matemática';
+
+  @override
+  String get kindMathHint =>
+      'Calcula, resuelve ecuaciones, deriva e integra línea a línea';
+
+  @override
+  String get mathCopied => 'Copiado';
+
+  @override
+  String get mathCopyAll => 'Copiar todo';
+
+  @override
+  String get mathErrParse => 'No entiendo esta línea';
+
+  @override
+  String get mathErrUnsupported => 'Todavía no sé hacer esto';
+
+  @override
+  String get mathErrNoClosedForm =>
+      'No tiene una primitiva elemental conocida (prueba con límites: int(f, a, b))';
+
+  @override
+  String get mathErrUndefined =>
+      'No está definido (división por cero, raíz de un negativo…)';
+
+  @override
+  String get mathErrUnknowns =>
+      'Hay varias incógnitas: usa resolver(ecuación, x) o un sistema';
+
+  @override
+  String get mathErrNoSolution => 'No tiene solución';
+
+  @override
+  String get mathErrIdentity => 'Se cumple para cualquier valor';
+
+  @override
+  String get mathExBasic => 'Operaciones';
+
+  @override
+  String get mathExAlgebra => 'Ecuaciones y álgebra';
+
+  @override
+  String get mathExFunctions => 'Variables y funciones';
+
+  @override
+  String get mathExCalculus => 'Cálculo';
+
+  @override
+  String get mathTrue => 'Verdadero';
+
+  @override
+  String get mathFalse => 'Falso';
+
+  @override
+  String get mathGraph => 'Graficar';
+
+  @override
+  String get mathRemoveGraph => 'Quitar gráfica';
+
+  @override
+  String get mathLineBelow => 'Línea debajo';
+
+  @override
+  String get mathLineHint =>
+      'Escribe una operación: 2+2, x^2=9, integrar(x·sin x)…';
+
+  @override
+  String get mathNumericRange => 'Soluciones numéricas entre −100 y 100';
+
+  @override
+  String get mathHelpTitle => 'Qué puedo escribir';
+
+  @override
+  String get mathHelpBody =>
+      'Una operación por línea; cada línea ve las variables y funciones de las anteriores. Las líneas que empiezan por # son notas. Toca un resultado para copiarlo y ⋮ para graficarlo.';
+
+  @override
+  String get selCalculate => 'Calcular';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get docColumns => 'Columnas (al exportar a Word)';
+
+  @override
+  String get docComment => 'Comentario';
+
+  @override
+  String get docFootnote => 'Nota al pie';
+
+  @override
+  String get docHeader => 'Encabezado';
+
+  @override
+  String get docFooter => 'Pie de página';
+
+  @override
+  String get docLandscape => 'Horizontal';
+
+  @override
+  String get docPageNumbers => 'Números de página';
+
+  @override
+  String get docPageSetup => 'Página (al exportar e imprimir)';
+
+  @override
+  String get docPrint => 'Imprimir';
+
+  @override
+  String get docReview => 'Comentarios y notas';
+
+  @override
+  String get docReviewEmpty =>
+      'Todavía no hay comentarios ni notas al pie. Selecciona texto y usa 💬 o 📝.';
+
+  @override
+  String get docSelectTextFirst => 'Selecciona antes el texto';
+
+  @override
+  String get docToc => 'Índice';
+
+  @override
+  String get docTocEmpty => 'Añade títulos y aparecerán aquí';
+
+  @override
+  String get docUnderlineStyle => 'Estilo de subrayado';
+
+  @override
+  String docMargins(int mm) {
+    return 'Márgenes: $mm mm';
+  }
+
+  @override
+  String get menuScribbleErase => 'Tachar para borrar';
+
+  @override
+  String get popLineStyle => 'Línea';
+
+  @override
+  String get popLineSolid => 'Continua';
+
+  @override
+  String get popLineDashed => 'Discontinua';
+
+  @override
+  String get popLineDotted => 'Punteada';
 }

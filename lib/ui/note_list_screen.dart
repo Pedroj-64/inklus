@@ -13,7 +13,7 @@ import '../models/template.dart';
 import '../services/export_service.dart';
 import '../services/image_service.dart';
 import '../services/storage_service.dart';
-import 'home_screen.dart';
+import 'study/open_note.dart';
 import 'widgets/dialogs.dart';
 import '../l10n/l10n.dart';
 import '../utils/date_utils.dart' as date_util;
@@ -75,6 +75,21 @@ class _NoteListScreenState extends State<NoteListScreen> {
   // ------------------------------------------------------------------------- CRUD
 
   Future<void> _createNote() async {
+    final choice = await showNewNoteSheet(context);
+    if (choice == null || !mounted) return;
+    if (choice.import) {
+      final notes = await importFiles(context, _storage, _notebook.id);
+      await _reload();
+      if (notes.length == 1 && mounted) await _openNote(notes.single);
+      return;
+    }
+    if (choice.kind != NoteKind.ink) {
+      final note = await createStudyNote(context, _storage, _notebook.id, choice.kind!);
+      if (note == null || !mounted) return;
+      await _reload();
+      await _openNote(note);
+      return;
+    }
     final result = await _showCreateNoteDialog();
     if (result == null) return;
     final note = await _storage.createNote(
@@ -91,10 +106,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
   Future<void> _openNote(Note note) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => HomeScreen(
-          note: note,
-          notebookId: _notebook.id,
-        ),
+        builder: (_) => noteEditor(note, _notebook.id),
       ),
     );
     await _reload();
@@ -312,6 +324,9 @@ class _NoteListScreenState extends State<NoteListScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      if (!note.isInk)
+                        _StudyThumb(note: note)
+                      else
                       Container(
                         color: context.colors.surfaceContainerHighest,
                         child: FutureBuilder<Uint8List>(
@@ -399,7 +414,9 @@ class _NoteListScreenState extends State<NoteListScreen> {
                             ),
                             const SizedBox(height: Spacing.xxs),
                             Text(
-                              context.l10n.notePageCount(pageCount, timeAgo),
+                              note.isInk
+                                  ? context.l10n.notePageCount(pageCount, timeAgo)
+                                  : '${noteKindLabel(context.l10n, note.kind)} · $timeAgo',
                               style: context.text.bodySmall?.copyWith(
                                   color: context.colors.onSurfaceVariant),
                             ),
@@ -419,6 +436,38 @@ class _NoteListScreenState extends State<NoteListScreen> {
 }
 
 // --- Helpers ---
+
+/// Vista previa de una nota que no es de tinta: icono de su tipo y el
+/// principio de su texto (o el progreso de lectura de un libro).
+class _StudyThumb extends StatelessWidget {
+  const _StudyThumb({required this.note});
+  final Note note;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final progress = note.kind == NoteKind.book ? ((note.body['p'] as num?)?.toDouble() ?? 0) : null;
+    final author = note.kind == NoteKind.book ? note.body['author'] as String? ?? '' : '';
+    final body = note.kind == NoteKind.book ? author : note.bodyText.trim();
+    final text = body.length > 300 ? body.substring(0, 300) : body;
+    return Container(
+      color: colors.surfaceContainerHighest,
+      padding: const EdgeInsets.all(Spacing.md),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(noteKindIcon(note.kind), color: colors.primary),
+        const SizedBox(height: Spacing.sm),
+        Expanded(
+          child: Text(
+            text,
+            overflow: TextOverflow.fade,
+            style: context.text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ),
+        if (progress != null) LinearProgressIndicator(value: progress, borderRadius: Radii.smAll),
+      ]),
+    );
+  }
+}
 
 
 /// Resultado del diálogo de creación de nota.

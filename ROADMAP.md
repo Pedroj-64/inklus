@@ -107,6 +107,15 @@
 - **Recordatorios** vinculados a cuadernos (`ReminderService`).
 - **Integración con calendario** (`CalendarService`).
 
+### 🎓 Centro de estudio (v3.0)
+- Tipos de nota (`NoteKind`): tinta, documento, hoja de cálculo y libro EPUB, cada uno con su editor; módulos apagables.
+- Documento: bloques con formato, tablas, imágenes, gráficas; PDF/DOCX/MD/TXT.
+- Hoja: motor de fórmulas propio, formato, pestañas, gráficos; XLSX/CSV.
+- Lector EPUB con subrayados, notas y marcadores.
+- Gráficas de funciones (parser del fork AgentKosticka) en documentos y páginas de tinta; «Graficar escritura» desde el lazo.
+- Migración: guía por app + importación múltiple por contenido; Xournal++ como tinta vectorial.
+- Pendiente: editar de nuevo una gráfica insertada en una página de tinta (hoy queda como imagen), capas de Xournal++ como capas propias, fórmulas con más funciones (BUSCARV, fechas), referencias entre pestañas de la hoja.
+
 ### 📤 Importación
 - **Importar PDF para anotar** (`PdfImportService.importPages`): cada página del PDF se convierte en una página de la nota (hoja fija con el PDF de fondo, proporción real), procesando página a página (Android/iOS).
 

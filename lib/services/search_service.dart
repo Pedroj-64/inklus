@@ -110,16 +110,20 @@ class SearchService {
       notebookId: notebookId,
       title: note.title,
       pages: [
-        for (final page in note.pages)
-          _PageIndex(
-            pageId: page.id,
-            typed: page.textItems.map((t) => t.text).where((t) => t.isNotEmpty).join('\n'),
-            handwriting: previous?.pages
-                    .where((p) => p.pageId == page.id)
-                    .map((p) => p.handwriting)
-                    .firstOrNull ??
-                '',
-          ),
+        // Documento, hoja o libro: un único "página" con todo su texto.
+        if (!note.isInk)
+          _PageIndex(pageId: 'body', typed: note.bodyText, handwriting: '')
+        else
+          for (final page in note.pages)
+            _PageIndex(
+              pageId: page.id,
+              typed: page.textItems.map((t) => t.text).where((t) => t.isNotEmpty).join('\n'),
+              handwriting: previous?.pages
+                      .where((p) => p.pageId == page.id)
+                      .map((p) => p.handwriting)
+                      .firstOrNull ??
+                  '',
+            ),
       ],
     );
     await _save();

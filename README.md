@@ -83,6 +83,14 @@ From the same release page: **`Inklus-x86_64.AppImage`** (`chmod +x` and run), t
 - **Trash** with restore and automatic purge after 30 days.
 - **Reminders** linked to notebooks and **writing stats** (totals and streaks).
 
+### 🎓 Study hub (each module can be turned off in Settings)
+- **Documents** like Word/Google Docs: headings, lists, checklists, tables, images, graphs, 150+ fonts, RGB colours, comments, footnotes, table of contents, header/footer, page setup, print, find & replace, Markdown shortcuts. Export to PDF, Word, Markdown; import Word and Markdown.
+- **Spreadsheets**: 40+ formulas (Spanish and English names), cell formatting, tabs, sorting, fill, bar/line/pie charts. Opens and saves Excel (.xlsx) and CSV.
+- **EPUB reader** with highlights and notes, bookmarks, search, and paper/sepia/night themes.
+- **Math sheet**: one calculation per line, from `7 × 8` to derivatives, integrals, limits, equations and systems, with exact results (fractions, roots, π); the lasso can calculate handwritten math.
+- **Function graphs** (explicit, implicit, inequalities, sliders), also from handwriting with the lasso.
+- **Move from another app**: guides for GoodNotes, Notability, KiloNotes, Samsung Notes, OneNote and more, plus multi-file import detected by content (PDF, Word, Excel, CSV, EPUB, Markdown, images); Xournal++ files arrive as editable ink.
+
 ### 💾 Import, export and backup
 - **PDF import** to annotate it (one note page per PDF page).
 - **Export** a page or a whole notebook to **PNG, PDF, SVG or PPTX** (off-screen rendering, independent of zoom).

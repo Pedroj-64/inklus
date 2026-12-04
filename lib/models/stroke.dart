@@ -82,6 +82,9 @@ class Stroke {
   /// del audio y saltar al momento de un trazo.
   final int? ts;
 
+  /// Línea `dash` (discontinua) o `dot` (punteada); null = continua.
+  final String? dash;
+
   Stroke({
     required this.id,
     required this.points,
@@ -95,6 +98,7 @@ class Stroke {
     this.smoothing,
     this.streamline,
     this.ts,
+    this.dash,
   });
 
   Color get color => Color(colorValue);
@@ -147,6 +151,7 @@ class Stroke {
         smoothing: smoothing,
         streamline: streamline,
         ts: ts,
+        dash: dash,
       );
 
   /// Copia desplazada [delta] (mismo id y atributos).
@@ -172,6 +177,7 @@ class Stroke {
         smoothing: (json['sm'] as num?)?.toDouble(),
         streamline: (json['sl'] as num?)?.toDouble(),
         ts: (json['ts'] as num?)?.toInt(),
+        dash: json['dash'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -187,5 +193,6 @@ class Stroke {
         if (smoothing != null) 'sm': smoothing,
         if (streamline != null) 'sl': streamline,
         if (ts != null) 'ts': ts,
+        if (dash != null) 'dash': dash,
       };
 }

@@ -58,6 +58,20 @@ class PenPopover extends StatelessWidget {
             _SectionTitle(context.l10n.popThickness),
             SizePicker(canvas: canvas, onChanged: () => presets.syncFrom(canvas)),
             const SizedBox(height: Spacing.sm),
+            if (!isHighlighter) ...[
+              const SizedBox(height: Spacing.sm),
+              _SectionTitle(context.l10n.popLineStyle),
+              SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'solid', label: Text(context.l10n.popLineSolid)),
+                  ButtonSegment(value: 'dash', label: Text(context.l10n.popLineDashed)),
+                  ButtonSegment(value: 'dot', label: Text(context.l10n.popLineDotted)),
+                ],
+                selected: {canvas.lineStyle ?? 'solid'},
+                onSelectionChanged: (v) => canvas.setLineStyle(v.first == 'solid' ? null : v.first),
+              ),
+            ],
             const SizedBox(height: Spacing.sm),
             _SectionTitle(context.l10n.popStraighten),
             SegmentedButton<ShapeMode>(

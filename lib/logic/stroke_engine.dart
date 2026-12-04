@@ -140,9 +140,59 @@ class StrokeEngine {
   static Path pathFor(Stroke stroke) {
     final cached = _pathCache[stroke];
     if (cached != null) return cached;
-    final path = Path()..addPolygon(outlineFor(stroke), true);
+    final path = Path();
+    for (final poly in outlinesFor(stroke)) {
+      path.addPolygon(poly, true);
+    }
     _pathCache[stroke] = path;
     return path;
+  }
+
+  /// Polígonos que forman el trazo: uno, o uno por guion/punto si la línea
+  /// es discontinua o punteada.
+  static List<List<Offset>> outlinesFor(Stroke stroke) {
+    final dash = stroke.dash;
+    if (dash == null || stroke.points.length < 2 || stroke.tool == ToolType.tape) return [outlineFor(stroke)];
+    final on = dash == 'dot' ? stroke.size * 0.1 : stroke.size * 3;
+    final off = dash == 'dot' ? stroke.size * 1.8 : stroke.size * 2;
+    final base = optionsForStroke(stroke);
+    // Sin afinar los extremos: cada guion es un trozo uniforme.
+    final options = StrokeOptions(
+      size: base.size,
+      thinning: base.thinning,
+      smoothing: base.smoothing,
+      streamline: base.streamline,
+      simulatePressure: base.simulatePressure,
+    );
+    final out = <List<Offset>>[];
+    var piece = <StrokePoint>[stroke.points.first];
+    var drawing = true;
+    var left = on;
+    for (var i = 1; i < stroke.points.length; i++) {
+      var a = stroke.points[i - 1].offset;
+      final b = stroke.points[i].offset;
+      var d = (b - a).distance;
+      while (d > 0) {
+        final step = d < left ? d : left;
+        final t = step / d;
+        final p = Offset.lerp(a, b, t)!;
+        if (drawing) piece.add(StrokePoint.fromOffset(p, stroke.points[i].pressure));
+        a = p;
+        d -= step;
+        left -= step;
+        if (left <= 1e-9) {
+          if (drawing) {
+            if (piece.length == 1) piece.add(StrokePoint.fromOffset(p + const Offset(0.01, 0), piece.first.pressure));
+            out.add(getStroke(_vectors(piece), options: options));
+          }
+          drawing = !drawing;
+          left = drawing ? on : off;
+          piece = [StrokePoint.fromOffset(p, stroke.points[i].pressure)];
+        }
+      }
+    }
+    if (drawing && piece.length > 1) out.add(getStroke(_vectors(piece), options: options));
+    return out.where((p) => p.length >= 3).toList();
   }
 
   /// Polígono del trazo en progreso (aún sin confirmar).

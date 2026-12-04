@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../logic/canvas_controller.dart';
+import '../../logic/math_sheet.dart';
 import '../../logic/pen_presets.dart';
 import '../../models/stroke.dart';
 import '../../services/ocr_service.dart';
@@ -9,6 +10,7 @@ import '../theme/inklus_colors.dart';
 import '../theme/tokens.dart';
 import '../widgets/controller_selector.dart';
 import '../widgets/dialogs.dart';
+import '../study/math/math_sheet_screen.dart' show mathResultText;
 import 'anchored_popover.dart';
 import 'tool_popovers.dart';
 import '../../l10n/l10n.dart';
@@ -24,11 +26,15 @@ class SelectionBar extends StatelessWidget {
     required this.canvas,
     required this.presets,
     required this.onMessage,
+    this.onGraphText,
   });
 
   final CanvasController canvas;
   final PenPresetsController presets;
   final ValueChanged<String> onMessage;
+
+  /// Graficar lo escrito a mano (null = módulo de matemáticas apagado).
+  final ValueChanged<String>? onGraphText;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +142,18 @@ class SelectionBar extends StatelessWidget {
           label: context.l10n.selToText,
           onTap: () => _convertToText(context),
         ),
+      if (OcrService.isSupported && onGraphText != null)
+        _Action(
+          icon: Icons.calculate_outlined,
+          label: context.l10n.selCalculate,
+          onTap: () => _calculate(context),
+        ),
+      if (OcrService.isSupported && onGraphText != null)
+        _Action(
+          icon: Icons.functions,
+          label: context.l10n.selGraph,
+          onTap: () => _graph(context),
+        ),
     ],
     _Action(
       icon: Icons.style_outlined,
@@ -199,6 +217,57 @@ class SelectionBar extends StatelessWidget {
     if (text == null) return;
     final n = int.tryParse(text.trim());
     canvas.linkSelectionTo(n == null ? null : n - 1);
+  }
+
+  /// Reconoce la fórmula escrita y la abre en el editor de gráficas.
+  Future<void> _graph(BuildContext context) async {
+    final l10n = context.l10n;
+    try {
+      final result = await OcrService.recognizeStrokes(canvas.selectedStrokes, sheetSize: canvas.sheetSize);
+      if (!context.mounted) return;
+      if (result.isEmpty) {
+        onMessage(l10n.selNoText);
+        return;
+      }
+      onGraphText!(result.text.replaceAll('\n', '; '));
+    } catch (e) {
+      onMessage(l10n.selRecognizeFailed('$e'));
+    }
+  }
+
+  /// Reconoce la operación escrita, la resuelve y escribe el resultado a la
+  /// derecha de la selección (se deshace como cualquier texto).
+  Future<void> _calculate(BuildContext context) async {
+    final l10n = context.l10n;
+    try {
+      final result = await OcrService.recognizeStrokes(canvas.selectedStrokes, sheetSize: canvas.sheetSize);
+      if (!context.mounted) return;
+      if (result.isEmpty) {
+        onMessage(l10n.selNoText);
+        return;
+      }
+      // La escritura reconocida se puede corregir antes de calcular.
+      final text = await showTextPrompt(
+        context,
+        title: l10n.selCalculate,
+        initialValue: result.text.replaceAll('\n', ' ').replaceAll(RegExp(r'\s*=\s*$'), ''),
+        confirmLabel: l10n.selCalculate,
+      );
+      if (text == null || !context.mounted) return;
+      final r = MathSheetEngine().line(text);
+      final shown = mathResultText(l10n, r);
+      if (r.kind == MathLineKind.error) {
+        onMessage(shown);
+        return;
+      }
+      final box = canvas.selectionBoundsAll;
+      canvas.addTextItem(Offset(box.right + 16, box.center.dy - 16));
+      final item = canvas.page.textItems.last;
+      canvas.updateTextItem(item.copyWith(text: r.approx == null ? shown : '$shown ≈ ${r.approx}'));
+      canvas.commitEditingText();
+    } catch (e) {
+      onMessage(l10n.selRecognizeFailed('$e'));
+    }
   }
 
   Future<void> _convertToText(BuildContext context) async {
