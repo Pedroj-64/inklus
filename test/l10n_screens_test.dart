@@ -22,7 +22,7 @@ void main() {
     await tester.pump();
     expect(find.text('New notebook'), findsOneWidget);
     expect(find.text('Your image'), findsOneWidget);
-    expect(find.text('Notebook 2'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Notebook 2'), findsOneWidget);
     expect(find.text('Nuevo cuaderno'), findsNothing);
 
     await tester.pumpWidget(app(const Locale('es'), const CreateNotebookScreen(notebookCount: 2)));

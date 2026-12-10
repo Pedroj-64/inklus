@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:perfect_freehand/perfect_freehand.dart'
@@ -127,10 +128,7 @@ class StrokeEngine {
     if (cached != null) return cached;
     final outline = stroke.tool == ToolType.tape
         ? tapeOutline(stroke.points, stroke.size)
-        : getStroke(
-      _vectors(stroke.points),
-      options: optionsForStroke(stroke),
-    );
+        : _inkOutline(stroke.points, optionsForStroke(stroke));
     _outlineCache[stroke] = outline;
     return outline;
   }
@@ -205,9 +203,9 @@ class StrokeEngine {
     double? streamline,
   }) {
     if (tool == ToolType.tape) return tapeOutline(points, size);
-    return getStroke(
-      _vectors(points),
-      options: optionsFor(
+    return _inkOutline(
+      points,
+      optionsFor(
         tool,
         size,
         thinning: thinning,
@@ -215,6 +213,24 @@ class StrokeEngine {
         streamline: streamline,
       ),
     );
+  }
+
+  /// Contorno de tinta. Un trazo que no se mueve es un **punto**: un círculo
+  /// del grosor de la pluma (`getStroke` lo dibujaba como una raya ladeada, o
+  /// como nada con las puntas afiladas del lápiz).
+  static List<Offset> _inkOutline(List<StrokePoint> points, StrokeOptions options) {
+    if (points.isEmpty) return const [];
+    final first = points.first;
+    if (points.length < 4 && points.every((p) => (p.offset - first.offset).distance < 0.05)) {
+      final r = options.size * (0.5 - options.thinning * (0.5 - first.pressure));
+      return [
+        for (var i = 0; i < 24; i++) first.offset + Offset.fromDirection(i * pi / 12, max(r, options.size * 0.3)),
+      ];
+    }
+    // Con `isComplete` la tinta llega al último punto real. Sin él, el
+    // estabilizador dejaba la punta atrás: trazos cortados al levantar y
+    // sensación de retraso al escribir.
+    return getStroke(_vectors(points), options: options.copyWith(isComplete: true));
   }
 
   /// Cinta: rectángulo recto de grosor [size] del primer al último punto.

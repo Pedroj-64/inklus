@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -23,9 +24,12 @@ void main() {
   test('elige el APK de la variante; en escritorio, la página', () {
     final assets = [
       (name: 'app-release.apk', url: 'https://github.com/x/app-release.apk'),
+      (name: 'app-arm64-v8a-release.apk', url: 'https://github.com/x/arm64.apk'),
       (name: 'inklus-lite-arm64-v8a.apk', url: 'https://github.com/x/lite.apk'),
     ];
-    expect(UpdateService.assetFor(assets, android: true, lite: false), 'https://github.com/x/app-release.apk');
+    String? full(Abi abi) => UpdateService.assetFor(assets, android: true, lite: false, abi: abi);
+    expect(full(Abi.androidArm64), 'https://github.com/x/arm64.apk');
+    expect(full(Abi.androidArm), 'https://github.com/x/app-release.apk', reason: 'sin el suyo, el universal');
     expect(UpdateService.assetFor(assets, android: true, lite: true), 'https://github.com/x/lite.apk');
     expect(UpdateService.assetFor(assets, android: false, lite: false), isNull);
   });
@@ -38,14 +42,17 @@ void main() {
       }),
       200));
 
-  test('check: avisa de una versión nueva, una vez al día y respeta «descartar»', () async {
+  test('a mano y sin red: lanza, no dice «tienes la última»', () async {
+    final down = MockClient((_) async => http.Response('rate limit', 403));
+    await expectLater(UpdateService.check(force: true, client: down), throwsA(anything));
+    expect(await UpdateService.check(client: down), isNull, reason: 'la automática es silenciosa');
+  });
+
+  test('check: avisa de una versión nueva, una vez al día', () async {
     final info = await UpdateService.check(client: fake('v99.0.0'));
     expect(info?.version, '99.0.0');
     expect(await UpdateService.check(client: fake('v99.0.0')), isNull, reason: 'ya se miró hoy');
-    await UpdateService.dismiss('99.0.0');
     expect(await UpdateService.check(force: true, client: fake('v99.0.0')), isNotNull, reason: 'a mano sí');
-    SharedPreferences.setMockInitialValues({'update_dismissed': '99.0.0'});
-    expect(await UpdateService.check(client: fake('v99.0.0')), isNull);
   });
 
   test('check: misma versión, apagado o enlace fuera de GitHub → nada', () async {

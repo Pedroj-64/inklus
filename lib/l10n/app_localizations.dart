@@ -939,12 +939,6 @@ abstract class AppLocalizations {
   /// **'Portada'**
   String get createCover;
 
-  /// No description provided for @createDesign.
-  ///
-  /// In es, this message translates to:
-  /// **'Diseño'**
-  String get createDesign;
-
   /// No description provided for @createYourImage.
   ///
   /// In es, this message translates to:
@@ -968,36 +962,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Siguiente'**
   String get createNext;
-
-  /// No description provided for @createStep2.
-  ///
-  /// In es, this message translates to:
-  /// **'Paso 2: Elige una plantilla'**
-  String get createStep2;
-
-  /// No description provided for @createBackToStep1.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver al paso 1'**
-  String get createBackToStep1;
-
-  /// No description provided for @createTemplate.
-  ///
-  /// In es, this message translates to:
-  /// **'Plantilla'**
-  String get createTemplate;
-
-  /// No description provided for @createMoreTemplates.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver más plantillas'**
-  String get createMoreTemplates;
-
-  /// No description provided for @createFewer.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver menos'**
-  String get createFewer;
 
   /// No description provided for @createInfinite.
   ///
@@ -1029,12 +993,6 @@ abstract class AppLocalizations {
   /// **'Cuaderno {n}'**
   String createDefaultName(int n);
 
-  /// No description provided for @createCoverSemantics.
-  ///
-  /// In es, this message translates to:
-  /// **'Portada {name}'**
-  String createCoverSemantics(String name);
-
   /// No description provided for @libRenameTitle.
   ///
   /// In es, this message translates to:
@@ -1052,12 +1010,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Eliminar'**
   String get libDelete;
-
-  /// No description provided for @libCoverColor.
-  ///
-  /// In es, this message translates to:
-  /// **'Color de portada'**
-  String get libCoverColor;
 
   /// No description provided for @commonSave.
   ///
@@ -1112,12 +1064,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Favoritos'**
   String get libNavFavorites;
-
-  /// No description provided for @libNavFolders.
-  ///
-  /// In es, this message translates to:
-  /// **'Carpetas'**
-  String get libNavFolders;
 
   /// No description provided for @libImport.
   ///
@@ -1257,12 +1203,6 @@ abstract class AppLocalizations {
   /// **'Duplicar'**
   String get libDuplicate;
 
-  /// No description provided for @libCoverAndColor.
-  ///
-  /// In es, this message translates to:
-  /// **'Portada y color'**
-  String get libCoverAndColor;
-
   /// No description provided for @libTags.
   ///
   /// In es, this message translates to:
@@ -1395,40 +1335,16 @@ abstract class AppLocalizations {
   /// **'ahora'**
   String get timeNow;
 
-  /// No description provided for @noteTplInfinite.
-  ///
-  /// In es, this message translates to:
-  /// **'Infinito'**
-  String get noteTplInfinite;
-
-  /// No description provided for @noteTplSheet.
-  ///
-  /// In es, this message translates to:
-  /// **'Hoja fija'**
-  String get noteTplSheet;
-
-  /// No description provided for @noteTplPlanner.
-  ///
-  /// In es, this message translates to:
-  /// **'Planificador'**
-  String get noteTplPlanner;
-
   /// No description provided for @tplInfiniteHint.
   ///
   /// In es, this message translates to:
   /// **'Infinitas se alargan al escribir'**
   String get tplInfiniteHint;
 
-  /// No description provided for @tplNormalSheet.
-  ///
-  /// In es, this message translates to:
-  /// **'Hoja normal'**
-  String get tplNormalSheet;
-
   /// No description provided for @tplOwn.
   ///
   /// In es, this message translates to:
-  /// **'Plantilla propia'**
+  /// **'Imagen o PDF'**
   String get tplOwn;
 
   /// No description provided for @tplFromMarket.
@@ -1782,7 +1698,7 @@ abstract class AppLocalizations {
   /// No description provided for @popShapeHoldHint.
   ///
   /// In es, this message translates to:
-  /// **'Deja el lápiz quieto casi un segundo al terminar una línea, círculo, triángulo o rectángulo.'**
+  /// **'Dibuja una figura y deja el lápiz quieto al final: se endereza. Sin levantarlo, muévelo para ajustarla. Deshacer recupera tu trazo.'**
   String get popShapeHoldHint;
 
   /// No description provided for @popShapeAlwaysHint.
@@ -2751,12 +2667,6 @@ abstract class AppLocalizations {
   /// **'Limpiar página'**
   String get menuClearPage;
 
-  /// No description provided for @menuPage.
-  ///
-  /// In es, this message translates to:
-  /// **'Página'**
-  String get menuPage;
-
   /// No description provided for @menuSearchNote.
   ///
   /// In es, this message translates to:
@@ -2769,23 +2679,11 @@ abstract class AppLocalizations {
   /// **'Indexar escritura (para buscarla)'**
   String get menuIndexInk;
 
-  /// No description provided for @menuIndexInkUnsupported.
-  ///
-  /// In es, this message translates to:
-  /// **'Indexar escritura (solo Android/iOS)'**
-  String get menuIndexInkUnsupported;
-
   /// No description provided for @menuOcr.
   ///
   /// In es, this message translates to:
   /// **'Reconocer texto (OCR)'**
   String get menuOcr;
-
-  /// No description provided for @menuOcrUnsupported.
-  ///
-  /// In es, this message translates to:
-  /// **'OCR (solo Android/iOS)'**
-  String get menuOcrUnsupported;
 
   /// No description provided for @menuVersions.
   ///
@@ -2817,18 +2715,6 @@ abstract class AppLocalizations {
   /// **'Modo presentación'**
   String get menuPresent;
 
-  /// No description provided for @menuHapticsOn.
-  ///
-  /// In es, this message translates to:
-  /// **'Vibración al escribir: sí'**
-  String get menuHapticsOn;
-
-  /// No description provided for @menuHapticsOff.
-  ///
-  /// In es, this message translates to:
-  /// **'Vibración al escribir: no'**
-  String get menuHapticsOff;
-
   /// No description provided for @menuContinuousScroll.
   ///
   /// In es, this message translates to:
@@ -2840,30 +2726,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver'**
   String get menuView;
-
-  /// No description provided for @menuBackup.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportar respaldo completo'**
-  String get menuBackup;
-
-  /// No description provided for @menuRestoreBackup.
-  ///
-  /// In es, this message translates to:
-  /// **'Importar .inklus o respaldo'**
-  String get menuRestoreBackup;
-
-  /// No description provided for @menuData.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos'**
-  String get menuData;
-
-  /// No description provided for @menuStats.
-  ///
-  /// In es, this message translates to:
-  /// **'Estadísticas de escritura'**
-  String get menuStats;
 
   /// No description provided for @clearPageBody.
   ///
@@ -3003,12 +2865,6 @@ abstract class AppLocalizations {
   /// **'PDF importado: {count, plural, =1{1 página} other{{count} páginas}} para anotar'**
   String pdfImported(int count);
 
-  /// No description provided for @pdfImportFailed.
-  ///
-  /// In es, this message translates to:
-  /// **'Error al importar PDF: {error}'**
-  String pdfImportFailed(String error);
-
   /// No description provided for @verRestoreBody.
   ///
   /// In es, this message translates to:
@@ -3044,18 +2900,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo reconocer la escritura: {error}'**
   String inkFailed(String error);
-
-  /// No description provided for @backupFailed.
-  ///
-  /// In es, this message translates to:
-  /// **'Error al exportar respaldo: {error}'**
-  String backupFailed(String error);
-
-  /// No description provided for @importDoneOpen.
-  ///
-  /// In es, this message translates to:
-  /// **'{message}. Ábrelo desde la biblioteca.'**
-  String importDoneOpen(String message);
 
   /// No description provided for @noteHasPages.
   ///
@@ -3552,7 +3396,7 @@ abstract class AppLocalizations {
   /// No description provided for @noticeStylus.
   ///
   /// In es, this message translates to:
-  /// **'Lápiz detectado: ahora el dedo desplaza la página (actívalo en la barra si quieres dibujar con el dedo)'**
+  /// **'Lápiz detectado: ahora el dedo desplaza la página. Puedes cambiarlo en ⋮ → Lápiz y botones'**
   String get noticeStylus;
 
   /// No description provided for @noticePageDeleted.
@@ -3735,18 +3579,6 @@ abstract class AppLocalizations {
   /// **'Mi cuaderno'**
   String get defaultNotebookTitle;
 
-  /// No description provided for @createFromFile.
-  ///
-  /// In es, this message translates to:
-  /// **'O empieza desde un archivo'**
-  String get createFromFile;
-
-  /// No description provided for @createFromFileHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube un PDF o fotos y escribe encima de cada página.'**
-  String get createFromFileHint;
-
   /// No description provided for @createFromPdf.
   ///
   /// In es, this message translates to:
@@ -3758,12 +3590,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desde imágenes'**
   String get createFromImages;
-
-  /// No description provided for @createFromFileRemove.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar archivo'**
-  String get createFromFileRemove;
 
   /// No description provided for @createFromFilePages.
   ///
@@ -5546,6 +5372,462 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Punteada'**
   String get popLineDotted;
+
+  /// No description provided for @settingsSectionPen.
+  ///
+  /// In es, this message translates to:
+  /// **'Lápiz'**
+  String get settingsSectionPen;
+
+  /// No description provided for @penTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lápiz y botones'**
+  String get penTitle;
+
+  /// No description provided for @penSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba tu lápiz y elige qué hace cada botón'**
+  String get penSubtitle;
+
+  /// No description provided for @penNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca el lápiz a la pantalla'**
+  String get penNone;
+
+  /// No description provided for @penGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'Lápiz detectado'**
+  String get penGeneric;
+
+  /// No description provided for @penOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Lápiz detectado en tu {brand}'**
+  String penOf(String brand);
+
+  /// No description provided for @penTry.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe aquí y pulsa los botones para probarlos'**
+  String get penTry;
+
+  /// No description provided for @penPressure.
+  ///
+  /// In es, this message translates to:
+  /// **'Presión {percent} %'**
+  String penPressure(int percent);
+
+  /// No description provided for @penTail.
+  ///
+  /// In es, this message translates to:
+  /// **'Goma del lápiz'**
+  String get penTail;
+
+  /// No description provided for @penButtonPrimary.
+  ///
+  /// In es, this message translates to:
+  /// **'Botón principal'**
+  String get penButtonPrimary;
+
+  /// No description provided for @penButtonSecondary.
+  ///
+  /// In es, this message translates to:
+  /// **'Segundo botón'**
+  String get penButtonSecondary;
+
+  /// No description provided for @penButtonTail.
+  ///
+  /// In es, this message translates to:
+  /// **'Botón del extremo'**
+  String get penButtonTail;
+
+  /// No description provided for @penHold.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantener y escribir'**
+  String get penHold;
+
+  /// No description provided for @penClick.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsar una vez'**
+  String get penClick;
+
+  /// No description provided for @penDouble.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsar o tocar dos veces'**
+  String get penDouble;
+
+  /// No description provided for @penActNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada'**
+  String get penActNone;
+
+  /// No description provided for @penActPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Herramienta anterior'**
+  String get penActPrevious;
+
+  /// No description provided for @penActNextPen.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente pluma'**
+  String get penActNextPen;
+
+  /// No description provided for @penTeach.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Un botón no responde?'**
+  String get penTeach;
+
+  /// No description provided for @penTeachHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca aquí y pulsa el botón: Inklus lo aprenderá'**
+  String get penTeachHint;
+
+  /// No description provided for @penLearning.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsa ahora el botón del lápiz…'**
+  String get penLearning;
+
+  /// No description provided for @penDiagnostics.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar diagnóstico'**
+  String get penDiagnostics;
+
+  /// No description provided for @penDiagnosticsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Modelo del lápiz y lo que envía, para informar de un problema'**
+  String get penDiagnosticsHint;
+
+  /// No description provided for @penDiagnosticsCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Diagnóstico copiado'**
+  String get penDiagnosticsCopied;
+
+  /// No description provided for @penReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer los botones'**
+  String get penReset;
+
+  /// No description provided for @penWriting.
+  ///
+  /// In es, this message translates to:
+  /// **'Escritura'**
+  String get penWriting;
+
+  /// No description provided for @penFinger.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir también con el dedo'**
+  String get penFinger;
+
+  /// No description provided for @penFingerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado: el dedo desplaza la página y la palma no raya'**
+  String get penFingerHint;
+
+  /// No description provided for @penHaptics.
+  ///
+  /// In es, this message translates to:
+  /// **'Vibración al escribir'**
+  String get penHaptics;
+
+  /// No description provided for @errPdfLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF tiene contraseña. Quítasela y vuelve a intentarlo'**
+  String get errPdfLocked;
+
+  /// No description provided for @pdfNotPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese archivo no es un PDF'**
+  String get pdfNotPdf;
+
+  /// No description provided for @pdfReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Abriendo el PDF…'**
+  String get pdfReading;
+
+  /// No description provided for @pdfProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {done}…'**
+  String pdfProgress(int done);
+
+  /// No description provided for @pdfProgressOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {done} de {total}'**
+  String pdfProgressOf(int done, int total);
+
+  /// No description provided for @tplPdfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF tiene {count} páginas'**
+  String tplPdfTitle(int count);
+
+  /// No description provided for @tplPdfBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa la primera como papel de esta página o añade todas para escribir encima.'**
+  String get tplPdfBody;
+
+  /// No description provided for @tplPdfFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo la primera'**
+  String get tplPdfFirst;
+
+  /// No description provided for @tplPdfAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir todas'**
+  String get tplPdfAll;
+
+  /// No description provided for @tplNotImageOrPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese archivo no es una imagen ni un PDF'**
+  String get tplNotImageOrPdf;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo comprobar. Revisa la conexión e inténtalo otra vez.'**
+  String get updateFailed;
+
+  /// No description provided for @folderNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva carpeta'**
+  String get folderNew;
+
+  /// No description provided for @folderEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar carpeta'**
+  String get folderEdit;
+
+  /// No description provided for @folderNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Universidad, trabajo, recetas…'**
+  String get folderNameHint;
+
+  /// No description provided for @folderNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin carpeta'**
+  String get folderNone;
+
+  /// No description provided for @folderMove.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover a una carpeta'**
+  String get folderMove;
+
+  /// No description provided for @folderMoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Movido a {name}'**
+  String folderMoved(String name);
+
+  /// No description provided for @folderTakenOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera de la carpeta'**
+  String get folderTakenOut;
+
+  /// No description provided for @folderDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar carpeta'**
+  String get folderDelete;
+
+  /// No description provided for @folderDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus cuadernos no se borran: vuelven a Mis cuadernos.'**
+  String get folderDeleteBody;
+
+  /// No description provided for @folderCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin cuadernos} =1{1 cuaderno} other{{count} cuadernos}}'**
+  String folderCount(int count);
+
+  /// No description provided for @folderOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones de la carpeta'**
+  String get folderOptions;
+
+  /// No description provided for @folderEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta carpeta está vacía'**
+  String get folderEmptyTitle;
+
+  /// No description provided for @folderEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea un cuaderno aquí, o mantén pulsado uno y arrástralo a la carpeta.'**
+  String get folderEmptyHint;
+
+  /// No description provided for @folderAllFiled.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos tus cuadernos están en carpetas'**
+  String get folderAllFiled;
+
+  /// No description provided for @libNotebooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadernos'**
+  String get libNotebooks;
+
+  /// No description provided for @libFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar'**
+  String get libFilter;
+
+  /// No description provided for @libEditNotebook.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y portada'**
+  String get libEditNotebook;
+
+  /// No description provided for @createWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Con qué empiezas?'**
+  String get createWhat;
+
+  /// No description provided for @createPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel'**
+  String get createPaper;
+
+  /// No description provided for @createSticker.
+  ///
+  /// In es, this message translates to:
+  /// **'Sticker'**
+  String get createSticker;
+
+  /// No description provided for @createStickerNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin sticker'**
+  String get createStickerNone;
+
+  /// No description provided for @createStickerN.
+  ///
+  /// In es, this message translates to:
+  /// **'Sticker {n}'**
+  String createStickerN(int n);
+
+  /// No description provided for @createPdfHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe sobre cada hoja'**
+  String get createPdfHint;
+
+  /// No description provided for @createImagesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Una página por foto'**
+  String get createImagesHint;
+
+  /// No description provided for @popLassoShape.
+  ///
+  /// In es, this message translates to:
+  /// **'Forma'**
+  String get popLassoShape;
+
+  /// No description provided for @popLassoFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Libre'**
+  String get popLassoFree;
+
+  /// No description provided for @popLassoRect.
+  ///
+  /// In es, this message translates to:
+  /// **'Rectángulo'**
+  String get popLassoRect;
+
+  /// No description provided for @popLassoPicks.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona'**
+  String get popLassoPicks;
+
+  /// No description provided for @popLassoInk.
+  ///
+  /// In es, this message translates to:
+  /// **'Escritura'**
+  String get popLassoInk;
+
+  /// No description provided for @popLassoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Rodea algo o tócalo para seleccionarlo; arrástralo para moverlo. Fuera, empiezas otro lazo.'**
+  String get popLassoHint;
+
+  /// No description provided for @selCut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortar'**
+  String get selCut;
+
+  /// No description provided for @selMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más acciones'**
+  String get selMore;
+
+  /// No description provided for @selStraighten.
+  ///
+  /// In es, this message translates to:
+  /// **'Convertir en figura'**
+  String get selStraighten;
+
+  /// No description provided for @selStraightenNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No se parece a ninguna figura'**
+  String get selStraightenNone;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Créditos y licencias'**
+  String get settingsLicenses;
+
+  /// No description provided for @popLassoImages.
+  ///
+  /// In es, this message translates to:
+  /// **'Imágenes'**
+  String get popLassoImages;
 }
 
 class _AppLocalizationsDelegate

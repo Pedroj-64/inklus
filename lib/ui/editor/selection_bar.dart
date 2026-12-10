@@ -17,9 +17,9 @@ import '../../l10n/l10n.dart';
 
 /// Barra flotante de acciones para la selección del lazo (o para pegar).
 ///
-/// Aparece arriba del lienzo solo cuando hay algo que hacer, en lugar de
-/// ocupar una barra fija. Acciones: copiar, duplicar, color, grosor,
-/// convertir a texto (Android/iOS) y eliminar.
+/// Aparece junto a la selección (encima, o debajo si no cabe) y la sigue al
+/// moverla; para pegar, arriba del lienzo. Ocupa todo el lienzo pero solo
+/// recibe toques en la propia barra.
 class SelectionBar extends StatelessWidget {
   const SelectionBar({
     super.key,
@@ -49,12 +49,10 @@ class SelectionBar extends StatelessWidget {
             hasClipboard &&
             (tool == ToolType.lasso || tool == ToolType.select);
         final visible = count > 0 || pasteOnly;
-        return AnimatedSwitcher(
-          duration: Motion.normal,
-          transitionBuilder: (child, a) => FadeTransition(
-            opacity: a,
-            child: SizeTransition(sizeFactor: a, child: child),
-          ),
+        return CustomSingleChildLayout(
+          delegate: _BesideSelection(canvas),
+          child: AnimatedSwitcher(
+          duration: Motion.fast,
           child: !visible
               ? const SizedBox.shrink()
               : Material(
@@ -80,103 +78,85 @@ class SelectionBar extends StatelessWidget {
                     ),
                   ),
                 ),
+          ),
         );
       },
     );
   }
 
-  /// [hasStrokes]: color, grosor y convertir a texto solo aplican a trazos;
-  /// copiar, duplicar, mover, escalar/rotar y eliminar, a toda la selección.
-  List<Widget> _selectionActions(
-    BuildContext context,
-    int count,
-    bool hasStrokes,
-  ) => [
-    Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
-      child: Text('$count', style: context.text.labelLarge),
-    ),
-    _Action(
-      icon: Icons.copy,
-      label: context.l10n.selCopy,
-      onTap: () {
-        canvas.copySelectedStrokes();
-        onMessage(context.l10n.selCopied);
-      },
-    ),
-    _Action(
-      icon: Icons.copy_all_outlined,
-      label: context.l10n.libDuplicate,
-      onTap: canvas.duplicateSelectedStrokes,
-    ),
-    if (hasStrokes) ...[
-      Builder(
-        builder: (anchor) => _Action(
-          icon: Icons.palette_outlined,
-          label: context.l10n.createColor,
-          onTap: () => showAnchoredPopover<void>(
-            context: context,
-            anchorContext: anchor,
-            builder: (_) => ColorGrid(
-              canvas: canvas,
-              presets: presets,
-              onPick: canvas.recolorSelection,
+  /// A la vista, lo de siempre; lo demás, en ⋮ y con su nombre.
+  /// [hasStrokes]: color, grosor, figura y texto solo aplican a trazos.
+  List<Widget> _selectionActions(BuildContext context, int count, bool hasStrokes) {
+    final l = context.l10n;
+    MenuItemButton item(IconData icon, String label, VoidCallback onTap, {bool close = true}) => MenuItemButton(
+          leadingIcon: Icon(icon),
+          closeOnActivate: close,
+          onPressed: onTap,
+          child: Text(label),
+        );
+    return [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+        child: Text('$count', style: context.text.labelLarge),
+      ),
+      _Action(icon: Icons.content_cut, label: l.selCut, onTap: canvas.cutSelectedStrokes),
+      _Action(
+        icon: Icons.copy,
+        label: l.selCopy,
+        onTap: () {
+          canvas.copySelectedStrokes();
+          onMessage(l.selCopied);
+        },
+      ),
+      _Action(icon: Icons.copy_all_outlined, label: l.libDuplicate, onTap: canvas.duplicateSelectedStrokes),
+      if (hasStrokes)
+        Builder(
+          builder: (anchor) => _Action(
+            icon: Icons.palette_outlined,
+            label: l.createColor,
+            onTap: () => showAnchoredPopover<void>(
+              context: context,
+              anchorContext: anchor,
+              builder: (_) => ColorGrid(canvas: canvas, presets: presets, onPick: canvas.recolorSelection),
             ),
           ),
         ),
-      ),
       _Action(
-        icon: Icons.line_weight,
-        label: context.l10n.selThinner,
-        onTap: () => canvas.scaleSelectionThickness(0.8),
-        iconSize: 16,
+        icon: Icons.delete_outline,
+        label: l.libDelete,
+        color: context.inklus.danger,
+        onTap: canvas.deleteSelectedStrokes,
       ),
-      _Action(
-        icon: Icons.line_weight,
-        label: context.l10n.selThicker,
-        onTap: () => canvas.scaleSelectionThickness(1.25),
+      MenuAnchor(
+        menuChildren: [
+          if (hasStrokes) ...[
+            item(Icons.category_outlined, l.selStraighten, () {
+              if (canvas.straightenSelection() == 0) onMessage(l.selStraightenNone);
+            }),
+            item(Icons.add, l.selThicker, () => canvas.scaleSelectionThickness(1.25), close: false),
+            item(Icons.remove, l.selThinner, () => canvas.scaleSelectionThickness(0.8), close: false),
+            if (OcrService.isSupported) ...[
+              item(Icons.title, l.selToText, () => _convertToText(context)),
+              if (onGraphText != null) ...[
+                item(Icons.calculate_outlined, l.selCalculate, () => _calculate(context)),
+                item(Icons.functions, l.selGraph, () => _graph(context)),
+              ],
+            ],
+            const Divider(),
+          ],
+          item(Icons.style_outlined, canvas.hasPendingFlashcard ? l.cardSetBack : l.cardCreate,
+              () => _flashcard(context)),
+          item(Icons.link, l.selLink, () => _link(context)),
+          item(Icons.close, l.selDeselect, canvas.clearLassoSelection),
+        ],
+        builder: (context, menu, _) => _Action(
+          icon: Icons.more_vert,
+          label: l.selMore,
+          onTap: () => menu.isOpen ? menu.close() : menu.open(),
+        ),
       ),
-      if (OcrService.isSupported)
-        _Action(
-          icon: Icons.title,
-          label: context.l10n.selToText,
-          onTap: () => _convertToText(context),
-        ),
-      if (OcrService.isSupported && onGraphText != null)
-        _Action(
-          icon: Icons.calculate_outlined,
-          label: context.l10n.selCalculate,
-          onTap: () => _calculate(context),
-        ),
-      if (OcrService.isSupported && onGraphText != null)
-        _Action(
-          icon: Icons.functions,
-          label: context.l10n.selGraph,
-          onTap: () => _graph(context),
-        ),
-    ],
-    _Action(
-      icon: Icons.style_outlined,
-      label: canvas.hasPendingFlashcard ? context.l10n.cardSetBack : context.l10n.cardCreate,
-      onTap: () => _flashcard(context),
-    ),
-    _Action(
-      icon: Icons.link,
-      label: context.l10n.selLink,
-      onTap: () => _link(context),
-    ),
-    _Action(
-      icon: Icons.delete_outline,
-      label: context.l10n.libDelete,
-      color: context.inklus.danger,
-      onTap: canvas.deleteSelectedStrokes,
-    ),
-    _Action(
-      icon: Icons.close,
-      label: context.l10n.selDeselect,
-      onTap: canvas.clearLassoSelection,
-    ),
-  ];
+    ];
+  }
 
   /// Tarjeta: la primera selección es la pregunta; luego se elige si la
   /// respuesta es otra zona (segunda selección) o no hace falta.
@@ -297,25 +277,55 @@ class SelectionBar extends StatelessWidget {
   }
 }
 
+/// Coloca la barra junto a la selección. Se recoloca con cada cambio del
+/// lienzo (solo layout: no reconstruye la barra).
+class _BesideSelection extends SingleChildLayoutDelegate {
+  _BesideSelection(this.canvas) : super(relayout: canvas);
+
+  final CanvasController canvas;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    const gap = Spacing.md;
+    final maxX = size.width - child.width - Spacing.sm;
+    final maxY = size.height - child.height - gap;
+    if (!canvas.hasLassoSelection) return Offset((size.width - child.width) / 2, gap);
+    final h = canvas.selectionHandles;
+    final frame = Rect.fromPoints(canvas.worldToViewport(h.frame.topLeft, size), canvas.worldToViewport(h.frame.bottomRight, size));
+    // Por encima del asa de girar; si no cabe, debajo del asa de escalar.
+    final above = canvas.worldToViewport(h.rotate, size).dy - h.radius * canvas.scale - gap - child.height;
+    final below = frame.bottom + h.radius * canvas.scale + gap;
+    final y = above >= gap ? above : (below <= maxY ? below : gap);
+    return Offset(
+      (frame.center.dx - child.width / 2).clamp(Spacing.sm, maxX < Spacing.sm ? Spacing.sm : maxX),
+      y.clamp(gap, maxY < gap ? gap : maxY),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_BesideSelection old) => old.canvas != canvas;
+}
+
 class _Action extends StatelessWidget {
   const _Action({
     required this.icon,
     required this.label,
     required this.onTap,
     this.color,
-    this.iconSize = 22,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final Color? color;
-  final double iconSize;
 
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: label,
     onPressed: onTap,
-    icon: Icon(icon, size: iconSize, color: color ?? context.colors.onSurface),
+    icon: Icon(icon, size: 22, color: color ?? context.colors.onSurface),
   );
 }

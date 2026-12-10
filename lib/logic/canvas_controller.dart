@@ -18,6 +18,7 @@ import '../models/stroke.dart';
 import '../models/template.dart';
 import '../models/text_item.dart';
 import '../services/error_log.dart';
+import '../services/pdf_import_service.dart';
 import '../services/storage_service.dart';
 import '../utils/geometry_utils.dart';
 import 'bucket_fill.dart';
@@ -47,6 +48,7 @@ abstract class _CanvasCore extends ChangeNotifier {
   Page get page;
   Size get sheetSize;
   UndoStack get _undoStack;
+  ToolType get _tool;
   set _tool(ToolType value);
   set _selectedImageId(String? value);
   VoidCallback? get _onLayerBlocked;
@@ -349,6 +351,7 @@ class CanvasController extends _CanvasCore
   }
   static const _prefEraserAutoRevert = 'eraser_auto_revert';
   static const _prefStrictPalm = 'strict_palm_rejection';
+  static const _prefHaptic = 'pen_haptic';
   bool _twoFingerUndo = false;
   bool _strictPalmRejection = false;
   bool _eraserAutoRevert = true;
@@ -484,7 +487,7 @@ class CanvasController extends _CanvasCore
   (double, double) get sizeRange => kToolSizeRanges[_tool] ?? (2, 14);
 
   Stroke? get activeStroke => _activeStroke;
-  bool get isDrawing => _isDrawing;
+  bool get isDrawing => _isDrawing || _lassoPath.isNotEmpty;
   List<Offset> get activeEraserPath => _activeEraserPath;
   String? get selectedImageId => _selectedImageId;
   bool get canUndo => _undoStack.canUndo;
@@ -521,11 +524,21 @@ class CanvasController extends _CanvasCore
   // Herramientas
   // ------------------------------------------------------------------
 
+  /// Herramienta usada antes de la actual (botón del lápiz: «anterior»).
+  ToolType get previousTool => _previousTool;
+  ToolType _previousTool = ToolType.pen;
+
   void setTool(ToolType tool) {
     if (_tool == tool) return;
     if (tool == ToolType.eraser) _toolBeforeEraser = _tool;
+    _previousTool = _tool;
     _tool = tool;
     _selectedImageId = null;
+    // Con otra herramienta la selección ya no se puede mover: no se deja a medias.
+    if (tool != ToolType.lasso && tool != ToolType.select) {
+      _selectedStrokes = [];
+      _clearItemSelection();
+    }
     _notifyToolContext();
     _notifyBottomBarContext();
     notifyListeners();
@@ -586,6 +599,7 @@ class CanvasController extends _CanvasCore
       _scribbleErase = prefs.getBool(_prefScribbleErase) ?? true;
       _strictPalmRejection = prefs.getBool(_prefStrictPalm) ?? false;
       _eraserAutoRevert = prefs.getBool(_prefEraserAutoRevert) ?? true;
+      _hapticEnabled = prefs.getBool(_prefHaptic) ?? _hapticEnabled;
       _loadStrokeSettings(prefs);
       final saved = prefs.getBool(_prefFingerDrawing);
       if (saved != null && saved != _fingerDrawingEnabled && !_disposed) {
@@ -620,17 +634,20 @@ class CanvasController extends _CanvasCore
   // ---- Mantener para enderezar ----
   Timer? _holdTimer;
   Offset? _holdAnchor;
-  String? _heldShapeType; // figura aplicada al mantener (trazo en curso)
+
+  /// Figura en curso, dónde estaba el lápiz al aparecer y lo dibujado a mano.
+  ({DetectedShape shape, Offset at, List<StrokePoint> ink})? _held;
+  bool _heldMoved = false;
 
   /// Tiempo quieto al final del trazo para enderezar la figura.
-  static const holdToShapeDelay = Duration(milliseconds: 900);
+  static const holdToShapeDelay = Duration(milliseconds: 650);
 
   /// Longitud mínima (px en pantalla) para poder enderezar: la escritura
   /// pequeña con una pausa no debe convertirse en figura.
   static const holdToShapeMinLength = 60.0;
 
   void _trackHold(Offset worldPoint) {
-    if (_shapeMode != ShapeMode.hold || _heldShapeType != null) return;
+    if (_shapeMode != ShapeMode.hold || _held != null) return;
     final anchor = _holdAnchor;
     // Movimiento real (> ~3 px en pantalla): reinicia la cuenta.
     if (anchor == null || (worldPoint - anchor).distance * _scale > 3) {
@@ -642,16 +659,20 @@ class CanvasController extends _CanvasCore
 
   void _onHold() {
     final active = _activeStroke;
-    if (!_isDrawing || active == null || _heldShapeType != null) return;
+    if (!_isDrawing || active == null || _held != null) return;
     if (_activePoints.length < 10) return;
     if (pathLength(_activePoints) * _scale < holdToShapeMinLength) return;
     final shape = ShapeDetector.detect(_activePoints,
-        lineOnly: active.tool == ToolType.highlighter);
+        lineOnly: active.tool == ToolType.highlighter, open: true);
     if (shape == null) return;
+    _held = (
+      shape: shape,
+      at: _holdAnchor ?? _activePoints.last.offset,
+      ink: List<StrokePoint>.unmodifiable(_activePoints),
+    );
     _activePoints
       ..clear()
       ..addAll(shape.normalizedPoints);
-    _heldShapeType = shape.type.name;
     if (_hapticEnabled) HapticFeedback.lightImpact();
     notifyListeners();
   }
@@ -660,7 +681,8 @@ class CanvasController extends _CanvasCore
     _holdTimer?.cancel();
     _holdTimer = null;
     _holdAnchor = null;
-    _heldShapeType = null;
+    _held = null;
+    _heldMoved = false;
   }
 
   // ---- Puntero láser ----
@@ -864,6 +886,9 @@ class CanvasController extends _CanvasCore
   void setHapticEnabled(bool enabled) {
     _hapticEnabled = enabled;
     notifyListeners();
+    SharedPreferences.getInstance()
+        .then((p) => p.setBool(_prefHaptic, enabled))
+        .catchError((_) => false);
   }
 
   // ------------------------------------------------------------------
@@ -947,6 +972,7 @@ class CanvasController extends _CanvasCore
       _eraserBefore = List.of(page.strokes);
       _eraseLive([worldPoint]);
     } else {
+      _startPressureUnknown = !_validPressure(pressure);
       _activePoints = [
         StrokePoint.fromOffset(constrainedPoint, _pressure(pressure)),
       ];
@@ -981,13 +1007,23 @@ class CanvasController extends _CanvasCore
       return;
     }
     if (_activeStroke != null) {
-      // Figura ya enderezada al mantener: se congela hasta soltar.
-      if (_heldShapeType != null) return;
+      // Figura ya enderezada al mantener: se ajusta moviendo el lápiz (con
+      // un margen, para que el temblor al soltar no la cambie).
+      final held = _held;
+      if (held != null) {
+        if (!_heldMoved && (worldPoint - held.at).distance * _scale < 8) return;
+        _heldMoved = true;
+        _activePoints
+          ..clear()
+          ..addAll(held.shape.follow(held.at, worldPoint));
+        notifyListeners();
+        return;
+      }
       // Si la regla está activa, proyecta el punto sobre su borde.
       final snap = _rulerSnap;
       final constrained =
           snap != null ? rulerGeometry.project(snap, worldPoint) : worldPoint;
-      _activePoints.add(StrokePoint.fromOffset(constrained, _pressure(pressure)));
+      _addInkPoint(constrained, pressure);
       if (snap == null) _trackHold(worldPoint);
     } else {
       final last = _activeEraserPath.last;
@@ -1006,6 +1042,27 @@ class CanvasController extends _CanvasCore
     notifyListeners();
   }
 
+  /// Distancia mínima en pantalla entre puntos guardados: por debajo solo hay
+  /// ruido del digitalizador (temblor en reposo), que ensucia y engorda el trazo.
+  static const _minPointDistance = 0.35;
+
+  /// El lápiz apoyó sin informar presión: se corrige con la primera real.
+  bool _startPressureUnknown = false;
+
+  void _addInkPoint(Offset point, double pressure) {
+    final last = _activePoints.last;
+    if (_startPressureUnknown && _validPressure(pressure)) {
+      for (var i = 0; i < _activePoints.length; i++) {
+        _activePoints[i] = StrokePoint(_activePoints[i].x, _activePoints[i].y, pressure);
+      }
+      _startPressureUnknown = false;
+    }
+    if ((point - last.offset).distance * _scale < _minPointDistance) return;
+    // Sin dato (p. ej. al levantar): sigue con la última presión, no salta a 0,5.
+    _activePoints.add(StrokePoint.fromOffset(
+        point, _validPressure(pressure) ? pressure : _activePoints.last.pressure));
+  }
+
   void endStroke() {
     if (_lassoPath.isNotEmpty) {
       endLasso();
@@ -1013,7 +1070,7 @@ class CanvasController extends _CanvasCore
     }
     if (!_isDrawing) return;
     _isDrawing = false;
-    final heldShape = _heldShapeType;
+    final held = _held;
     _resetHold();
     if (_laserMode && _activeStroke == null && _activeEraserPath.isEmpty) {
       notifyListeners(); // la estela se desvanece sola
@@ -1045,19 +1102,30 @@ class CanvasController extends _CanvasCore
       }
       return;
     }
-    if (active != null && activePoints.length >= 2) {
+    // Un toque sin mover es un punto (el de la «i», un punto final): se guarda
+    // con dos puntos casi iguales, lo que espera el resto de la app.
+    final isDot = active != null && activePoints.length == 1;
+    if (isDot) {
+      final p = activePoints.single;
+      activePoints.add(StrokePoint(p.x + 0.01, p.y, p.pressure));
+    }
+    if (active != null && activePoints.isNotEmpty) {
       // Congela los puntos: a partir de aquí el trazo es inmutable.
       Stroke finalStroke = active.copyWith(
         points: List<StrokePoint>.unmodifiable(activePoints),
       );
       // Figuras: si ya se enderezó al mantener, solo se etiqueta; en modo
-      // "siempre" se detecta ahora al soltar.
-      if (heldShape != null) {
-        finalStroke = finalStroke.copyWith(shapeType: heldShape);
-      } else if (_shapeMode == ShapeMode.always && active.tool != ToolType.eraser) {
+      // "siempre" se detecta ahora al soltar. Lo dibujado a mano se guarda
+      // como paso previo: deshacer una vez lo recupera.
+      Stroke? ink;
+      if (held != null) {
+        ink = active.copyWith(points: held.ink);
+        finalStroke = finalStroke.copyWith(shapeType: held.shape.type.name);
+      } else if (!isDot && _shapeMode == ShapeMode.always && active.tool != ToolType.eraser) {
         final shape = ShapeDetector.detect(finalStroke.points,
             lineOnly: active.tool == ToolType.highlighter);
         if (shape != null) {
+          ink = finalStroke;
           // copyWith conserva capa, ajustes y demás atributos.
           finalStroke = finalStroke.copyWith(
             points: shape.normalizedPoints,
@@ -1065,15 +1133,16 @@ class CanvasController extends _CanvasCore
           );
         }
       }
-      if (heldShape == null && _eraseUnderScribble(finalStroke)) {
+      if (ink == null && _eraseUnderScribble(finalStroke)) {
         _touch();
         return;
       }
       page.strokes.add(finalStroke);
       _undoStack.push(CanvasAction(
-        strokesAdded: [finalStroke],
+        strokesAdded: [ink ?? finalStroke],
         strokesAddedAt: [page.strokes.length - 1],
       ));
+      if (ink != null) _undoStack.push(CanvasAction(strokesRemoved: [ink], strokesAdded: [finalStroke]));
     } else if (eraserPath.isNotEmpty) {
       _commitEraser();
     }
@@ -1252,6 +1321,7 @@ class CanvasController extends _CanvasCore
 
   void cancelStroke() {
     _resetHold();
+    _lassoPath = [];
     _isDrawing = false;
     _activeStroke = null;
     _activePoints = [];
@@ -1270,7 +1340,9 @@ class CanvasController extends _CanvasCore
 
   /// Presión de entrada: mouse/touch no reportan presión real, así que se
   /// simula una presión media constante (0.5); el stylus reporta la suya.
-  double _pressure(double p) => (p <= 0 || p > 1) ? 0.5 : p;
+  double _pressure(double p) => _validPressure(p) ? p : 0.5;
+
+  static bool _validPressure(double p) => p > 0 && p <= 1;
 
   // ------------------------------------------------------------------
   // Deshacer / rehacer
@@ -1330,7 +1402,15 @@ class CanvasController extends _CanvasCore
   void addPage() {
     final newPage = Page.blank(
       name: 'Página ${pageCount + 1}',
-      template: page.template, // hereda la plantilla actual
+      // Hereda el papel actual; tras una hoja de un PDF, papel en blanco del
+      // mismo tamaño (antes se repetía la hoja del PDF).
+      template: PdfImportService.isPdfPage(page.template.imagePath)
+          ? PageTemplate(
+              type: TemplateType.sheet,
+              customWidth: page.template.customWidth,
+              customHeight: page.template.customHeight,
+            )
+          : page.template,
     );
     _note.pages.add(newPage);
     _pageIndex = pageCount - 1;
@@ -1463,7 +1543,9 @@ class CanvasController extends _CanvasCore
         ),
     ];
     final current = page;
-    final currentEmpty = current.strokes.isEmpty &&
+    // Una hoja con imagen de fondo (otro PDF) no está vacía: no se reemplaza.
+    final currentEmpty = current.template.imagePath == null &&
+        current.strokes.isEmpty &&
         current.images.isEmpty &&
         current.textItems.isEmpty;
     if (currentEmpty) {

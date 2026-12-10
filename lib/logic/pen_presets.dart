@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/stroke.dart';
 import 'canvas_controller.dart';
+import 'pen_buttons.dart';
 
 /// Una pluma guardada: herramienta + color + grosor.
 @immutable
@@ -94,6 +95,7 @@ class PenPresetsController extends ChangeNotifier {
   /// Aplica la pluma [slot] al lienzo.
   void activate(int slot, CanvasController canvas) {
     _active = slot;
+    if (slot != highlighterSlot) _lastPen = slot;
     final p = presetAt(slot);
     // setTool/setColor notifican de inmediato: sin esta guarda, syncFrom
     // copiaría el color de la pluma anterior en la nueva.
@@ -106,6 +108,41 @@ class PenPresetsController extends ChangeNotifier {
       _applying = false;
     }
     notifyListeners();
+  }
+
+  /// Ejecuta la acción de un botón del lápiz.
+  void perform(PenAction action, CanvasController canvas) {
+    switch (action) {
+      case PenAction.none:
+        break;
+      case PenAction.eraser: // conmuta: otra vez = volver a lo de antes
+        _switchTo(canvas.tool == ToolType.eraser ? canvas.previousTool : ToolType.eraser, canvas);
+      case PenAction.previousTool:
+        _switchTo(canvas.previousTool, canvas);
+      case PenAction.nextPen:
+        activate(_active >= slotCount || !isShowing(_active, canvas.tool) ? _lastPen : (_active + 1) % slotCount, canvas);
+      case PenAction.highlighter:
+        _switchTo(ToolType.highlighter, canvas);
+      case PenAction.lasso:
+        _switchTo(ToolType.lasso, canvas);
+      case PenAction.undo:
+        canvas.undo();
+      case PenAction.redo:
+        canvas.redo();
+    }
+  }
+
+  int _lastPen = 0;
+
+  /// Cambia de herramienta recuperando el color y grosor de su ranura.
+  void _switchTo(ToolType tool, CanvasController canvas) {
+    if (tool == ToolType.highlighter) {
+      activate(highlighterSlot, canvas);
+    } else if (_pens[_lastPen].tool == tool) {
+      activate(_lastPen, canvas);
+    } else {
+      canvas.setTool(tool);
+    }
   }
 
   bool _applying = false;

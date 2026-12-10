@@ -18,6 +18,7 @@ import 'widgets/dialogs.dart';
 import '../l10n/l10n.dart';
 import '../utils/date_utils.dart' as date_util;
 import 'widgets/notebook_covers.dart';
+import 'widgets/paper_picker.dart';
 
 /// Pantalla que muestra la lista de apuntes (notes) dentro de un cuaderno.
 ///
@@ -26,7 +27,10 @@ import 'widgets/notebook_covers.dart';
 class NoteListScreen extends StatefulWidget {
   final Notebook notebook;
 
-  const NoteListScreen({super.key, required this.notebook});
+  /// Cuaderno recién creado: abre ya su primera nota (atrás vuelve aquí).
+  final bool writeNow;
+
+  const NoteListScreen({super.key, required this.notebook, this.writeNow = false});
 
   @override
   State<NoteListScreen> createState() => _NoteListScreenState();
@@ -42,10 +46,16 @@ class _NoteListScreenState extends State<NoteListScreen> {
   void initState() {
     super.initState();
     _notebook = widget.notebook;
+    if (widget.writeNow && _notebook.notes.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openNote(_notebook.notes.first);
+      });
+    }
   }
 
   Future<Uint8List> _thumbFor(Note note) =>
-      _thumbs.putIfAbsent(note.id, () => _renderThumb(note));
+      // Con la fecha: al volver de escribir, la miniatura se rehace.
+      _thumbs.putIfAbsent('${note.id}/${note.updatedAt}', () => _renderThumb(note));
 
   Future<Uint8List> _renderThumb(Note note) async {
     if (note.pages.isEmpty) throw StateError('Sin páginas');
@@ -168,18 +178,19 @@ class _NoteListScreenState extends State<NoteListScreen> {
     final nameController = TextEditingController(
       text: context.l10n.noteDefaultName(_notebook.notes.length + 1),
     );
-    var selectedTemplate = const PageTemplate();
+    var paper = TemplateType.ruled;
 
     return showDialog<_CreateNoteResult>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(context.l10n.noteNew),
-          content: SingleChildScrollView(
+          content: SizedBox(width: 560, child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: Spacing.sm),
                 TextField(
                   controller: nameController,
                   autofocus: true,
@@ -193,7 +204,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
                         context,
                         _CreateNoteResult(
                           name: nameController.text.trim(),
-                          template: selectedTemplate,
+                          template: paperTemplate(paper, infinite: true),
                         ),
                       );
                     }
@@ -201,19 +212,14 @@ class _NoteListScreenState extends State<NoteListScreen> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  context.l10n.createTemplate,
+                  context.l10n.createPaper,
                   style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: Spacing.sm),
-                _CompactTemplateGrid(
-                  selected: selectedTemplate.type,
-                  onSelect: (t) => setDialogState(() {
-                    selectedTemplate = selectedTemplate.copyWith(type: t);
-                  }),
-                ),
+                PaperPicker(selected: paper, onSelect: (t) => setDialogState(() => paper = t)),
               ],
             ),
-          ),
+          )),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -225,7 +231,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
                 if (name.isEmpty) return;
                 Navigator.pop(
                   context,
-                  _CreateNoteResult(name: name, template: selectedTemplate),
+                  _CreateNoteResult(name: name, template: paperTemplate(paper, infinite: true)),
                 );
               },
               child: Text(context.l10n.noteCreate),
@@ -278,7 +284,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.note_add_outlined,
+              sticker: 'notepad',
               title: context.l10n.noteEmptyTitle,
               message: context.l10n.noteEmptyHint,
               actions: [
@@ -336,6 +342,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
                               return Image.memory(
                                 snapshot.data!,
                                 fit: BoxFit.cover,
+                                alignment: Alignment.topCenter, // se reconoce por cómo empieza
                                 gaplessPlayback: true,
                               );
                             }
@@ -475,82 +482,4 @@ class _CreateNoteResult {
   final String name;
   final PageTemplate template;
   _CreateNoteResult({required this.name, required this.template});
-}
-
-/// Grid compacto de selección de plantillas.
-class _CompactTemplateGrid extends StatelessWidget {
-  final TemplateType selected;
-  final ValueChanged<TemplateType> onSelect;
-
-  const _CompactTemplateGrid({required this.selected, required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
-    final templates = <(TemplateType, IconData, String)>[
-      (TemplateType.blank, Icons.landscape, context.l10n.noteTplInfinite),
-      (TemplateType.ruled, Icons.format_list_bulleted, context.l10n.createTplRuled),
-      (TemplateType.grid, Icons.grid_on, context.l10n.createTplGrid),
-      (TemplateType.dots, Icons.grain, context.l10n.createTplDots),
-      (TemplateType.sheet, Icons.description, context.l10n.noteTplSheet),
-      (TemplateType.music, Icons.music_note, context.l10n.createTplMusic),
-      (TemplateType.planner, Icons.calendar_today, context.l10n.noteTplPlanner),
-      (TemplateType.habit, Icons.checklist, context.l10n.createTplHabit),
-      (TemplateType.millimeter, Icons.straighten, context.l10n.createTplMillimeter),
-      (TemplateType.cornell, Icons.vertical_split, context.l10n.createTplCornell),
-      (TemplateType.weekly, Icons.calendar_view_week, context.l10n.createTplWeekly),
-      (TemplateType.monthly, Icons.calendar_month, context.l10n.createTplMonthly),
-      (TemplateType.todo, Icons.checklist_rtl, context.l10n.createTplTodo),
-      (TemplateType.storyboard, Icons.movie_creation_outlined, context.l10n.createTplStoryboard),
-    ];
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: templates.map((t) {
-        final (type, icon, label) = t;
-        final isSelected = selected == type;
-        return GestureDetector(
-          onTap: () => onSelect(type),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? context.colors.primary.withAlpha(20)
-                  : context.colors.surfaceContainerHighest,
-              borderRadius: Radii.smAll,
-              border: Border.all(
-                color: isSelected
-                    ? context.colors.primary
-                    : context.colors.outlineVariant,
-                width: isSelected ? 2 : 1,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 22,
-                  color: isSelected
-                      ? context.colors.primary
-                      : context.colors.onSurfaceVariant,
-                ),
-                const SizedBox(height: Spacing.xs),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: context.text.labelSmall?.copyWith(fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.normal, color: isSelected
-                        ? context.colors.primary
-                        : context.colors.onSurface),
-                ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
 }

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'theme/inklus_colors.dart';
 import 'theme/tokens.dart';
+import 'widgets/hand_drawn.dart';
+import 'widgets/page_scaffold.dart' show IconBadge;
 
 /// Pantalla de onboarding que se muestra la primera vez que se abre la app.
 ///
@@ -82,7 +84,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final last = _page == _pages(context).length - 1;
 
     return Scaffold(
-      body: SafeArea(
+      body: GraphPaper(
+        child: SafeArea(
         child: Column(
           children: [
             Align(
@@ -107,17 +110,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         constraints: const BoxConstraints(maxWidth: 520),
                         child: Column(
                           children: [
-                            Container(
-                              width: isSmall ? 100 : 140,
-                              height: isSmall ? 100 : 140,
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: context.isDark ? 0.2 : 0.12),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(p.icon, size: isSmall ? 48 : 64, color: color),
+                            Transform.rotate(
+                              angle: -0.08,
+                              child: IconBadge(icon: p.icon, size: isSmall ? 100 : 140, color: color),
                             ),
                             SizedBox(height: isSmall ? Spacing.xl : Spacing.xxxl),
-                            Text(
+                            HandTitle(
                               p.title,
                               textAlign: TextAlign.center,
                               style: isSmall
@@ -172,6 +170,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -116,7 +116,7 @@ class _StudyScreenState extends State<StudyScreen> {
         SliverToBoxAdapter(
           child: card == null || page == null
               ? EmptyState(
-                  icon: Icons.celebration_outlined,
+                  sticker: 'balloon',
                   title: context.l10n.studyDoneTitle,
                   message: _c.note.flashcards.isEmpty
                       ? context.l10n.studyNoCards

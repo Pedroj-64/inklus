@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import '../constants.dart';
+import '../models/folder.dart';
 import '../models/note.dart';
 import '../models/page.dart' as models;
 
@@ -17,6 +17,7 @@ import 'trash_screen.dart';
 import 'widgets/page_scaffold.dart';
 import 'widgets/pressable_scale.dart';
 import 'widgets/smart_folders_sheet.dart';
+import 'widgets/stickers.dart';
 import 'widgets/tag_editor_sheet.dart';
 import 'create_notebook_screen.dart';
 import 'settings_screen.dart';
@@ -32,13 +33,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'theme/inklus_colors.dart';
 import 'theme/tokens.dart';
+import 'widgets/folders.dart';
+import 'widgets/hand_drawn.dart';
 import 'widgets/inklus_logo.dart';
 import 'marketplace_screen.dart';
 import '../l10n/l10n.dart';
 import '../services/app_errors.dart';
 import '../services/update_service.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../models/text_layout.dart';
 
 /// Archivos `.inklus` recibidos como argumento al arrancar (escritorio).
 List<String> launchFiles = const [];
@@ -70,7 +72,16 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
   /// Criterio de ordenación.
   _SortBy _sortBy = _SortBy.updatedDesc;
 
-  /// Carpeta dinámica activa (null = ver todos).
+  List<Folder> _folders = const [];
+
+  /// Carpeta abierta (null = biblioteca).
+  String? _folderId;
+  Folder? get _folder => _folders.where((f) => f.id == _folderId).firstOrNull;
+
+  String? _folderOf(String notebookId) =>
+      _folders.where((f) => f.notebookIds.contains(notebookId)).firstOrNull?.id;
+
+  /// Filtro activo (estado, etiqueta, color…; null = ver todos).
   SmartFolder? _activeFolder;
 
   /// Sección de la navegación lateral.
@@ -137,10 +148,7 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
       duration: const Duration(seconds: 12),
       action: SnackBarAction(
         label: context.l10n.updateDownload,
-        onPressed: () {
-          UpdateService.dismiss(info.version);
-          launchUrl(Uri.parse(info.downloadUrl), mode: LaunchMode.externalApplication);
-        },
+        onPressed: () => launchUrl(Uri.parse(info.downloadUrl), mode: LaunchMode.externalApplication),
       ),
     );
   }
@@ -206,8 +214,13 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
 
   Future<void> _reload() async {
     final metas = await _storage.loadIndex();
+    final folders = await _storage.loadFolders();
     if (!mounted) return;
-    setState(() => _metas = metas);
+    setState(() {
+      _metas = metas;
+      _folders = folders;
+      if (_folder == null) _folderId = null;
+    });
   }
 
   /// Lista filtrada y ordenada de cuadernos.
@@ -215,9 +228,15 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
     var list = _metas ?? [];
 
     // Sección de la navegación lateral.
+    // Buscar mira en todas partes: quien busca no sabe dónde lo dejó.
+    final everywhere = _searchQuery.isNotEmpty || _activeFolder != null;
     switch (_section) {
-      case _Section.all:
+      case _ when _searchQuery.isNotEmpty:
         break;
+      case _Section.all when _folderId != null:
+        list = list.where((m) => _folder!.notebookIds.contains(m.id)).toList();
+      case _Section.all:
+        if (!everywhere) list = list.where((m) => _folderOf(m.id) == null).toList();
       case _Section.recent:
         final since = DateTime.now().subtract(const Duration(days: 7));
         list = list.where((m) => m.updatedAt.isAfter(since)).toList();
@@ -283,7 +302,12 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
     final count = (_metas?.length ?? 0) + 1;
     final result = await Navigator.of(context).push<CreateNotebookResult>(
       MaterialPageRoute(
-        builder: (_) => CreateNotebookScreen(notebookCount: count),
+        builder: (_) => CreateNotebookScreen(
+          notebookCount: count,
+          folders: _folders,
+          folderId: _folderId,
+          onFolderCreated: _storage.saveFolder,
+        ),
       ),
     );
     if (result == null) return;
@@ -302,25 +326,140 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
       coverStyle: result.coverStyle.name,
       coverImagePath: result.coverImagePath,
       colorValue: result.coverColorValue,
+      sticker: result.sticker,
+      kind: result.kind,
     );
+    if (result.folderId != null) await _storage.moveToFolder(nb.id, result.folderId);
     if (!mounted) return;
     await _reload();
-    await _openNotebookById(nb.id);
+    await _openNotebookById(nb.id, writeNow: true);
   }
 
-  Future<void> _renameNotebook(NotebookMeta meta) async {
-    final name = await _promptText(
-      titulo: context.l10n.libRenameTitle,
-      hint: context.l10n.createName,
-      prefilled: meta.title,
+  /// Nombre, portada, sticker y carpeta, en la misma pantalla que al crearlo.
+  Future<void> _editNotebook(NotebookMeta meta) async {
+    final folder = _folderOf(meta.id);
+    final result = await Navigator.of(context).push<CreateNotebookResult>(
+      MaterialPageRoute(
+        builder: (_) => CreateNotebookScreen(
+          notebookCount: 0,
+          editing: meta,
+          folders: _folders,
+          folderId: folder,
+          onFolderCreated: _storage.saveFolder,
+        ),
+      ),
     );
-    if (name == null) return;
-    await _storage.renameNotebook(meta.id, name);
+    if (result != null) {
+      await _storage.updateNotebook(
+        meta.id,
+        title: result.name,
+        coverStyle: result.coverStyle.name,
+        colorValue: result.coverColorValue,
+        coverImagePath: result.coverImagePath,
+        sticker: result.sticker,
+      );
+      if (result.folderId != folder) await _storage.moveToFolder(meta.id, result.folderId);
+    }
     await _reload();
   }
 
+  // -------------------------------------------------------------------------
+  // Carpetas
+  // -------------------------------------------------------------------------
+
+  Future<void> _editFolder([Folder? folder]) async {
+    final edited = await showFolderEditor(context, folder: folder);
+    if (edited == null) return;
+    await _storage.saveFolder(edited);
+    await _reload();
+  }
+
+  Future<void> _deleteFolder(Folder folder) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: context.l10n.folderDelete,
+      message: context.l10n.folderDeleteBody,
+      confirmLabel: context.l10n.libDelete,
+    );
+    if (!ok) return;
+    await _storage.deleteFolder(folder.id);
+    await _reload();
+  }
+
+  Future<void> _moveTo(String notebookId, String? folderId) async {
+    if (_folderOf(notebookId) == folderId) return;
+    await _storage.moveToFolder(notebookId, folderId);
+    await _reload();
+    if (!mounted) return;
+    final name = _folders.where((f) => f.id == folderId).firstOrNull?.name;
+    _snack(name == null ? context.l10n.folderTakenOut : context.l10n.folderMoved(name));
+  }
+
+  Future<void> _chooseFolder(NotebookMeta meta) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) {
+        void pick(String? id) {
+          Navigator.pop(sheet);
+          _moveTo(meta.id, id);
+        }
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SheetHeader(
+                  icon: Icons.drive_file_move_outlined,
+                  title: context.l10n.folderMove,
+                  subtitle: displayTitle(context.l10n, meta.title),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Spacing.xl, 0, Spacing.xl, Spacing.xl),
+                  child: FolderPicker(
+                    folders: _folders,
+                    selected: _folderOf(meta.id),
+                    onSelect: pick,
+                    onCreate: (f) async {
+                      await _storage.saveFolder(f);
+                      if (sheet.mounted) pick(f.id);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _folderMenu(Folder folder) => MenuAnchor(
+        menuChildren: [
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.edit_outlined),
+            onPressed: () => _editFolder(folder),
+            child: Text(context.l10n.folderEdit),
+          ),
+          MenuItemButton(
+            leadingIcon: Icon(Icons.folder_delete_outlined, color: context.inklus.danger),
+            onPressed: () => _deleteFolder(folder),
+            child: Text(context.l10n.folderDelete, style: TextStyle(color: context.inklus.danger)),
+          ),
+        ],
+        builder: (context, menu, _) => IconButton(
+          tooltip: context.l10n.folderOptions,
+          icon: const Icon(Icons.more_vert),
+          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        ),
+      );
+
   Future<void> _duplicateNotebook(NotebookMeta meta) async {
-    await _storage.duplicateNotebook(meta.id);
+    final copy = await _storage.duplicateNotebook(meta.id);
+    final folder = _folderOf(meta.id);
+    if (folder != null) await _storage.moveToFolder(copy.id, folder);
     await _reload();
   }
 
@@ -347,74 +486,6 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
     await _reload();
   }
 
-  /// Asigna un color de portada al cuaderno.
-  Future<void> _setNotebookColor(NotebookMeta meta) async {
-    const colors = kCoverColors;
-    final selected = await showModalBottomSheet<int?>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SheetHeader(
-              icon: Icons.palette_outlined,
-              title: context.l10n.libCoverColor,
-            ),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: colors.map((c) {
-                final isSelected = c.$2 == meta.colorValue;
-                return Semantics(
-                  button: true,
-                  selected: isSelected,
-                  label: coverColorName(context.l10n, c.$2),
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context, c.$2),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: c.$2 != null
-                            ? Color(c.$2!)
-                            : context.colors.surfaceContainerHighest,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSelected
-                              ? context.colors.onSurface
-                              : context.colors.outline,
-                          width: isSelected ? 3 : 1,
-                        ),
-                      ),
-                      child: c.$2 == null
-                          ? Icon(
-                              Icons.close,
-                              size: 20,
-                              color: context.colors.onSurfaceVariant,
-                            )
-                          : isSelected
-                          ? const Icon(
-                              Icons.check,
-                              size: 20,
-                              color: Colors.white,
-                            )
-                          : null,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: Spacing.lg),
-          ],
-        ),
-      ),
-    );
-    if (selected == null && meta.colorValue == null) return;
-    await _storage.setNotebookColor(meta.id, selected);
-    await _reload();
-  }
-
   /// Importa un cuaderno `.inklus` o un respaldo completo `.zip` (el tipo se
   /// detecta por el contenido, ver [ImportService]).
   Future<void> _importInklus() async {
@@ -435,11 +506,12 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
     }
   }
 
-  Future<void> _openNotebookById(String id) async {
+  /// [writeNow]: recién creado, se abre directamente su primera nota.
+  Future<void> _openNotebookById(String id, {bool writeNow = false}) async {
     final nb = await _storage.loadNotebook(id);
     if (!mounted || nb == null) return;
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => NoteListScreen(notebook: nb)),
+      MaterialPageRoute<void>(builder: (_) => NoteListScreen(notebook: nb, writeNow: writeNow)),
     );
     // No limpiar _thumbs: la caché versionada se invalida
     // automáticamente si el notebook fue modificado (updatedAt).
@@ -470,22 +542,6 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
       MaterialPageRoute<void>(builder: (_) => TrashScreen(storage: _storage)),
     );
     await _reload();
-  }
-
-  Future<String?> _promptText({
-    required String titulo,
-    required String hint,
-    required String prefilled,
-  }) async {
-    final result = await showTextPrompt(
-      context,
-      title: titulo,
-      hint: hint,
-      initialValue: prefilled,
-      confirmLabel: context.l10n.commonSave,
-    );
-    if (result == null || result.trim().isEmpty) return null;
-    return result.trim();
   }
 
   void _snack(String message) {
@@ -580,13 +636,19 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
               const SliverToBoxAdapter(child: SizedBox(height: 96)),
             ],
           ));
-    return Scaffold(
+    return PopScope(
+      // Atrás sale de la carpeta o la sección, no de la app.
+      canPop: _folderId == null && _section == _Section.all && _activeFolder == null,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _go(_Section.all);
+      },
+      child: Scaffold(
       appBar: wide
           ? null
           : AppBar(title: const _Brand(), actions: [_moreMenu()]),
       drawer: wide
           ? null
-          : Drawer(child: SafeArea(child: _navList(inDrawer: true))),
+          : Drawer(backgroundColor: context.inklus.cover, child: SafeArea(child: _navList(inDrawer: true))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createNotebook,
         icon: const Icon(Icons.add),
@@ -597,40 +659,49 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
             ? Row(
                 children: [
                   SizedBox(width: 248, child: _navList(inDrawer: false)),
-                  VerticalDivider(
-                    width: 1,
-                    color: context.colors.outlineVariant,
-                  ),
-                  Expanded(child: content),
+                  Expanded(child: GraphPaper(child: content)),
                 ],
               )
-            : content,
+            : GraphPaper(child: content),
+      ),
       ),
     );
   }
 
-  /// Navegación: secciones, carpetas inteligentes, papelera y ajustes.
+  void _go(_Section section, {String? folder}) => setState(() {
+        _section = section;
+        _folderId = folder;
+        _activeFolder = null;
+      });
+
+  /// Navegación: secciones, carpetas, papelera y ajustes.
   Widget _navList({required bool inDrawer}) {
+    final inklus = context.inklus;
     Widget tile(
       IconData icon,
       String label,
       bool selected,
       VoidCallback onTap, {
       int? count,
+      Widget? leading,
     }) => Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.md,
-        vertical: Spacing.xxs,
-      ),
+      // La sección abierta es un separador de libreta: llega hasta la hoja.
+      padding: const EdgeInsets.only(left: Spacing.md, top: Spacing.xxs, bottom: Spacing.xxs),
       child: ListTile(
-        leading: Icon(icon),
-        title: Text(label),
+        leading: leading ?? Icon(icon),
+        title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: count == null
             ? null
-            : Text('$count', style: context.text.labelMedium),
+            : Text('$count',
+                style: context.text.labelMedium?.copyWith(color: selected ? inklus.onMarker : inklus.onCover)),
         selected: selected,
-        selectedTileColor: context.colors.secondaryContainer,
-        shape: const StadiumBorder(),
+        iconColor: inklus.onCover,
+        textColor: inklus.onCover,
+        selectedColor: inklus.onMarker,
+        selectedTileColor: inklus.marker,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(left: Radius.circular(Radii.md)),
+        ),
         onTap: () {
           if (inDrawer) Navigator.pop(context);
           onTap();
@@ -638,49 +709,76 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
       ),
     );
     final all = _metas ?? const <NotebookMeta>[];
-    void go(_Section s) => setState(() {
-      _section = s;
-      _activeFolder = null;
-    });
-    return ListView(
+    // Cada destino admite un cuaderno arrastrado desde la cuadrícula.
+    Widget drop(String? folderId, Widget child) => DragTarget<String>(
+          onAcceptWithDetails: (d) => _moveTo(d.data, folderId),
+          builder: (context, over, _) => DecoratedBox(
+            decoration: BoxDecoration(color: over.isEmpty ? null : inklus.onCover.withValues(alpha: 0.2)),
+            child: child,
+          ),
+        );
+    return Material(
+      color: inklus.cover,
+      child: ListView(
       padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
       children: [
         const Padding(
           padding: EdgeInsets.fromLTRB(Spacing.xl, 0, Spacing.lg, Spacing.lg),
-          child: _Brand(),
+          child: _Brand(onCover: true),
         ),
-        tile(
+        drop(null, tile(
           Icons.auto_stories_outlined,
           context.l10n.libNavAll,
-          _section == _Section.all && _activeFolder == null,
-          () => go(_Section.all),
+          _section == _Section.all && _folderId == null,
+          () => _go(_Section.all),
           count: all.length,
-        ),
+        )),
         tile(
           Icons.schedule,
           context.l10n.libNavRecent,
           _section == _Section.recent,
-          () => go(_Section.recent),
+          () => _go(_Section.recent),
         ),
         tile(
           Icons.star_outline,
           context.l10n.libNavFavorites,
           _section == _Section.favorites,
-          () => go(_Section.favorites),
+          () => _go(_Section.favorites),
           count: all.where((m) => m.favorite).length,
         ),
-        tile(
-          Icons.folder_special_outlined,
-          context.l10n.libNavFolders,
-          _activeFolder != null,
-          _showSmartFolders,
+        Divider(
+          height: Spacing.xl,
+          indent: Spacing.xl,
+          endIndent: Spacing.xl,
+          color: inklus.onCover.withValues(alpha: 0.25),
+        ),
+        for (final f in _folders)
+          drop(f.id, tile(
+            Icons.folder_outlined,
+            f.name,
+            _folderId == f.id,
+            () => _go(_Section.all, folder: f.id),
+            count: f.notebookIds.where((id) => all.any((m) => m.id == id)).length,
+            leading: f.sticker == null ? null : Sticker(f.sticker!, size: 28),
+          )),
+        tile(Icons.create_new_folder_outlined, context.l10n.folderNew, false, _editFolder),
+        Divider(
+          height: Spacing.xl,
+          indent: Spacing.xl,
+          endIndent: Spacing.xl,
+          color: inklus.onCover.withValues(alpha: 0.25),
         ),
         tile(Icons.storefront_outlined, context.l10n.marketTitle, false, () {
           Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()));
         }),
-        const Divider(indent: Spacing.xl, endIndent: Spacing.xl),
+        Divider(
+          height: Spacing.xl,
+          indent: Spacing.xl,
+          endIndent: Spacing.xl,
+          color: inklus.onCover.withValues(alpha: 0.25),
+        ),
         tile(
           Icons.file_download_outlined,
           context.l10n.libImport,
@@ -701,6 +799,7 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
           _openSettings,
         ),
       ],
+      ),
     );
   }
 
@@ -732,7 +831,7 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
   String get _sectionTitle =>
       _activeFolder?.displayName(context.l10n) ??
       switch (_section) {
-        _Section.all => context.l10n.libMyNotebooks,
+        _Section.all => _folder?.name ?? context.l10n.libMyNotebooks,
         _Section.recent => context.l10n.libNavRecent,
         _Section.favorites => context.l10n.libNavFavorites,
       };
@@ -751,23 +850,23 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(
-                child: Text(_sectionTitle, style: context.text.headlineMedium),
-              ),
-              if (_activeFolder != null)
-                TextButton.icon(
-                  icon: const Icon(Icons.close),
-                  label: Text(context.l10n.libClearFilter),
-                  onPressed: () => setState(() => _activeFolder = null),
+              if (_folder != null)
+                IconButton(
+                  tooltip: context.l10n.libMyNotebooks,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => _go(_Section.all),
                 ),
+              Expanded(
+                child: Align(alignment: Alignment.centerLeft, child: HandTitle(_sectionTitle)),
+              ),
+              if (_folder case final folder?) _folderMenu(folder),
             ],
           ),
           const SizedBox(height: Spacing.xs),
           Text(
-            shown == total
-                ? context.l10n.libCountAll(total)
+            _section == _Section.all && _activeFolder == null && _searchQuery.isEmpty
+                ? context.l10n.libCountAll(_folder == null ? total : shown)
                 : context.l10n.libCountOf(shown, total),
             style: context.text.bodyMedium?.copyWith(
               color: context.colors.onSurfaceVariant,
@@ -799,6 +898,7 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
           const SizedBox(height: Spacing.md),
           Row(
             children: [
+              Expanded(child: Wrap(spacing: Spacing.sm, runSpacing: Spacing.xs, children: [
               ActionChip(
                 avatar: const Icon(Icons.sort, size: 18),
                 label: Text(switch (_sortBy) {
@@ -809,7 +909,22 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
                 }),
                 onPressed: _showSortSheet,
               ),
-              const Spacer(),
+              if (_activeFolder case final filter?)
+                InputChip(
+                  selected: true,
+                  showCheckmark: false,
+                  label: Text(filter.displayName(context.l10n)),
+                  onPressed: _showSmartFolders,
+                  onDeleted: () => setState(() => _activeFolder = null),
+                  deleteButtonTooltipMessage: context.l10n.libClearFilter,
+                )
+              else if (total > 0)
+                ActionChip(
+                  avatar: const Icon(Icons.filter_list, size: 18),
+                  label: Text(context.l10n.libFilter),
+                  onPressed: _showSmartFolders,
+                ),
+              ])),
               SegmentedButton<bool>(
                 showSelectedIcon: false,
                 segments: [
@@ -836,19 +951,66 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
 
   List<Widget> _buildContentSlivers() {
     final metas = _filteredMetas;
-    if (metas.isEmpty) {
+    final query = _searchQuery.toLowerCase();
+    final folders = [
+      if (query.isNotEmpty || (_section == _Section.all && _folderId == null && _activeFolder == null))
+        for (final f in _folders)
+          if (f.name.toLowerCase().contains(query)) f,
+    ];
+    if (metas.isEmpty && folders.isEmpty) {
       return [
         SliverFillRemaining(hasScrollBody: false, child: _buildEmptyState()),
       ];
     }
+    final text = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    final known = {for (final m in _metas!) m.id};
+    return [
+      if (folders.isNotEmpty) ...[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.xl, Spacing.sm),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 190,
+              mainAxisExtent: 124 + 48 * text,
+              crossAxisSpacing: Spacing.xl,
+              mainAxisSpacing: Spacing.lg,
+            ),
+            itemCount: folders.length,
+            itemBuilder: (_, i) {
+              final f = folders[i];
+              return _FolderTile(
+                folder: f,
+                count: f.notebookIds.where(known.contains).length,
+                onTap: () => _go(_Section.all, folder: f.id),
+                onDrop: (id) => _moveTo(id, f.id),
+                menu: _folderMenu(f),
+              );
+            },
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.xl, 0),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              metas.isEmpty && query.isEmpty ? context.l10n.folderAllFiled : context.l10n.libNotebooks,
+              style: context.text.titleMedium,
+            ),
+          ),
+        ),
+      ],
+      ..._notebookSlivers(metas, text),
+    ];
+  }
+
+  List<Widget> _notebookSlivers(List<NotebookMeta> metas, double text) {
     Widget card(NotebookMeta meta) => _NotebookCard(
       meta: meta,
       compact: _listView,
       onTap: () => _openNotebook(meta),
-      onRename: () => _renameNotebook(meta),
+      onEdit: () => _editNotebook(meta),
+      onMove: () => _chooseFolder(meta),
       onDuplicate: () => _duplicateNotebook(meta),
       onDelete: () => _deleteNotebook(meta),
-      onSetColor: () => _setNotebookColor(meta),
       onEditTags: () => _editTags(meta),
       onToggleFavorite: () => _toggleFavorite(meta),
       onToggleSync: () => _toggleSync(meta),
@@ -872,9 +1034,7 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 220,
             // Portada (~220) + bloque de texto, que crece con textScaler.
-            mainAxisExtent:
-                220 +
-                80 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+            mainAxisExtent: 220 + 80 * text,
             crossAxisSpacing: Spacing.xl,
             mainAxisSpacing: Spacing.xl,
           ),
@@ -886,29 +1046,86 @@ class _NotebookLibraryScreenState extends State<NotebookLibraryScreen> {
   }
 
   Widget _buildEmptyState() {
-    final hasSearch = _searchQuery.isNotEmpty;
+    final l = context.l10n;
+    final searching = _searchQuery.isNotEmpty || _activeFolder != null;
+    if (searching) {
+      return EmptyState(sticker: 'search', title: l.libNoResults, message: l.libNoResultsHint);
+    }
+    final folder = _folder;
     return EmptyState(
-      icon: hasSearch ? Icons.search_off : Icons.menu_book_outlined,
-      title: hasSearch ? context.l10n.libNoResults : context.l10n.libEmptyTitle,
-      message: hasSearch
-          ? context.l10n.libNoResultsHint
-          : context.l10n.libEmptyHint,
-      actions: hasSearch
-          ? const []
-          : [
-              FilledButton.icon(
-                onPressed: _createNotebook,
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.createAction),
-              ),
-              OutlinedButton.icon(
-                onPressed: _importInklus,
-                icon: const Icon(Icons.file_download_outlined, size: 18),
-                label: Text(context.l10n.libImport),
-              ),
-            ],
+      sticker: folder?.sticker ?? (_section == _Section.favorites ? 'diamond' : 'library'),
+      title: folder == null ? l.libEmptyTitle : l.folderEmptyTitle,
+      message: folder == null ? l.libEmptyHint : l.folderEmptyHint,
+      actions: [
+        FilledButton.icon(
+          onPressed: _createNotebook,
+          icon: const Icon(Icons.add),
+          label: Text(l.createAction),
+        ),
+        if (folder == null)
+          OutlinedButton.icon(
+            onPressed: _importInklus,
+            icon: const Icon(Icons.file_download_outlined, size: 18),
+            label: Text(l.libImport),
+          ),
+      ],
     );
   }
+}
+
+/// Carpeta de la biblioteca: se abre al tocarla y recibe los cuadernos que se
+/// arrastren encima.
+class _FolderTile extends StatelessWidget {
+  const _FolderTile({required this.folder, required this.count, required this.onTap, required this.onDrop, required this.menu});
+
+  final Folder folder;
+  final int count;
+  final VoidCallback onTap;
+  final ValueChanged<String> onDrop;
+  final Widget menu;
+
+  @override
+  Widget build(BuildContext context) => DragTarget<String>(
+        onAcceptWithDetails: (d) => onDrop(d.data),
+        builder: (context, over, _) => Semantics(
+          button: true,
+          label: '${folder.name}, ${context.l10n.folderCount(count)}',
+          child: PressableScale(
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: FolderShape(
+                    color: folder.colorValue == null ? null : Color(folder.colorValue!),
+                    sticker: folder.sticker,
+                    filled: count > 0,
+                    open: over.isNotEmpty,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ExcludeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(folder.name,
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall),
+                            Text(context.l10n.folderCount(count), style: context.text.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox.square(dimension: Sizes.minTouch, child: menu),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// Criterios de ordenación.
@@ -919,7 +1136,9 @@ enum _Section { all, recent, favorites }
 
 /// Logo + nombre de la app.
 class _Brand extends StatelessWidget {
-  const _Brand();
+  const _Brand({this.onCover = false});
+
+  final bool onCover;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -932,7 +1151,8 @@ class _Brand extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             'Inklus',
-            style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: context.text.headlineSmall
+                ?.copyWith(color: onCover ? context.inklus.onCover : null),
           ),
         ),
       ),
@@ -947,10 +1167,10 @@ class _NotebookCard extends StatelessWidget {
     required this.meta,
     required this.compact,
     required this.onTap,
-    required this.onRename,
+    required this.onEdit,
+    required this.onMove,
     required this.onDuplicate,
     required this.onDelete,
-    required this.onSetColor,
     required this.onEditTags,
     required this.onToggleFavorite,
     required this.onToggleSync,
@@ -959,10 +1179,10 @@ class _NotebookCard extends StatelessWidget {
   final NotebookMeta meta;
   final bool compact;
   final VoidCallback onTap;
-  final VoidCallback onRename;
+  final VoidCallback onEdit;
+  final VoidCallback onMove;
   final VoidCallback onDuplicate;
   final VoidCallback onDelete;
-  final VoidCallback onSetColor;
   final VoidCallback onEditTags;
   final VoidCallback onToggleFavorite;
   final VoidCallback onToggleSync;
@@ -978,18 +1198,18 @@ class _NotebookCard extends StatelessWidget {
       ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.edit_outlined),
-        onPressed: onRename,
-        child: Text(context.l10n.libRename),
+        onPressed: onEdit,
+        child: Text(context.l10n.libEditNotebook),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.drive_file_move_outlined),
+        onPressed: onMove,
+        child: Text(context.l10n.folderMove),
       ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.copy_outlined),
         onPressed: onDuplicate,
         child: Text(context.l10n.libDuplicate),
-      ),
-      MenuItemButton(
-        leadingIcon: const Icon(Icons.palette_outlined),
-        onPressed: onSetColor,
-        child: Text(context.l10n.libCoverAndColor),
       ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.label_outline),
@@ -1027,20 +1247,43 @@ class _NotebookCard extends StatelessWidget {
   );
 
   Widget _cover(BuildContext context, [BorderRadius radius = Radii.mdAll]) =>
-      _NotebookCover(
+      NotebookCover(
         radius: radius,
         color: meta.colorValue != null ? Color(meta.colorValue!) : null,
         title: displayTitle(context.l10n, meta.title),
-        isDark: context.isDark,
-        coverStyle: meta.coverStyle,
-        coverImagePath: meta.coverImagePath,
+        style: meta.coverStyle,
+        imagePath: meta.coverImagePath,
+        sticker: meta.sticker,
+      );
+
+  /// Mantener pulsado levanta el cuaderno para dejarlo en una carpeta.
+  Widget _draggable(BuildContext context, Widget child) => LongPressDraggable<String>(
+        data: meta.id,
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        feedback: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: Transform.rotate(
+            angle: -0.06,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Container(
+                width: 108,
+                height: 140,
+                decoration: BoxDecoration(borderRadius: Radii.mdAll, boxShadow: context.shadowRaised),
+                child: _cover(context),
+              ),
+            ),
+          ),
+        ),
+        childWhenDragging: Opacity(opacity: 0.35, child: child),
+        child: child,
       );
 
   @override
   Widget build(BuildContext context) {
     final subtitle = date_util.relativeTime(context.l10n, meta.updatedAt);
     if (compact) {
-      return Card(
+      return _draggable(context, Card(
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           onTap: onTap,
@@ -1072,9 +1315,9 @@ class _NotebookCard extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ));
     }
-    return Semantics(
+    return _draggable(context, Semantics(
       button: true,
       label: context.l10n.libNotebookSemantics(meta.title, subtitle),
       child: PressableScale(
@@ -1147,7 +1390,7 @@ class _NotebookCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -1231,99 +1474,6 @@ class _SortOption extends StatelessWidget {
           ? Icon(Icons.check, color: context.colors.primary, size: 20)
           : null,
       onTap: onTap,
-    );
-  }
-}
-
-/// Portada estética para cuadernos sin contenido.
-/// Muestra un gradiente con icono y título estilizado.
-class _NotebookCover extends StatelessWidget {
-  final Color? color;
-  final String title;
-  final bool isDark;
-  final String coverStyle;
-  final String? coverImagePath;
-
-  /// Radio de la esquina: el de la tarjeta que la contiene.
-  final BorderRadius radius;
-
-  const _NotebookCover({
-    required this.color,
-    required this.title,
-    required this.isDark,
-    this.coverStyle = 'simple',
-    this.coverImagePath,
-    this.radius = Radii.mdAll,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final baseColor =
-        color ??
-        (isDark ? context.colors.primaryContainer : context.colors.primary);
-    final style = CoverStyle.values.firstWhere(
-      (s) => s.name == coverStyle,
-      orElse: () => CoverStyle.simple,
-    );
-    final painted = CustomPaint(
-      painter: NotebookCoverPainter(
-        style: style == CoverStyle.custom ? CoverStyle.simple : style,
-        color: baseColor,
-        isDark: isDark,
-        radius: radius.topLeft.x,
-      ),
-      child: Center(child: _TitlePlate(title)),
-    );
-    if (style == CoverStyle.custom && coverImagePath != null) {
-      return ClipRRect(
-        borderRadius: radius,
-        child: Image.file(
-          File(coverImagePath!),
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          errorBuilder: (_, _, _) => painted,
-        ),
-      );
-    }
-    return painted;
-  }
-}
-
-/// Placa de papel con el título: contraste garantizado sobre cualquier
-/// color o imagen de portada (tinta oscura sobre papel claro).
-class _TitlePlate extends StatelessWidget {
-  const _TitlePlate(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final inklus = context.inklus;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: inklus.paper.withAlpha(232),
-          borderRadius: Radii.smAll,
-          border: Border.all(color: inklus.ink.withAlpha(40)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.sm,
-            vertical: Spacing.xs,
-          ),
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: context.text.labelMedium?.copyWith(
-              fontFamily: textFontFamily('lora'),
-              fontWeight: FontWeight.w700,
-              color: inklus.ink,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

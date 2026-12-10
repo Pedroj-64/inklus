@@ -1,0 +1,8 @@
+Stickers de assets/stickers/ (48 iconos)
+
+Basados en "Freehand color icons" de Streamline (https://www.streamlinehq.com,
+https://github.com/webalys-hq/streamline-vectors), con licencia Creative Commons
+Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Cambios: convertidos a PNG, con relleno y borde blancos de pegatina.

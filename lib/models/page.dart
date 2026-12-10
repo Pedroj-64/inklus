@@ -122,17 +122,7 @@ class Page {
     required int width,
     required int height,
   }) {
-    const w = PageTemplate.sheetWidth;
-    return Page.blank(
-      name: name,
-      template: PageTemplate(
-        type: TemplateType.custom,
-        imagePath: path,
-        infiniteFill: false,
-        customWidth: w,
-        customHeight: width == 0 ? PageTemplate.sheetHeight : w * height / width,
-      ),
-    );
+    return Page.blank(name: name, template: PageTemplate.image(path, width, height));
   }
 
   static String _newId() => newId('pg');

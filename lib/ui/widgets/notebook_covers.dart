@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../constants.dart';
 import '../../l10n/l10n.dart';
+import '../theme/app_theme.dart';
+import '../theme/inklus_colors.dart';
+import '../theme/tokens.dart';
+import 'stickers.dart';
 
 /// Tipos de portada disponibles para el cuaderno.
 ///
@@ -369,3 +375,142 @@ const Map<CoverStyle, IconData> coverStyleIcons = {
   CoverStyle.lines: Icons.format_list_bulleted,
   CoverStyle.custom: Icons.add_photo_alternate_outlined,
 };
+
+/// Portada de un cuaderno: dibujo o imagen propia, etiqueta con el título
+/// escrito a mano y sticker. La misma en la biblioteca y al crearlo.
+class NotebookCover extends StatelessWidget {
+  const NotebookCover({
+    super.key,
+    required this.title,
+    this.color,
+    this.style = 'simple',
+    this.imagePath,
+    this.sticker,
+    this.radius = Radii.mdAll,
+  });
+
+  final String title;
+  final Color? color;
+
+  /// `CoverStyle.name`.
+  final String style;
+  final String? imagePath;
+  final String? sticker;
+
+  /// Radio de la esquina: el de la tarjeta que la contiene.
+  final BorderRadius radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final named = CoverStyle.values.asNameMap()[style] ?? CoverStyle.simple;
+    final image = named == CoverStyle.custom ? imagePath : null;
+    final painted = CustomPaint(
+      size: Size.infinite,
+      painter: NotebookCoverPainter(
+        style: named,
+        color: color ?? AppTheme.seed,
+        isDark: context.isDark,
+        radius: radius.topLeft.x,
+      ),
+    );
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth;
+      final small = w < 90; // en la lista no cabe la etiqueta
+      return ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (image == null)
+              painted
+            else
+              Image.file(File(image), fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => painted),
+            if (!small && image == null)
+              Align(alignment: Alignment(0, sticker == null ? 0 : -0.35), child: _TitlePlate(title)),
+            if (sticker case final name?)
+              Align(
+                alignment: small ? Alignment.center : const Alignment(0.75, 0.82),
+                child: Sticker(name, size: w * (small ? 0.75 : 0.44), tilt: small ? 0 : 0.1),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+/// Etiqueta de papel con el título: contraste garantizado sobre cualquier
+/// color de portada (tinta oscura sobre papel claro).
+class _TitlePlate extends StatelessWidget {
+  const _TitlePlate(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final inklus = context.inklus;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: inklus.paper,
+          borderRadius: Radii.smAll,
+          border: Border.all(color: inklus.onMarker, width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: context.text.headlineSmall?.copyWith(fontSize: 24, color: inklus.onMarker),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Colores de portada: los mismos para cuadernos y carpetas.
+class CoverColorPicker extends StatelessWidget {
+  const CoverColorPicker({super.key, required this.selected, required this.onSelect});
+
+  final int? selected;
+  final ValueChanged<int?> onSelect;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        children: [
+          for (final (_, value) in kCoverColors)
+            if (value != null)
+              Semantics(
+                button: true,
+                selected: value == selected,
+                label: coverColorName(context.l10n, value),
+                child: InkResponse(
+                  onTap: () => onSelect(value),
+                  radius: Sizes.minTouch / 2,
+                  child: SizedBox.square(
+                    dimension: Sizes.minTouch,
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: Motion.fast,
+                        width: value == selected ? 40 : 34,
+                        height: value == selected ? 40 : 34,
+                        decoration: BoxDecoration(
+                          color: Color(value),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: value == selected ? context.colors.onSurface : context.colors.outlineVariant,
+                            width: value == selected ? 3 : 1,
+                          ),
+                        ),
+                        child: value == selected ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      );
+}

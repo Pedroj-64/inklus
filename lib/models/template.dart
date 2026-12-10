@@ -65,6 +65,15 @@ class PageTemplate {
     this.customHeight,
   });
 
+  /// Hoja fija con una imagen de fondo ([width]×[height] px), al ancho normal
+  /// de hoja: así la letra queda del mismo tamaño sea cual sea su resolución.
+  factory PageTemplate.image(String path, int width, int height) => PageTemplate(
+        type: TemplateType.custom,
+        imagePath: path,
+        customWidth: sheetWidth,
+        customHeight: width == 0 ? sheetHeight : sheetWidth * height / width,
+      );
+
   Color get lineColor => Color(lineColorValue);
 
   /// Tamaño de la hoja cuando la plantilla es finita ([sheet] o [custom] sin relleno).

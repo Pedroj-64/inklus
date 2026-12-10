@@ -21,6 +21,7 @@ import '../widgets/dialogs.dart';
 import 'book/book_reader_screen.dart';
 import 'document/doc_editor_screen.dart';
 import 'math/math_sheet_screen.dart';
+import '../widgets/stickers.dart';
 import 'sheet/sheet_editor_screen.dart';
 
 /// El editor que corresponde a cada tipo de nota.
@@ -38,6 +39,14 @@ IconData noteKindIcon(NoteKind k) => switch (k) {
       NoteKind.sheet => Icons.table_chart_outlined,
       NoteKind.book => Icons.menu_book_outlined,
       NoteKind.math => Icons.calculate_outlined,
+    };
+
+String noteKindSticker(NoteKind k) => switch (k) {
+      NoteKind.ink => 'pencil',
+      NoteKind.document => 'document',
+      NoteKind.sheet => 'sheet',
+      NoteKind.book => 'book',
+      NoteKind.math => 'calculator',
     };
 
 String noteKindLabel(AppLocalizations l, NoteKind k) => switch (k) {
@@ -75,20 +84,14 @@ Future<NewNoteChoice?> showNewNoteSheet(BuildContext context) {
             ),
             for (final k in kinds)
               ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: context.colors.secondaryContainer,
-                  child: Icon(noteKindIcon(k), color: context.colors.onSecondaryContainer),
-                ),
+                leading: Sticker(noteKindSticker(k), size: 44),
                 title: Text(noteKindLabel(l, k)),
                 subtitle: Text(subtitle(k)),
                 onTap: () => Navigator.pop(context, (kind: k, import: false)),
               ),
             const Divider(),
             ListTile(
-              leading: CircleAvatar(
-                backgroundColor: context.colors.surfaceContainerHighest,
-                child: Icon(Icons.file_open_outlined, color: context.colors.onSurfaceVariant),
-              ),
+              leading: const Sticker('folder', size: 44),
               title: Text(l.importAnyTitle),
               subtitle: Text(l.importAnyHint),
               onTap: () => Navigator.pop(context, (kind: null, import: true)),
@@ -190,7 +193,7 @@ Future<Note?> _importPdf(StorageService storage, String notebookId, String name,
   try {
     final pages = <models.Page>[];
     await for (final p in PdfImportService.importPages(path)) {
-      pages.add(models.Page.background(name: '${pages.length + 1}', path: p.path, width: p.widthPx, height: p.heightPx));
+      pages.add(models.Page.background(name: 'PDF ${pages.length + 1}', path: p.path, width: p.widthPx, height: p.heightPx));
     }
     if (pages.isEmpty) return null;
     final dot = name.lastIndexOf('.');

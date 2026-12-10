@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:inklus/app.dart';
+import 'package:inklus/services/app_errors.dart';
 import 'package:inklus/services/app_paths.dart';
 import 'package:inklus/services/pdf_import_service.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -61,6 +62,7 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(1280, 720); // como en CI
     tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = FakeViewPadding.zero; // el teclado real de Android taparía 720 px
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const InklusApp(locale: Locale('es')));
 
@@ -69,22 +71,20 @@ void main() {
     await tester.tap(find.text('Saltar'));
     await waitFor(tester, find.text('Mis cuadernos'));
 
-    // 2. Crear un cuaderno con los valores por defecto ("Cuaderno 1").
-    await tester.tap(find.text('Nuevo cuaderno'));
-    await waitFor(tester, find.text('Siguiente'));
-    // En ventanas bajas (CI: 720 px) el botón queda fuera de pantalla.
-    await tester.ensureVisible(find.text('Siguiente'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Siguiente'));
-    // .last: la biblioteca vacía (debajo) tiene otro botón "Crear cuaderno".
-    // Se espera sin .last (lanza StateError si aún no hay ninguno).
-    final create = find.widgetWithText(FilledButton, 'Crear cuaderno');
-    await waitFor(tester, create);
-    await tester.tap(create.last);
+    // 2. Crear una carpeta y entrar en ella.
+    await tester.tap(find.text('Nueva carpeta'));
+    await waitFor(tester, find.byType(AlertDialog));
+    await tester.enterText(find.byType(TextField).last, 'Universidad');
+    await tester.pump();
+    await tester.tap(find.text('Guardar'));
+    await waitFor(tester, find.text('Universidad'));
+    await tester.tap(find.text('Universidad').first);
+    await waitFor(tester, find.text('Esta carpeta está vacía'));
 
-    // 3. Se abre la lista de notas; abrir la primera.
-    await waitFor(tester, find.text('Sin título'));
-    await tester.tap(find.text('Sin título'));
+    // 3. Crear un cuaderno dentro con los valores por defecto: abre su primera hoja.
+    await tester.tap(find.text('Nuevo cuaderno'));
+    await waitFor(tester, find.text('¿Con qué empiezas?'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Crear cuaderno').last);
     await waitFor(tester, find.byType(DrawingCanvas));
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
@@ -108,10 +108,18 @@ void main() {
     expect(metas.single.title, 'Cuaderno 1');
     final nb = (await storage.loadNotebook(metas.single.id))!;
     expect(nb.notes.single.pages.first.strokes, hasLength(1));
+    expect((await storage.loadFolders()).single.notebookIds, [metas.single.id]);
+
+    // 7. Atrás: la carpeta con el cuaderno dentro; atrás otra vez: la biblioteca.
+    await tester.binding.handlePopRoute();
+    await waitFor(tester, find.text('1 cuaderno'));
+    await tester.binding.handlePopRoute();
+    await waitFor(tester, find.text('Mis cuadernos'));
+    expect(find.text('Todos tus cuadernos están en carpetas'), findsOneWidget);
   });
 
   // El rasterizado de PDF necesita el plugin nativo: solo corre aquí.
-  testWidgets('un PDF de 2 páginas se rasteriza en escritorio', (tester) async {
+  testWidgets('un PDF de 2 páginas se rasteriza y uno dañado avisa', (tester) async {
     final doc = pw.Document();
     for (final t in ['Uno', 'Dos']) {
       doc.addPage(pw.Page(build: (_) => pw.Center(child: pw.Text(t))));
@@ -120,8 +128,14 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/t.pdf')..writeAsBytesSync(await doc.save());
     expect(PdfImportService.isSupported, isTrue);
-    final pages = await PdfImportService.renderAllPages(file.path);
+    final pages = await PdfImportService.importPages(file.path).toList();
     expect(pages.length, 2);
-    expect(pages.first.length, greaterThan(1000)); // PNG real
+    expect(File(pages.first.path).lengthSync(), greaterThan(1000)); // PNG real
+    expect(pages.first.heightPx / pages.first.widthPx, closeTo(297 / 210, 0.01));
+
+    // Un PDF dañado avisa; no cierra la app ni deja el lector atascado.
+    final broken = File('${dir.path}/roto.pdf')..writeAsStringSync('%PDF-1.7 nada');
+    await expectLater(PdfImportService.importPages(broken.path).toList(), throwsA(isA<AppError>()));
+    expect(await PdfImportService.importPages(file.path).toList(), hasLength(2));
   });
 }

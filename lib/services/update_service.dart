@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -23,7 +24,6 @@ abstract final class UpdateService {
   static const _latestUrl = 'https://api.github.com/repos/Pedroj-64/inklus/releases/latest';
   static const _prefEnabled = 'update_check';
   static const _prefLastCheck = 'update_last_check';
-  static const _prefDismissed = 'update_dismissed';
 
   static const bool available = !bool.fromEnvironment('INKLUS_NO_UPDATE_CHECK');
 
@@ -49,17 +49,37 @@ abstract final class UpdateService {
 
   /// Archivo de la release que corresponde a esta instalación.
   @visibleForTesting
-  static String? assetFor(List<({String name, String url})> assets, {required bool android, required bool lite}) {
+  static String? assetFor(
+    List<({String name, String url})> assets, {
+    required bool android,
+    required bool lite,
+    Abi? abi,
+  }) {
     if (!android) return null; // escritorio: página de la release (AppImage/.deb/tar)
-    final wanted = lite ? 'inklus-lite-arm64-v8a.apk' : 'app-release.apk';
-    for (final a in assets) {
-      if (a.name == wanted) return a.url;
+    final wanted = [
+      if (lite)
+        'inklus-lite-arm64-v8a.apk'
+      else
+        // El APK de esta arquitectura pesa la mitad que el universal.
+        ?switch (abi ?? Abi.current()) {
+          Abi.androidArm64 => 'app-arm64-v8a-release.apk',
+          Abi.androidArm => 'app-armeabi-v7a-release.apk',
+          Abi.androidX64 => 'app-x86_64-release.apk',
+          _ => null,
+        },
+      'app-release.apk',
+    ];
+    for (final name in wanted) {
+      for (final a in assets) {
+        if (a.name == name) return a.url;
+      }
     }
     return null;
   }
 
-  /// Consulta GitHub. [force] ignora el límite de una vez al día y la versión
-  /// descartada. null = no hay nada nuevo (o no se pudo comprobar).
+  /// Consulta GitHub. null = no hay nada nuevo. Con [force] (a mano) ignora el
+  /// límite de una vez al día y **lanza** si no se pudo comprobar: sin red no
+  /// se puede decir «tienes la última».
   static Future<UpdateInfo?> check({bool force = false, http.Client? client}) async {
     if (!available) return null;
     final prefs = await SharedPreferences.getInstance();
@@ -77,13 +97,12 @@ abstract final class UpdateService {
             'User-Agent': 'Inklus',
           })
           .timeout(const Duration(seconds: 15));
-      if (res.statusCode != 200) return null;
+      if (res.statusCode != 200) throw HttpException('GitHub ${res.statusCode}');
       await prefs.setInt(_prefLastCheck, now);
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       if (json['draft'] == true || json['prerelease'] == true) return null;
       final tag = (json['tag_name'] as String? ?? '').replaceFirst(RegExp('^v'), '');
       if (!isNewer(tag, kAppVersion)) return null;
-      if (!force && prefs.getString(_prefDismissed) == tag) return null;
       final assets = [
         for (final a in json['assets'] as List? ?? const [])
           if (a is Map<String, dynamic>)
@@ -97,13 +116,10 @@ abstract final class UpdateService {
       return UpdateInfo(tag, url);
     } catch (e) {
       debugPrint('UpdateService.check: $e');
+      if (force) rethrow;
       return null;
     } finally {
       if (client == null) c.close();
     }
   }
-
-  /// El usuario cerró el aviso de [version]: no se vuelve a mostrar sola.
-  static Future<void> dismiss(String version) async =>
-      (await SharedPreferences.getInstance()).setString(_prefDismissed, version);
 }

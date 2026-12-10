@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/l10n.dart';
@@ -57,6 +58,11 @@ class _InklusAppState extends State<InklusApp> {
       // Sin `locale`: sigue el idioma del sistema; si no hay traducción, inglés.
       locale: widget.locale,
       localeListResolutionCallback: resolveAppLocale,
+      // Hora y batería legibles también en las pantallas sin AppBar.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+        child: child!,
+      ),
       home: _showOnboarding
           ? OnboardingScreen(
               onDone: () => setState(() => _showOnboarding = false),

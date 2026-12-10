@@ -11,12 +11,14 @@ import '../../constants.dart';
 import '../../l10n/l10n.dart';
 import '../../logic/canvas_controller.dart';
 import '../../logic/palm_rejection.dart';
+import '../../logic/pen_buttons.dart';
 import '../../logic/snap_guides.dart';
 import '../../logic/stroke_engine.dart';
 import '../../models/image_item.dart';
 import '../../models/page.dart';
 import '../../models/stroke.dart';
 import '../../services/image_service.dart';
+import '../../services/pen_service.dart';
 import '../editor/editor_shortcuts.dart';
 import '../widgets/text_edit_overlay.dart';
 import 'canvas_overlays.dart';
@@ -383,6 +385,8 @@ class ActiveLayerPainter extends CustomPainter {
       for (var i = 1; i < lassoPath.length; i++) {
         path.lineTo(lassoPath[i].dx, lassoPath[i].dy);
       }
+      path.close(); // se ve lo que va a encerrar
+      canvas.drawPath(path, Paint()..color = _lassoPaint.color.withValues(alpha: 0.10));
       _lassoPaint.strokeWidth = 2.5 / scale;
       canvas.drawPath(path, _lassoPaint);
     }
@@ -605,7 +609,36 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
   final ViewSnapshot _viewSnapshot = ViewSnapshot();
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onController);
+  }
+
+  @override
+  void didUpdateWidget(DrawingCanvas old) {
+    super.didUpdateWidget(old);
+    if (old.controller == widget.controller) return;
+    old.controller.removeListener(_onController);
+    widget.controller.addListener(_onController);
+  }
+
+  /// Página, plantilla y número de imágenes para las que ya se pidió decodificar.
+  (Page, String?, int)? _decodedFor;
+
+  (Page, String?, int) get _decodeKey {
+    final p = widget.controller.page;
+    return (p, p.template.imagePath, p.images.length);
+  }
+
+  /// Al llegar a otra página desplazando o cambiar de plantilla, el lienzo no se
+  /// reconstruye: sin esto, la hoja de un PDF salía en blanco.
+  void _onController() {
+    if (_decodeKey != _decodedFor) _ensureImagesDecoded();
+  }
+
+  @override
   void dispose() {
+    widget.controller.removeListener(_onController);
     _viewGesture.dispose();
     _hover.dispose();
     _viewSnapshot.clear();
@@ -795,6 +828,7 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
   /// para poder pintarlas. Al terminar, repinta.
   void _ensureImagesDecoded() {
     final c = widget.controller;
+    _decodedFor = _decodeKey;
     for (final page in [c.page, for (final n in c.stackedNeighbors) n.page]) {
       for (final path in [
         for (final item in page.images) item.localPath,
@@ -812,13 +846,15 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
   // Eventos de puntero: detección de stylus + rechazo de palma
   // -------------------------------------------------------------------------
 
+  final _pen = PenService.instance;
+
   void _onPointerHover(PointerHoverEvent event) {
     // S-Pen / Apple Pencil reportan hover a ~1 cm de la pantalla: sabemos que
     // el lápiz viene ANTES de que la palma se apoye.
     if (!PalmRejection.isStylusKind(event.kind)) return;
     _palm.stylusHoverEvent();
-    final eraser = event.kind == PointerDeviceKind.invertedStylus ||
-        (event.buttons & (kPrimaryStylusButton | kSecondaryStylusButton)) != 0;
+    _pen.pointerButtons(event.buttons);
+    final eraser = event.kind == PointerDeviceKind.invertedStylus || _pen.holdAction == PenAction.eraser;
     _hover.value = (pos: event.localPosition, eraser: eraser);
   }
 
@@ -860,25 +896,28 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
     final world = c.viewportToWorld(event.localPosition, _viewport);
 
     if (PalmRejection.isStylusKind(kind) || kind == PointerDeviceKind.mouse) {
+      var hold = PenAction.none;
       if (PalmRejection.isStylusKind(kind)) {
+        // Botón pulsado al apoyar: herramienta temporal para este trazo (la
+        // que elija el usuario en «Lápiz»). Ya no cuenta como clic.
+        _pen.pointerButtons(event.buttons);
+        hold = _pen.holdAction;
+        _pen.decoder.markUsed();
         _palm.stylusDownEvent(event.pointer);
         c.onStylusDetected();
         _rejectPalmInProgress();
       }
       _drawingPointer = event.pointer;
-      // Goma física del lápiz (invertedStylus) o botón lateral del S-Pen
-      // pulsado = borrador para este trazo.
+      // La goma física (invertedStylus) siempre borra. Ratón: clic derecho.
       final eraserButton = kind == PointerDeviceKind.invertedStylus ||
-          // Ratón: clic derecho = borrador.
-          (kind == PointerDeviceKind.mouse && (event.buttons & kSecondaryMouseButton) != 0) ||
-          (kind == PointerDeviceKind.stylus &&
-              // Algunos lápices (p. ej. el de la Lenovo) reportan el botón
-              // lateral como primario y otras veces como secundario.
-              (event.buttons & (kPrimaryStylusButton | kSecondaryStylusButton)) != 0);
-      final pressure = PalmRejection.isStylusKind(kind) ? c.curvePressure(event.pressure) : event.pressure;
+          hold == PenAction.eraser ||
+          (kind == PointerDeviceKind.mouse && (event.buttons & kSecondaryMouseButton) != 0);
+      final pressure = _pressureOf(event);
       if (eraserButton) {
         c.beginStroke(world, pressure, tool: ToolType.eraser);
-      } else if (c.tool == ToolType.select) {
+      } else if (hold == PenAction.lasso) {
+        c.beginStroke(world, pressure, tool: ToolType.lasso);
+      } else if (c.tool == ToolType.select || _grabsSelection(world)) {
         _handleSelectDown(event.localPosition, world, event.pointer);
       } else {
         c.beginStroke(world, pressure, tool: c.tool);
@@ -895,7 +934,8 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
     // con el lápiz flotando (#11), salvo que se pida el modo estricto.
     final fingerEdits = c.fingerDrawingEnabled ||
         c.tool == ToolType.select ||
-        c.tool == ToolType.text;
+        c.tool == ToolType.text ||
+        _grabsSelection(world);
     if (_palm.rejectTouch(
         radiusMajor: event.radiusMajor,
         hoverBlocks: fingerEdits || c.strictPalmRejection)) {
@@ -921,10 +961,12 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
       if (c.isDrawing && _touchPointers.contains(_drawingPointer)) {
         c.cancelStroke();
         _drawingPointer = null;
+      } else if (_movingStrokes && _touchPointers.contains(_drawingPointer)) {
+        _cancelStrokeMove();
       }
       return;
     }
-    if (c.tool == ToolType.select) {
+    if (c.tool == ToolType.select || _grabsSelection(world)) {
       _handleSelectDown(event.localPosition, world, event.pointer);
     } else if (c.fingerDrawingEnabled || c.tool == ToolType.text) {
       // (la herramienta de texto responde al dedo aunque sea "solo lápiz")
@@ -982,9 +1024,12 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
       event.localPosition,
       _viewport,
     );
-    widget.controller.addStrokePoint(world,
-        PalmRejection.isStylusKind(event.kind) ? widget.controller.curvePressure(event.pressure) : event.pressure);
+    widget.controller.addStrokePoint(world, _pressureOf(event));
   }
+
+  double _pressureOf(PointerEvent event) => PalmRejection.isStylusKind(event.kind)
+      ? widget.controller.curvePressure(normalizedPressure(event))
+      : event.pressure;
 
   void _onPointerUp(PointerUpEvent event) {
     if (event.pointer == _mousePanPointer) _mousePanPointer = null;
@@ -1069,7 +1114,11 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
       return;
     }
     _drawingPointer = null;
-    widget.controller.cancelStroke();
+    // El sistema interrumpe el lápiz (gesto de borde, aviso, otra ventana): lo
+    // escrito se queda, como en el papel. Solo se descarta lo del dedo (palma).
+    PalmRejection.isStylusKind(event.kind)
+        ? widget.controller.endStroke()
+        : widget.controller.cancelStroke();
   }
 
   // -------------------------------------------------------------------------
@@ -1079,7 +1128,8 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
   /// En modo solo lápiz, un dedo desplaza la página (como GoodNotes).
   bool get _oneFingerPans =>
       !widget.controller.fingerDrawingEnabled &&
-      widget.controller.tool != ToolType.select;
+      widget.controller.tool != ToolType.select &&
+      !_selectGestureActive;
 
   bool get _gestureBlocked =>
       _palm.stylusDown || _rejectedPointers.isNotEmpty || _rulerPointers.isNotEmpty;
@@ -1176,6 +1226,17 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
   // -------------------------------------------------------------------------
   // Herramienta select: mover / redimensionar imágenes
   // -------------------------------------------------------------------------
+
+  /// Con el lazo activo, tocar la selección (o sus asas) la mueve; tocar
+  /// fuera empieza otro lazo.
+  bool _grabsSelection(Offset world) {
+    final c = widget.controller;
+    if (c.tool != ToolType.lasso || !c.hasLassoSelection) return false;
+    final h = c.selectionHandles;
+    return h.frame.inflate(6 / c.scale).contains(world) ||
+        (world - h.rotate).distance <= h.radius * 2.2 ||
+        (world - h.scale).distance <= h.radius * 2.2;
+  }
 
   void _handleSelectDown(Offset local, Offset world, int pointer) {
     _drawingPointer = pointer;
@@ -1402,6 +1463,9 @@ class _DrawingCanvasState extends State<DrawingCanvas> {
   }
 
   void _cancelImageGesture() {
+    // Gesto interrumpido: la imagen vuelve a donde estaba.
+    if (_imageGestureOriginal case final original?) widget.controller.updateImageLive(original);
+    widget.controller.clearSnapGuides();
     _movingImage = false;
     _resizingImage = false;
     _rotatingImage = false;

@@ -8,6 +8,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/document.dart';
+import '../models/folder.dart';
 import '../models/note.dart';
 import '../models/notebook.dart';
 import '../models/page.dart';
@@ -38,6 +39,9 @@ class NotebookMeta {
   /// Ruta de imagen personalizada para la portada (estilo 'custom').
   final String? coverImagePath;
 
+  /// Sticker pegado en la portada.
+  final String? sticker;
+
   /// Marcado como favorito (aparece en la sección Favoritos).
   final bool favorite;
 
@@ -49,6 +53,7 @@ class NotebookMeta {
     this.syncEnabled,
     this.coverStyle = 'simple',
     this.coverImagePath,
+    this.sticker,
     this.favorite = false,
     List<String>? tags,
   })  : tags = tags ?? const [];
@@ -75,6 +80,7 @@ class NotebookMeta {
         syncEnabled: syncEnabled ?? this.syncEnabled,
         coverStyle: coverStyle ?? this.coverStyle,
         coverImagePath: clearCoverImage ? null : (coverImagePath ?? this.coverImagePath),
+        sticker: sticker,
         tags: tags ?? this.tags,
         favorite: favorite ?? this.favorite,
       );
@@ -89,6 +95,7 @@ class NotebookMeta {
         syncEnabled: json['syncEnabled'] as bool?,
         coverStyle: json['coverStyle'] as String? ?? 'simple',
         coverImagePath: json['coverImagePath'] as String?,
+        sticker: json['sticker'] as String?,
         favorite: json['fav'] as bool? ?? false,
         tags: (json['tags'] as List? ?? [])
             .map((t) => t as String)
@@ -103,6 +110,7 @@ class NotebookMeta {
         if (syncEnabled != null) 'syncEnabled': syncEnabled,
         if (coverStyle != 'simple') 'coverStyle': coverStyle,
         if (coverImagePath != null) 'coverImagePath': coverImagePath,
+        'sticker': ?sticker,
         if (tags.isNotEmpty) 'tags': tags,
         if (favorite) 'fav': true,
       };
@@ -668,6 +676,7 @@ class StorageService {
         favorite: prev?.favorite ?? false,
         coverStyle: notebook.coverStyle,
         coverImagePath: notebook.coverImagePath,
+        sticker: notebook.sticker,
         tags: notebook.tags,
       ));
     });
@@ -733,8 +742,9 @@ class StorageService {
         colorValue: (changed['color'] as num?)?.toInt(),
         syncEnabled: prev.syncEnabled,
         favorite: prev.favorite,
-        coverStyle: prev.coverStyle,
-        coverImagePath: prev.coverImagePath,
+        coverStyle: changed['coverStyle'] as String? ?? 'simple',
+        coverImagePath: changed['coverImagePath'] as String?,
+        sticker: changed['sticker'] as String?,
         tags: (changed['tags'] as List? ?? const [])
             .map((t) => t as String)
             .toList(),
@@ -752,13 +762,18 @@ class StorageService {
     int? colorValue,
     String coverStyle = 'simple',
     String? coverImagePath,
+    String? sticker,
     List<String>? tags,
     PageTemplate? template,
     List<Page>? pages,
+
+    /// Tipo de la primera nota.
+    NoteKind kind = NoteKind.ink,
+
     /// Sin la nota en blanco inicial (cuadernos que se llenan importando).
     bool empty = false,
   }) async {
-    final note = Note.newBlank();
+    final note = Note.newBlank(kind: kind);
     if (pages != null && pages.isNotEmpty) {
       note.pages
         ..clear()
@@ -772,6 +787,7 @@ class StorageService {
       colorValue: colorValue,
       coverStyle: coverStyle,
       coverImagePath: coverImagePath,
+      sticker: sticker,
       tags: tags,
       notes: empty ? [] : [note],
     );
@@ -800,6 +816,96 @@ class StorageService {
     });
   }
 
+  /// Cambia de una vez el nombre y la portada de un cuaderno.
+  Future<void> updateNotebook(
+    String id, {
+    required String title,
+    required String coverStyle,
+    int? colorValue,
+    String? coverImagePath,
+    String? sticker,
+  }) =>
+      _editNotebook(id, (json) {
+        if (title.trim().isNotEmpty) json['title'] = title.trim();
+        json['coverStyle'] = coverStyle;
+        json['color'] = colorValue;
+        json['coverImagePath'] = coverImagePath;
+        json['sticker'] = sticker;
+        return true;
+      });
+
+  // -------------------------------------------------------------------------
+  // Carpetas
+  // -------------------------------------------------------------------------
+
+  static const _foldersName = 'folders.json';
+  final SerialQueue _folderQueue = SerialQueue();
+
+  /// Carpetas en el orden en que se crearon. Viven en su propio archivo: si
+  /// faltara o se dañara, los cuadernos siguen en la biblioteca.
+  Future<List<Folder>> loadFolders() async {
+    final file = File('${(await _baseDir()).path}/$_foldersName');
+    try {
+      if (!await file.exists()) return [];
+      return _parseFolders(await file.readAsString());
+    } catch (e) {
+      debugPrint('StorageService.loadFolders: $e');
+      return [];
+    }
+  }
+
+  static List<Folder> _parseFolders(String raw) => [
+        for (final f in (jsonDecode(raw) as Map<String, dynamic>)['folders'] as List? ?? const [])
+          if (f is Map<String, dynamic> && f['id'] is String) Folder.fromJson(f),
+      ];
+
+  Future<void> _updateFolders(List<Folder> Function(List<Folder> folders) edit) =>
+      _folderQueue.run(() async {
+        final next = edit(await loadFolders());
+        await writeAtomic(
+          File('${(await _baseDir()).path}/$_foldersName'),
+          jsonEncode({'folders': [for (final f in next) f.toJson()]}),
+        );
+      });
+
+  /// Crea la carpeta o cambia nombre, color y sticker si ya existe.
+  Future<void> saveFolder(Folder folder) => _updateFolders((all) => all.any((f) => f.id == folder.id)
+      ? [for (final f in all) f.id == folder.id ? folder.withNotebooks(f.notebookIds) : f]
+      : [...all, folder]);
+
+  /// Borra la carpeta; sus cuadernos vuelven a la biblioteca.
+  Future<void> deleteFolder(String id) =>
+      _updateFolders((all) => [for (final f in all) if (f.id != id) f]);
+
+  /// Mueve un cuaderno a [folderId] (null = fuera de cualquier carpeta).
+  Future<void> moveToFolder(String notebookId, String? folderId) => _updateFolders((all) => [
+        for (final f in all)
+          f.withNotebooks([
+            for (final n in f.notebookIds)
+              if (n != notebookId) n,
+            if (f.id == folderId) notebookId,
+          ]),
+      ]);
+
+  /// Funde las carpetas de un respaldo con las de aquí: un cuaderno que el
+  /// respaldo coloca en una carpeta queda en esa.
+  Future<void> _mergeFolders(String raw) {
+    final incoming = _parseFolders(raw);
+    final placed = {for (final f in incoming) ...f.notebookIds};
+    final ids = {for (final f in incoming) f.id};
+    List<String> rest(Folder f) => f.notebookIds.where((n) => !placed.contains(n)).toList();
+    return _updateFolders((all) => [
+          for (final f in all)
+            if (!ids.contains(f.id)) f.withNotebooks(rest(f)),
+          for (final f in incoming)
+            f.withNotebooks([
+              ...f.notebookIds,
+              for (final old in all)
+                if (old.id == f.id) ...rest(old),
+            ]),
+        ]);
+  }
+
   /// Establece las etiquetas de un Notebook.
   Future<void> setNotebookTags(String id, List<String> tags) async {
     await _editNotebook(id, (json) {
@@ -818,29 +924,15 @@ class StorageService {
     final nb = await loadNotebook(id);
     if (nb == null) throw StateError('Notebook no encontrado: $id');
 
-    // Copia profunda de cada Note vía roundtrip JSON
-    final newNotes = <Note>[];
-    for (final note in nb.notes) {
-      final copy = Note.fromJson(
-        jsonDecode(jsonEncode(note.toJson())) as Map<String, dynamic>,
-      );
-      // Asignar IDs nuevos para evitar colisiones
-      final newNote = Note(
-        id: newId('note'),
-        title: copy.title,
-        createdAt: copy.createdAt,
-        updatedAt: copy.updatedAt,
-        pages: copy.pages,
-      );
-      newNotes.add(newNote);
-    }
-
     final newNb = Notebook(
       id: newId('nb'),
       title: '${nb.title} (copia)',
       colorValue: nb.colorValue,
+      coverStyle: nb.coverStyle,
+      coverImagePath: nb.coverImagePath,
+      sticker: nb.sticker,
       tags: List<String>.from(nb.tags),
-      notes: newNotes,
+      notes: [for (final note in nb.notes) note.duplicate()],
     );
     await saveNotebook(newNb);
     return newNb;
@@ -1008,17 +1100,8 @@ class StorageService {
     final original = await loadNote(noteId);
     if (original == null) throw StateError('Note no encontrado: $noteId');
 
-    // Copia profunda vía roundtrip JSON
-    final copy = Note.fromJson(
-      jsonDecode(jsonEncode(original.toJson())) as Map<String, dynamic>,
-    );
-    final newNote = Note(
-      id: newId('note'),
-      title: '${copy.title} (copia)',
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      pages: copy.pages,
-    );
+    final now = DateTime.now();
+    final newNote = original.duplicate(title: '${original.title} (copia)', createdAt: now, updatedAt: now);
 
     await _saveNoteRaw(await _baseDir(), newNote);
     // Insertar después del original
@@ -1195,6 +1278,7 @@ class StorageService {
             colorValue: nb.colorValue,
             coverStyle: nb.coverStyle,
             coverImagePath: nb.coverImagePath,
+            sticker: nb.sticker,
             tags: nb.tags,
           ));
         });
@@ -1316,7 +1400,7 @@ class StorageService {
       files[_indexName] = await indexFile.readAsBytes();
     }
 
-    for (final name in _backupRootFiles) {
+    for (final name in [..._backupRootFiles, _foldersName]) {
       final f = File('${base.path}/$name');
       if (await f.exists()) files[name] = await f.readAsBytes();
     }
@@ -1407,6 +1491,14 @@ class StorageService {
       }
     }
 
+    if (entries[_foldersName] case final bytes?) {
+      try {
+        await _mergeFolders(utf8.decode(bytes));
+      } catch (e) {
+        debugPrint('StorageService.importFullBackup: carpetas inválidas: $e');
+      }
+    }
+
     // Reconstruir los metas a partir del índice del backup.
     final restored = <NotebookMeta>[];
     final indexBytes = entries[_indexName];
@@ -1463,6 +1555,7 @@ class StorageService {
         final raw = await nbFile.readAsString();
         if (raw.trim().isEmpty) continue;
         final json = jsonDecode(raw) as Map<String, dynamic>;
+        if (json['coverImagePath'] case final String cover) referenced.add(cover);
         final noteIds = (json['noteIds'] as List? ?? [])
             .map((e) => e as String)
             .toList();
@@ -1486,6 +1579,7 @@ class StorageService {
           if (raw.trim().isEmpty) continue;
           // Intentar como Note
           final noteJson = jsonDecode(raw);
+          if (noteJson case {'coverImagePath': final String cover}) referenced.add(cover);
           if (noteJson is Map<String, dynamic> && noteJson.containsKey('pages')) {
             final note = Note.fromJson(noteJson);
             _extractImagePaths(note, referenced);

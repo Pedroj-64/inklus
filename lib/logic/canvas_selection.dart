@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 part of 'canvas_controller.dart';
 
+/// Lo que puede elegir el lazo.
+enum LassoTarget { ink, images, text }
+
 /// Selección del [CanvasController]: lazo (trazos, imágenes y textos),
 /// portapapeles, mover/escalar/rotar y selección por toque.
 mixin _CanvasSelection on _CanvasCore {
@@ -12,6 +15,26 @@ mixin _CanvasSelection on _CanvasCore {
   List<Stroke> _clipboardStrokes = [];
   List<ImageItem> _clipboardImages = [];
   List<TextItem> _clipboardTexts = [];
+
+  /// Qué elige el lazo y con qué forma se dibuja (opciones de la herramienta).
+  Set<LassoTarget> _lassoTargets = LassoTarget.values.toSet();
+  Set<LassoTarget> get lassoTargets => _lassoTargets;
+  bool _lassoRect = false;
+  bool get lassoRect => _lassoRect;
+
+  void setLassoRect(bool rect) {
+    _lassoRect = rect;
+    notifyListeners();
+  }
+
+  /// Enciende o apaga [target]; nunca deja el lazo sin nada que elegir.
+  void toggleLassoTarget(LassoTarget target) {
+    final next = {..._lassoTargets};
+    if (!next.remove(target)) next.add(target);
+    if (next.isEmpty) return;
+    _lassoTargets = next;
+    notifyListeners();
+  }
 
   List<Offset> get lassoPath => List.unmodifiable(_lassoPath);
   List<Stroke> get selectedStrokes => List.unmodifiable(_selectedStrokes);
@@ -83,82 +106,110 @@ mixin _CanvasSelection on _CanvasCore {
   void beginLasso(Offset worldPoint) {
     _lassoPath = [worldPoint];
     _selectedStrokes = [];
+    _clearItemSelection();
+    _selectedImageId = null;
     notifyListeners();
   }
 
   void addLassoPoint(Offset worldPoint) {
     if (_lassoPath.isEmpty) return;
-    _lassoPath.add(worldPoint);
+    if (_lassoRect) {
+      final a = _lassoPath.first;
+      _lassoPath = [a, Offset(worldPoint.dx, a.dy), worldPoint, Offset(a.dx, worldPoint.dy)];
+    } else {
+      _lassoPath.add(worldPoint);
+    }
     notifyListeners();
   }
 
-  /// Termina el lazo y selecciona los trazos que caen dentro.
-  ///
-  /// Usa una estrategia de 3 niveles para una selección precisa:
-  /// 1. **Punto dentro**: al menos un punto del trazo está dentro del polígono.
-  /// 2. **Borde cruzado**: el contorno del trazo cruza el borde del lazo.
-  /// 3. **Bounding box**: el rectángulo delimitador del trazo está completamente
-  ///    dentro del lazo (para trazos grandes que no tienen puntos dentro).
+  /// Termina el lazo y selecciona lo que encierra; un toque sin arrastrar
+  /// selecciona lo que haya debajo. Capas ocultas o bloqueadas se ignoran.
   void endLasso() {
-    if (_lassoPath.length < 3) {
-      _lassoPath = [];
-      notifyListeners();
-      return;
-    }
-    final lassoPolygon = _lassoPath;
-    final lassoBounds = polygonBounds(lassoPolygon);
-
-    _selectedStrokes = page.strokes.where((stroke) {
-      // Ignorar trazos en capas ocultas.
-      if (stroke.layerIndex < page.layers.length &&
-          !page.layers[stroke.layerIndex].visible) {
-        return false;
-      }
-      // Ignorar herramientas especiales.
-      if (stroke.tool == ToolType.eraser ||
-          stroke.tool == ToolType.select ||
-          stroke.tool == ToolType.lasso) {
-        return false;
-      }
-      return isStrokeInLasso(stroke, lassoPolygon, lassoBounds);
-    }).toList();
-
-    // Imágenes y cajas de texto: entran si su centro está dentro del lazo
-    // (capas ocultas o bloqueadas se ignoran).
-    bool selectable(int layer) => _isLayerVisible(layer) && !_isLayerLocked(layer);
-    _selectedImageIds = {
-      for (final i in page.images)
-        if (selectable(i.layerIndex) && pointInPolygon(Offset(i.x, i.y), lassoPolygon)) i.id,
-    };
-    _selectedTextIds = {
-      for (final t in page.textItems)
-        if (selectable(t.layerIndex) && pointInPolygon(Offset(t.x, t.y), lassoPolygon)) t.id,
-    };
-
+    final polygon = _lassoPath;
     _lassoPath = [];
-    // Auto-cambiar a herramienta select para poder mover/redimensionar.
-    if (hasLassoSelection) {
-      _tool = ToolType.select;
+    if (polygon.isEmpty) return;
+    final box = polygonBounds(polygon);
+    if (max(box.width, box.height) * _scale < 8) {
+      _selectAt(polygon.first);
+    } else if (polygon.length >= 3) {
+      _selectedStrokes = !_lassoTargets.contains(LassoTarget.ink)
+          ? []
+          : strokesInLasso(page.strokes.where(_selectableStroke), polygon);
+      _selectedImageIds = {
+        if (_lassoTargets.contains(LassoTarget.images))
+          for (final i in page.images)
+            if (_selectableLayer(i.layerIndex) && pointInPolygon(Offset(i.x, i.y), polygon)) i.id,
+      };
+      _selectedTextIds = {
+        if (_lassoTargets.contains(LassoTarget.text))
+          for (final t in page.textItems)
+            if (_selectableLayer(t.layerIndex) && pointInPolygon(Offset(t.x, t.y), polygon)) t.id,
+      };
     }
+    // Con el botón del lápiz se enlaza desde cualquier herramienta: se pasa al
+    // lazo para que arrastrar mueva la selección en vez de pintar encima.
+    if (hasLassoSelection && _tool != ToolType.lasso && _tool != ToolType.select) _tool = ToolType.lasso;
     _notifyToolContext();
     _notifyBottomBarContext();
     notifyListeners();
   }
 
+  bool _selectableLayer(int layer) => _isLayerVisible(layer) && !_isLayerLocked(layer);
+
+  bool _selectableStroke(Stroke s) =>
+      _selectableLayer(s.layerIndex) &&
+      s.tool != ToolType.eraser &&
+      s.tool != ToolType.select &&
+      s.tool != ToolType.lasso;
+
+  /// Selecciona lo que hay bajo un toque: tinta, texto o imagen (lo de arriba).
+  void _selectAt(Offset world) {
+    if (_lassoTargets.contains(LassoTarget.ink)) {
+      final hit = StrokeEngine.findStrokeAt(world, page.strokes.where(_selectableStroke).toList(),
+          maxDistance: 20 / _scale);
+      if (hit != null) {
+        _selectedStrokes = [hit];
+        return;
+      }
+    }
+    if (_lassoTargets.contains(LassoTarget.text)) {
+      for (final t in page.textItems.reversed) {
+        if (!_selectableLayer(t.layerIndex) || !t.rect.contains(world)) continue;
+        _selectedTextIds = {t.id};
+        return;
+      }
+    }
+    if (_lassoTargets.contains(LassoTarget.images)) {
+      for (final i in page.images.reversed) {
+        if (!_selectableLayer(i.layerIndex) || !i.contains(world)) continue;
+        _selectedImageIds = {i.id};
+        return;
+      }
+    }
+  }
+
+  /// Convierte lo dibujado a mano en figuras limpias, trazo a trazo. Devuelve
+  /// cuántos cambió (0 = ninguno se parecía a una figura).
+  int straightenSelection() {
+    final shapes = <String, DetectedShape>{
+      for (final s in _selectedStrokes)
+        if (s.shapeType == null && s.tool != ToolType.tape)
+          s.id: ?ShapeDetector.detect(s.points, lineOnly: s.tool == ToolType.highlighter, open: true),
+    };
+    if (shapes.isEmpty) return 0;
+    _editSelection((s) {
+      final shape = shapes[s.id];
+      return shape == null ? s : s.copyWith(points: shape.normalizedPoints, shapeType: shape.type.name);
+    });
+    return shapes.length;
+  }
+
   /// Selecciona todo lo visible y desbloqueado de la página (Ctrl+A).
   void selectAll() {
-    bool ok(int layer) => _isLayerVisible(layer) && !_isLayerLocked(layer);
-    _selectedStrokes = [
-      for (final s in page.strokes)
-        if (ok(s.layerIndex) &&
-            s.tool != ToolType.eraser &&
-            s.tool != ToolType.select &&
-            s.tool != ToolType.lasso)
-          s,
-    ];
-    _selectedImageIds = {for (final i in page.images) if (ok(i.layerIndex)) i.id};
-    _selectedTextIds = {for (final t in page.textItems) if (ok(t.layerIndex)) t.id};
-    if (hasLassoSelection) _tool = ToolType.select;
+    _selectedStrokes = page.strokes.where(_selectableStroke).toList();
+    _selectedImageIds = {for (final i in page.images) if (_selectableLayer(i.layerIndex)) i.id};
+    _selectedTextIds = {for (final t in page.textItems) if (_selectableLayer(t.layerIndex)) t.id};
+    if (hasLassoSelection && _tool != ToolType.select) _tool = ToolType.lasso;
     _notifyToolContext();
     _notifyBottomBarContext();
     notifyListeners();

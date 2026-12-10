@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:async';
-import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -15,6 +16,23 @@ void main(List<String> args) {
   runZonedGuarded(
     () {
       WidgetsFlutterBinding.ensureInitialized();
+
+      // Autoría de stickers y fuentes (Configuración → Créditos y licencias).
+      LicenseRegistry.addLicense(() async* {
+        for (final (name, file) in const [
+          ('Streamline Freehand (stickers)', 'CC-BY-streamline-freehand'),
+          ('Caveat', 'OFL-caveat'),
+          ('Indie Flower', 'OFL-indieflower'),
+          ('Lato', 'OFL-lato'),
+          ('Lora', 'OFL-lora'),
+          ('Oswald', 'OFL-oswald'),
+          ('Pacifico', 'OFL-pacifico'),
+          ('Playfair Display', 'OFL-playfairdisplay'),
+          ('Source Code Pro', 'OFL-sourcecodepro'),
+        ]) {
+          yield LicenseEntryWithLineBreaks([name], await rootBundle.loadString('third_party_licenses/$file.txt'));
+        }
+      });
 
       // Errores de framework: reporte por defecto (pantalla roja en debug,
       // log en release) + registro local (ver ErrorLog; nunca sale del

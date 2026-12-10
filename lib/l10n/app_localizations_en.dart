@@ -483,9 +483,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createCover => 'Cover';
 
   @override
-  String get createDesign => 'Design';
-
-  @override
   String get createYourImage => 'Your image';
 
   @override
@@ -496,21 +493,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createNext => 'Next';
-
-  @override
-  String get createStep2 => 'Step 2: choose a template';
-
-  @override
-  String get createBackToStep1 => 'Back to step 1';
-
-  @override
-  String get createTemplate => 'Template';
-
-  @override
-  String get createMoreTemplates => 'Show more templates';
-
-  @override
-  String get createFewer => 'Show fewer';
 
   @override
   String get createInfinite => 'Infinite canvas';
@@ -530,11 +512,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String createCoverSemantics(String name) {
-    return 'Cover $name';
-  }
-
-  @override
   String get libRenameTitle => 'Rename notebook';
 
   @override
@@ -542,9 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libDelete => 'Delete';
-
-  @override
-  String get libCoverColor => 'Cover color';
 
   @override
   String get commonSave => 'Save';
@@ -572,9 +546,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libNavFavorites => 'Favorites';
-
-  @override
-  String get libNavFolders => 'Folders';
 
   @override
   String get libImport => 'Import .inklus';
@@ -644,9 +615,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libDuplicate => 'Duplicate';
-
-  @override
-  String get libCoverAndColor => 'Cover and color';
 
   @override
   String get libTags => 'Tags';
@@ -736,22 +704,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeNow => 'just now';
 
   @override
-  String get noteTplInfinite => 'Infinite';
-
-  @override
-  String get noteTplSheet => 'Fixed sheet';
-
-  @override
-  String get noteTplPlanner => 'Planner';
-
-  @override
   String get tplInfiniteHint => 'Infinite ones grow as you write';
 
   @override
-  String get tplNormalSheet => 'Regular sheet';
-
-  @override
-  String get tplOwn => 'Your own template';
+  String get tplOwn => 'Image or PDF';
 
   @override
   String get tplFromMarket => 'From the marketplace';
@@ -968,7 +924,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get popShapeHoldHint =>
-      'Hold the pen still for almost a second after finishing a line, circle, triangle or rectangle.';
+      'Draw a shape and keep the pen still at the end: it straightens. Without lifting, move it to adjust. Undo brings your stroke back.';
 
   @override
   String get popShapeAlwaysHint =>
@@ -1505,22 +1461,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuClearPage => 'Clear page';
 
   @override
-  String get menuPage => 'Page';
-
-  @override
   String get menuSearchNote => 'Search in note';
 
   @override
   String get menuIndexInk => 'Index handwriting (to search it)';
 
   @override
-  String get menuIndexInkUnsupported => 'Index handwriting (Android/iOS only)';
-
-  @override
   String get menuOcr => 'Recognize text (OCR)';
-
-  @override
-  String get menuOcrUnsupported => 'OCR (Android/iOS only)';
 
   @override
   String get menuVersions => 'Version history';
@@ -1538,28 +1485,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuPresent => 'Presentation mode';
 
   @override
-  String get menuHapticsOn => 'Writing vibration: on';
-
-  @override
-  String get menuHapticsOff => 'Writing vibration: off';
-
-  @override
   String get menuContinuousScroll => 'Continuous scroll between sheets';
 
   @override
   String get menuView => 'View';
-
-  @override
-  String get menuBackup => 'Export full backup';
-
-  @override
-  String get menuRestoreBackup => 'Import .inklus or backup';
-
-  @override
-  String get menuData => 'Data';
-
-  @override
-  String get menuStats => 'Writing statistics';
 
   @override
   String get clearPageBody =>
@@ -1666,11 +1595,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String pdfImportFailed(String error) {
-    return 'PDF import error: $error';
-  }
-
-  @override
   String verRestoreBody(String date) {
     return 'The note will go back to how it was on $date.\\n\\nThe current state is saved first as a local version, so you can undo the restore from this same history.';
   }
@@ -1704,16 +1628,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String inkFailed(String error) {
     return 'Could not recognize the handwriting: $error';
-  }
-
-  @override
-  String backupFailed(String error) {
-    return 'Backup export error: $error';
-  }
-
-  @override
-  String importDoneOpen(String message) {
-    return '$message. Open it from the library.';
   }
 
   @override
@@ -2008,7 +1922,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeStylus =>
-      'Pen detected: your finger now scrolls the page (turn it on in the toolbar if you want to draw with your finger)';
+      'Pen detected: your finger now scrolls the page. You can change this in ⋮ → Pen and buttons';
 
   @override
   String get noticePageDeleted => 'Page deleted';
@@ -2141,20 +2055,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultNotebookTitle => 'My notebook';
 
   @override
-  String get createFromFile => 'Or start from a file';
-
-  @override
-  String get createFromFileHint =>
-      'Upload a PDF or photos and write on top of each page.';
-
-  @override
   String get createFromPdf => 'From a PDF';
 
   @override
   String get createFromImages => 'From images';
-
-  @override
-  String get createFromFileRemove => 'Remove file';
 
   @override
   String createFromFilePages(int count) {
@@ -3147,4 +3051,264 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get popLineDotted => 'Dotted';
+
+  @override
+  String get settingsSectionPen => 'Pen';
+
+  @override
+  String get penTitle => 'Pen and buttons';
+
+  @override
+  String get penSubtitle => 'Try your pen and choose what each button does';
+
+  @override
+  String get penNone => 'Bring the pen close to the screen';
+
+  @override
+  String get penGeneric => 'Pen detected';
+
+  @override
+  String penOf(String brand) {
+    return 'Pen detected on your $brand';
+  }
+
+  @override
+  String get penTry => 'Write here and press the buttons to test them';
+
+  @override
+  String penPressure(int percent) {
+    return 'Pressure $percent%';
+  }
+
+  @override
+  String get penTail => 'Pen eraser';
+
+  @override
+  String get penButtonPrimary => 'Main button';
+
+  @override
+  String get penButtonSecondary => 'Second button';
+
+  @override
+  String get penButtonTail => 'End button';
+
+  @override
+  String get penHold => 'Hold and write';
+
+  @override
+  String get penClick => 'Press once';
+
+  @override
+  String get penDouble => 'Press or tap twice';
+
+  @override
+  String get penActNone => 'Nothing';
+
+  @override
+  String get penActPrevious => 'Previous tool';
+
+  @override
+  String get penActNextPen => 'Next pen';
+
+  @override
+  String get penTeach => 'Is a button not responding?';
+
+  @override
+  String get penTeachHint =>
+      'Tap here and press the button: Inklus will learn it';
+
+  @override
+  String get penLearning => 'Press the pen button now…';
+
+  @override
+  String get penDiagnostics => 'Copy diagnostics';
+
+  @override
+  String get penDiagnosticsHint =>
+      'Pen model and what it sends, to report a problem';
+
+  @override
+  String get penDiagnosticsCopied => 'Diagnostics copied';
+
+  @override
+  String get penReset => 'Reset the buttons';
+
+  @override
+  String get penWriting => 'Writing';
+
+  @override
+  String get penFinger => 'Also write with your finger';
+
+  @override
+  String get penFingerHint =>
+      'Off: your finger scrolls the page and your palm leaves no marks';
+
+  @override
+  String get penHaptics => 'Vibration while writing';
+
+  @override
+  String get errPdfLocked =>
+      'The PDF is password-protected. Remove the password and try again';
+
+  @override
+  String get pdfNotPdf => 'That file is not a PDF';
+
+  @override
+  String get pdfReading => 'Opening the PDF…';
+
+  @override
+  String pdfProgress(int done) {
+    return 'Page $done…';
+  }
+
+  @override
+  String pdfProgressOf(int done, int total) {
+    return 'Page $done of $total';
+  }
+
+  @override
+  String tplPdfTitle(int count) {
+    return 'The PDF has $count pages';
+  }
+
+  @override
+  String get tplPdfBody =>
+      'Use the first one as this page’s paper, or add them all to write on.';
+
+  @override
+  String get tplPdfFirst => 'Only the first';
+
+  @override
+  String get tplPdfAll => 'Add all';
+
+  @override
+  String get tplNotImageOrPdf => 'That file is neither an image nor a PDF';
+
+  @override
+  String get updateFailed =>
+      'Couldn\'t check. Check your connection and try again.';
+
+  @override
+  String get folderNew => 'New folder';
+
+  @override
+  String get folderEdit => 'Edit folder';
+
+  @override
+  String get folderNameHint => 'University, work, recipes…';
+
+  @override
+  String get folderNone => 'No folder';
+
+  @override
+  String get folderMove => 'Move to folder';
+
+  @override
+  String folderMoved(String name) {
+    return 'Moved to $name';
+  }
+
+  @override
+  String get folderTakenOut => 'Taken out of the folder';
+
+  @override
+  String get folderDelete => 'Delete folder';
+
+  @override
+  String get folderDeleteBody =>
+      'Its notebooks are not deleted: they go back to My notebooks.';
+
+  @override
+  String folderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notebooks',
+      one: '1 notebook',
+      zero: 'No notebooks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderOptions => 'Folder options';
+
+  @override
+  String get folderEmptyTitle => 'This folder is empty';
+
+  @override
+  String get folderEmptyHint =>
+      'Create a notebook here, or hold one and drag it onto the folder.';
+
+  @override
+  String get folderAllFiled => 'All your notebooks are in folders';
+
+  @override
+  String get libNotebooks => 'Notebooks';
+
+  @override
+  String get libFilter => 'Filter';
+
+  @override
+  String get libEditNotebook => 'Name and cover';
+
+  @override
+  String get createWhat => 'What do you start with?';
+
+  @override
+  String get createPaper => 'Paper';
+
+  @override
+  String get createSticker => 'Sticker';
+
+  @override
+  String get createStickerNone => 'No sticker';
+
+  @override
+  String createStickerN(int n) {
+    return 'Sticker $n';
+  }
+
+  @override
+  String get createPdfHint => 'Write on every sheet';
+
+  @override
+  String get createImagesHint => 'One page per photo';
+
+  @override
+  String get popLassoShape => 'Shape';
+
+  @override
+  String get popLassoFree => 'Freehand';
+
+  @override
+  String get popLassoRect => 'Rectangle';
+
+  @override
+  String get popLassoPicks => 'Selects';
+
+  @override
+  String get popLassoInk => 'Handwriting';
+
+  @override
+  String get popLassoHint =>
+      'Circle something or tap it to select it; drag to move it. Outside, you start a new lasso.';
+
+  @override
+  String get selCut => 'Cut';
+
+  @override
+  String get selMore => 'More actions';
+
+  @override
+  String get selStraighten => 'Turn into shape';
+
+  @override
+  String get selStraightenNone => 'It doesn\'t look like any shape';
+
+  @override
+  String get settingsLicenses => 'Credits and licenses';
+
+  @override
+  String get popLassoImages => 'Images';
 }

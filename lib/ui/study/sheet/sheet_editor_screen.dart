@@ -840,7 +840,7 @@ class _SheetEditorScreenState extends State<SheetEditorScreen> {
       autofocus: true,
       onKeyEvent: _onKey,
       child: Container(
-        color: colors.surface,
+        color: colors.surfaceContainerLow,
         child: Stack(
           children: [
             // Cabecera de columnas.

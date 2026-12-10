@@ -19,7 +19,7 @@ import '../models/stroke.dart';
 import '../services/drive_sync_service.dart';
 import '../services/export_service.dart';
 import '../services/ocr_service.dart';
-import '../services/pdf_import_service.dart';
+import '../services/pen_service.dart';
 import '../models/page.dart' as model show Page;
 import '../services/image_service.dart';
 import '../services/import_service.dart';
@@ -30,6 +30,7 @@ import '../services/writing_stats_service.dart';
 import '../services/reminder_service.dart';
 import '../services/search_service.dart';
 import '../services/version_history_service.dart';
+import '../logic/pen_buttons.dart';
 import '../logic/pen_presets.dart';
 import 'canvas/drawing_canvas.dart';
 import 'editor/audio_controls.dart';
@@ -45,10 +46,11 @@ import 'theme/tokens.dart';
 import 'widgets/controller_selector.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/layers_sidebar.dart';
+import 'widgets/pdf_pages.dart';
 import 'widgets/search_sheet.dart';
 import 'widgets/template_picker_sheet.dart';
+import 'pen_screen.dart';
 import 'settings_screen.dart';
-import 'writing_stats_screen.dart';
 import '../services/marketplace/marketplace_service.dart';
 import 'marketplace_screen.dart';
 import '../services/app_paths.dart';
@@ -57,7 +59,6 @@ import '../services/study_modules.dart';
 import 'study/math/graph_editor.dart';
 import 'study/math/graph_view.dart' show renderGraphPng;
 import '../l10n/l10n.dart';
-import '../services/app_errors.dart';
 
 /// Editor de un cuaderno (pantalla principal de escritura).
 ///
@@ -207,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Replica automática a Drive en cada guardado local (solo si hay sesión
     // y el scope ya está autorizado; nunca muestra UI).
     // A8: ahora se sincroniza cada Note individualmente (no el Document).
+    PenService.instance.attach(_onPenAction);
     _controller.onNotice = (notice) {
       if (mounted) _snack(_noticeText(notice));
     };
@@ -250,6 +252,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Historial local: instantánea del estado al abrir (así siempre se puede
     // volver a como estaba antes de esta sesión).
     unawaited(_versions.snapshot(widget.note));
+  }
+
+  /// Botón del lápiz (clic o doble clic). A mitad de un trazo no hace nada.
+  void _onPenAction(PenAction action) {
+    if (!mounted || _controller.isDrawing) return;
+    _presets.perform(action, _controller);
+    if (_controller.hapticEnabled) HapticFeedback.selectionClick();
   }
 
   static const _remoteSyncDelay = Duration(seconds: 20);
@@ -1020,13 +1029,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _shareInklus();
       case 'clear':
         _confirmClearPage();
-      case 'backup':
-        _exportFullBackup();
-      case 'restoreBackup':
-        _importFullBackup();
-      case 'haptics':
-        _c.setHapticEnabled(!_c.hapticEnabled);
-        HapticFeedback.mediumImpact();
+      case 'pen':
+        Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PenScreen(canvas: _c)));
       case 'present':
         _c.togglePresentationMode();
       case 'nightMode':
@@ -1037,8 +1041,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _showVersionHistory();
       case 'reminder':
         _createReminder();
-      case 'stats':
-        _openStats();
       case 'openTab':
         _openInTab();
       case 'study':
@@ -1080,35 +1082,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Cada página del PDF se convierte en una página de la nota (hoja fija
   /// con el PDF de fondo), como en GoodNotes/Notability.
   Future<void> _importPdfAsBackground() async {
-    if (!PdfImportService.isSupported) {
-      _snack(context.l10n.pdfUnsupported);
-      return;
-    }
-    try {
-      final result = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-      );
-      if (result == null || result.path == null || !mounted) return;
-
-      final pages = await runWithLoading(context, () async {
-        final list = <({String path, int width, int height})>[];
-        await for (final p in PdfImportService.importPages(result.path!)) {
-          list.add((path: p.path, width: p.widthPx, height: p.heightPx));
-        }
-        return list;
-      });
-      if (!mounted) return;
-      if (pages.isEmpty) {
-        _snack(context.l10n.pdfReadFailed);
-        return;
-      }
-      _c.insertPdfPages(pages);
-      _c.fitView(_c.viewportSize);
-      _snack(_l10n.pdfImported(pages.length));
-    } catch (e) {
-      _snack(_l10n.pdfImportFailed('$e'));
-    }
+    final pdf = await pickPdfPages(context);
+    if (pdf == null || !mounted) return;
+    _c.insertPdfPages(pdf.pages);
+    _c.fitView(_c.viewportSize);
+    _snack(_l10n.pdfImported(pdf.pages.length));
   }
 
   // --- Historial de versiones (local + revisiones de Google Drive) ---
@@ -1220,15 +1198,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _snack(_l10n.reminderCreated('${date.day}/${date.month}', '${time.hour}:${time.minute.toString().padLeft(2, '0')}'));
   }
 
-  // --- Estadísticas ---
-  void _openStats() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const WritingStatsScreen()),
-    );
-  }
-
-  void _openSettings() {
-    Navigator.of(context).push(
+  Future<void> _openSettings() async {
+    await _c.flush(); // un respaldo desde Configuración lleva lo último escrito
+    if (!mounted) return;
+    await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const SettingsScreen()),
     );
   }
@@ -1276,49 +1249,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   // --- Respaldo local completo ---
 
-  Future<void> _exportFullBackup() async {
-    try {
-      // Asegura que la nota abierta esté en disco antes de empaquetar.
-      await _controller.flush();
-      if (!mounted) return;
-      final bytes = await runWithLoading(context, _storage.exportFullBackup);
-      if (!mounted) return;
-      await _saveBytes(bytes, 'inklus_respaldo_completo.zip');
-    } catch (e) {
-      _snack(_l10n.backupFailed('$e'));
-    }
-  }
-
-  /// Importa un cuaderno `.inklus` o un respaldo completo (detectado por el
-  /// contenido, ver [ImportService]).
-  Future<void> _importFullBackup() async {
-    try {
-      final bytes = await ImportService.pickFile();
-      if (bytes == null || !mounted) return;
-      final result =
-          await runWithLoading(context, () => ImportService.importBytes(bytes));
-      if (!mounted) return;
-      _snack(_l10n.importDoneOpen(result.message(_l10n)));
-    } catch (e) {
-      if (mounted) {
-        _snack(e is FormatException ? userError(_l10n, e) : _l10n.libImportError('$e'));
-      }
-    }
-  }
-
-
   // -------------------------------------------------------------------------
   // UI
   /// Al pasar a segundo plano Android puede matar el proceso sin avisar:
   /// guardar ya lo que quede del debounce.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) unawaited(_controller.flush());
+    if (state == AppLifecycleState.resumed) return;
+    unawaited(_controller.flush());
+    PenService.instance.decoder.reset(); // el «soltar» del botón ya no llegará
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    PenService.instance.detach(_onPenAction);
     // Recordar la página para volver a ella (fuera de la nota: abrir y
     // hojear no cambia su fecha).
     final page = _controller.pageIndex;
@@ -1379,11 +1324,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     trailing: [
                       AudioButton(controller: controller),
                       _buildCloudButton(),
-                      // El menú muestra estados (marcador, vibración): se
+                      // El menú muestra estados (marcador, desplazamiento): se
                       // reconstruye solo cuando cambian.
                       ControllerSelector<CanvasController, (bool, bool)>(
                         listenable: controller,
-                        selector: (c) => (c.page.bookmarked, c.hapticEnabled),
+                        selector: (c) => (c.page.bookmarked, c.continuousScroll),
                         builder: (context, _) => _buildMenuButton(),
                       ),
                     ],
@@ -1417,19 +1362,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ),
                             ),
                             if (!presentMode)
-                              Positioned(
-                                top: Spacing.md,
-                                left: 0,
-                                right: 0,
-                                child: Center(
-                                  child: SelectionBar(
-                                    canvas: controller,
-                                    presets: _presets,
-                                    onMessage: _snack,
-                                    onGraphText: StudyModules.isOn(StudyModule.math)
-                                        ? (t) => _insertGraph(initialText: t)
-                                        : null,
-                                  ),
+                              Positioned.fill(
+                                child: SelectionBar(
+                                  canvas: controller,
+                                  presets: _presets,
+                                  onMessage: _snack,
+                                  onGraphText: StudyModules.isOn(StudyModule.math)
+                                      ? (t) => _insertGraph(initialText: t)
+                                      : null,
                                 ),
                               ),
                             if (hasSelectedImage && !presentMode)
@@ -1445,7 +1385,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   child: const Icon(Icons.delete_outline),
                                 ),
                               ),
-                            if (!presentMode)
+                            // En teléfono, con el panel de páginas abierto no caben las dos.
+                            if (!presentMode &&
+                                !(_pagesOpen && MediaQuery.sizeOf(context).width < Breakpoints.compact))
                               Positioned(
                                 right: Spacing.lg,
                                 bottom: Spacing.lg,
@@ -1459,10 +1401,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ),
                             if (!presentMode)
                               Positioned(
-                                left: 0,
-                                right: 0,
+                                left: Spacing.lg,
+                                right: Spacing.lg,
                                 bottom: Spacing.lg,
-                                child: Center(
+                                child: Align(
+                                  // En teléfono, centrada pisaba la del zoom.
+                                  alignment: MediaQuery.sizeOf(context).width < Breakpoints.compact
+                                      ? Alignment.bottomLeft
+                                      : Alignment.bottomCenter,
                                   child: _PageNavPill(
                                     controller: controller,
                                     onGoToPage: _goToPageDialog,
@@ -1663,115 +1609,83 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Menú ⋮ agrupado en submenús (antes: ~25 entradas en una sola lista).
   Widget _buildMenuButton() {
-    MenuItemButton item(String action, IconData icon, String label, {bool enabled = true}) =>
-        MenuItemButton(
+    MenuItemButton item(String action, IconData icon, String label) => MenuItemButton(
           leadingIcon: Icon(icon),
-          onPressed: enabled ? () => _onMenuAction(action) : null,
+          onPressed: () => _onMenuAction(action),
           child: Text(label),
         );
+    final l = context.l10n;
+    // Lo de cada día, a un toque; lo demás, agrupado por lo que se quiere hacer.
     return MenuAnchor(
       menuChildren: [
+        item('searchContent', Icons.search, l.menuSearchNote),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.dashboard_customize_outlined),
+          onPressed: _openTemplates,
+          child: Text(l.menuTemplate),
+        ),
+        MenuItemButton(
+          leadingIcon: Icon(_c.page.bookmarked ? Icons.bookmark_remove : Icons.bookmark_add_outlined),
+          shortcut: const SingleActivator(LogicalKeyboardKey.keyB, control: true),
+          onPressed: _c.toggleBookmark,
+          child: Text(_c.page.bookmarked ? l.pgUnbookmark : l.pgBookmark),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.format_list_numbered),
+          shortcut: const SingleActivator(LogicalKeyboardKey.keyG, control: true),
+          onPressed: _goToPageDialog,
+          child: Text(l.menuGoToPage),
+        ),
+        item('importPdf', Icons.picture_as_pdf_outlined, l.menuImportPdf),
+        item('clear', Icons.cleaning_services_outlined, l.menuClearPage),
+        const Divider(),
         SubmenuButton(
           leadingIcon: const Icon(Icons.ios_share),
           menuChildren: [
-            item('png', Icons.image_outlined, context.l10n.menuPagePng),
-            item('pdf', Icons.picture_as_pdf_outlined, context.l10n.menuPagePdf),
-            item('pdfAll', Icons.menu_book_outlined, context.l10n.menuNotePdf),
-            item('svg', Icons.code_outlined, context.l10n.menuStrokesSvg),
-            item('pptx', Icons.slideshow_outlined, context.l10n.menuPptx),
-            item('inklus', Icons.save_alt, context.l10n.menuInklusCopy),
+            item('png', Icons.image_outlined, l.menuPagePng),
+            item('pdf', Icons.picture_as_pdf_outlined, l.menuPagePdf),
+            item('pdfAll', Icons.menu_book_outlined, l.menuNotePdf),
+            item('svg', Icons.code_outlined, l.menuStrokesSvg),
+            item('pptx', Icons.slideshow_outlined, l.menuPptx),
+            item('inklus', Icons.save_alt, l.menuInklusCopy),
             const Divider(),
-            item('sharePng', Icons.share_outlined, context.l10n.menuShareImage),
-            item('sharePdf', Icons.share_outlined, context.l10n.menuSharePdf),
-            item('shareInklus', Icons.share_outlined, context.l10n.menuShareInklus),
+            item('sharePng', Icons.share_outlined, l.menuShareImage),
+            item('sharePdf', Icons.share_outlined, l.menuSharePdf),
+            item('shareInklus', Icons.share_outlined, l.menuShareInklus),
           ],
-          child: Text(context.l10n.menuExportShare),
-        ),
-        SubmenuButton(
-          leadingIcon: const Icon(Icons.description_outlined),
-          menuChildren: [
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.dashboard_customize_outlined),
-              onPressed: _openTemplates,
-              child: Text(context.l10n.menuTemplate),
-            ),
-            MenuItemButton(
-              leadingIcon: Icon(_c.page.bookmarked ? Icons.bookmark_remove : Icons.bookmark_add_outlined),
-              shortcut: const SingleActivator(LogicalKeyboardKey.keyB, control: true),
-              onPressed: _c.toggleBookmark,
-              child: Text(_c.page.bookmarked ? context.l10n.pgUnbookmark : context.l10n.pgBookmark),
-            ),
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.format_list_numbered),
-              shortcut: const SingleActivator(LogicalKeyboardKey.keyG, control: true),
-              onPressed: _goToPageDialog,
-              child: Text(context.l10n.menuGoToPage),
-            ),
-            item('importPdf', Icons.picture_as_pdf_outlined, context.l10n.menuImportPdf),
-            item('clear', Icons.cleaning_services_outlined, context.l10n.menuClearPage),
-          ],
-          child: Text(context.l10n.menuPage),
+          child: Text(l.menuExportShare),
         ),
         SubmenuButton(
           leadingIcon: const Icon(Icons.sticky_note_2_outlined),
           menuChildren: [
-            item('searchContent', Icons.search, context.l10n.menuSearchNote),
-            item('indexInk', Icons.manage_search,
-                OcrService.isSupported ? context.l10n.menuIndexInk : context.l10n.menuIndexInkUnsupported,
-                enabled: OcrService.isSupported),
-            item('ocr', Icons.text_snippet_outlined,
-                OcrService.isSupported ? context.l10n.menuOcr : context.l10n.menuOcrUnsupported,
-                enabled: OcrService.isSupported),
-            item('openTab', Icons.tab_outlined, context.l10n.tabOpen),
-            item('versions', Icons.history, context.l10n.menuVersions),
-            item('study', Icons.style_outlined,
-                context.l10n.menuStudy(_c.dueFlashcards(DateTime.now()))),
-            item('reminder', Icons.alarm_add_outlined, context.l10n.menuReminder),
+            item('versions', Icons.history, l.menuVersions),
+            item('study', Icons.style_outlined, l.menuStudy(_c.dueFlashcards(DateTime.now()))),
+            item('reminder', Icons.alarm_add_outlined, l.menuReminder),
+            item('openTab', Icons.tab_outlined, l.tabOpen),
+            if (OcrService.isSupported) ...[
+              item('ocr', Icons.text_snippet_outlined, l.menuOcr),
+              item('indexInk', Icons.manage_search, l.menuIndexInk),
+            ],
           ],
-          child: Text(context.l10n.trashNote),
+          child: Text(l.trashNote),
         ),
         SubmenuButton(
           leadingIcon: const Icon(Icons.visibility_outlined),
           menuChildren: [
+            item('present', Icons.fullscreen, l.menuPresent),
             item('nightMode', _nightMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                _nightMode ? context.l10n.menuNightOff : context.l10n.menuNightOn),
-            item('present', Icons.fullscreen, context.l10n.menuPresent),
-            item('haptics', _c.hapticEnabled ? Icons.vibration : Icons.mobile_off,
-                _c.hapticEnabled ? context.l10n.menuHapticsOn : context.l10n.menuHapticsOff),
+                _nightMode ? l.menuNightOff : l.menuNightOn),
             CheckboxMenuButton(
               value: _c.continuousScroll,
               onChanged: (v) => _c.setContinuousScroll(v ?? true),
-              child: Text(context.l10n.menuContinuousScroll),
-            ),
-            CheckboxMenuButton(
-              value: _c.twoFingerUndo,
-              onChanged: (v) => _c.setTwoFingerUndo(v ?? false),
-              child: Text(context.l10n.menuTwoFingerUndo),
-            ),
-            CheckboxMenuButton(
-              value: _c.scribbleErase,
-              onChanged: (v) => _c.setScribbleErase(v ?? true),
-              child: Text(context.l10n.menuScribbleErase),
-            ),
-            CheckboxMenuButton(
-              value: _c.strictPalmRejection,
-              onChanged: (v) => _c.setStrictPalmRejection(v ?? false),
-              child: Text(context.l10n.menuStrictPalm),
+              child: Text(l.menuContinuousScroll),
             ),
           ],
-          child: Text(context.l10n.menuView),
-        ),
-        SubmenuButton(
-          leadingIcon: const Icon(Icons.backup_outlined),
-          menuChildren: [
-            item('backup', Icons.backup_outlined, context.l10n.menuBackup),
-            item('restoreBackup', Icons.file_download_outlined, context.l10n.menuRestoreBackup),
-          ],
-          child: Text(context.l10n.menuData),
+          child: Text(l.menuView),
         ),
         const Divider(),
-        item('stats', Icons.analytics_outlined, context.l10n.menuStats),
-        item('settings', Icons.settings_outlined, context.l10n.settingsTitle),
+        item('pen', Icons.draw_outlined, l.penTitle),
+        item('settings', Icons.settings_outlined, l.settingsTitle),
       ],
       builder: (context, menu, _) => IconButton(
         tooltip: context.l10n.libMoreOptions,

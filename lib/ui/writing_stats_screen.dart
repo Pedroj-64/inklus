@@ -56,7 +56,7 @@ class _WritingStatsScreenState extends State<WritingStatsScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.analytics_outlined,
+              sticker: 'chart',
               title: context.l10n.statsEmptyTitle,
               message: context.l10n.statsEmptyBody,
             ),
@@ -145,7 +145,7 @@ class _SummaryGrid extends StatelessWidget {
                     children: [
                       IconBadge(icon: icon, size: 40),
                       const SizedBox(height: Spacing.md),
-                      Text('$value', style: context.text.headlineSmall),
+                      Text('$value', style: context.text.titleLarge?.copyWith(fontSize: 26)),
                       Text(
                         label,
                         style: context.text.bodyMedium
@@ -195,7 +195,7 @@ class _StreakCard extends StatelessWidget {
             const SizedBox(height: Spacing.sm),
             Text(
               context.l10n.statsDays(days),
-              style: context.text.headlineMedium?.copyWith(color: color),
+              style: context.text.titleLarge?.copyWith(color: color, fontSize: 28),
             ),
           ],
         ),

@@ -19,6 +19,10 @@ class InklusColors extends ThemeExtension<InklusColors> {
     required this.success,
     required this.warning,
     required this.shadow,
+    required this.cover,
+    required this.onCover,
+    required this.marker,
+    required this.onMarker,
   });
 
   /// Color del papel. Siempre claro (también en modo oscuro: el contenido
@@ -43,30 +47,50 @@ class InklusColors extends ThemeExtension<InklusColors> {
   final Color warning;
   final Color shadow;
 
+  /// Tapa de la libreta: barra lateral y barra del editor (tinta azul).
+  final Color cover;
+
+  /// Texto e iconos sobre [cover].
+  final Color onCover;
+
+  /// Marcatextos: lo seleccionado y la acción principal.
+  final Color marker;
+
+  /// Texto sobre [marker].
+  final Color onMarker;
+
   static const light = InklusColors(
     paper: Color(0xFFFEFDF9),
     ink: Color(0xFF26231F),
-    desk: Color(0xFFE4E1DA),
+    desk: Color(0xFFD9E1F7),
     toolbar: Color(0xFFFFFFFF),
     toolbarBorder: Color(0x14000000),
     selection: Color(0xFF0D9488),
     danger: Color(0xFFDC2626),
     success: Color(0xFF059669),
     warning: Color(0xFFD97706),
-    shadow: Color(0x1F000000),
+    shadow: Color(0x2622349E),
+    cover: Color(0xFF22349E),
+    onCover: Color(0xFFFFFFFF),
+    marker: Color(0xFFFFC83D),
+    onMarker: Color(0xFF1A2257),
   );
 
   static const dark = InklusColors(
     paper: Color(0xFFFEFDF9),
     ink: Color(0xFF26231F),
-    desk: Color(0xFF16171A),
-    toolbar: Color(0xFF232428),
+    desk: Color(0xFF0D1024),
+    toolbar: Color(0xFF1E2444),
     toolbarBorder: Color(0x1FFFFFFF),
     selection: Color(0xFF2DD4BF),
     danger: Color(0xFFF87171),
     success: Color(0xFF34D399),
     warning: Color(0xFFFBBF24),
     shadow: Color(0x66000000),
+    cover: Color(0xFF1C2560),
+    onCover: Color(0xFFE8ECFF),
+    marker: Color(0xFFFFC83D),
+    onMarker: Color(0xFF1A2257),
   );
 
   @override
@@ -81,6 +105,10 @@ class InklusColors extends ThemeExtension<InklusColors> {
     Color? success,
     Color? warning,
     Color? shadow,
+    Color? cover,
+    Color? onCover,
+    Color? marker,
+    Color? onMarker,
   }) =>
       InklusColors(
         paper: paper ?? this.paper,
@@ -93,6 +121,10 @@ class InklusColors extends ThemeExtension<InklusColors> {
         success: success ?? this.success,
         warning: warning ?? this.warning,
         shadow: shadow ?? this.shadow,
+        cover: cover ?? this.cover,
+        onCover: onCover ?? this.onCover,
+        marker: marker ?? this.marker,
+        onMarker: onMarker ?? this.onMarker,
       );
 
   @override
@@ -110,6 +142,10 @@ class InklusColors extends ThemeExtension<InklusColors> {
       success: c(success, other.success),
       warning: c(warning, other.warning),
       shadow: c(shadow, other.shadow),
+      cover: c(cover, other.cover),
+      onCover: c(onCover, other.onCover),
+      marker: c(marker, other.marker),
+      onMarker: c(onMarker, other.onMarker),
     );
   }
 }
@@ -126,6 +162,15 @@ extension InklusThemeContext on BuildContext {
   ColorScheme get colors => Theme.of(this).colorScheme;
   TextTheme get text => Theme.of(this).textTheme;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// Tintas del estuche para insignias (texto blanco legible encima).
+  static const List<Color> inks = [
+    Color(0xFF2F5BE0),
+    Color(0xFFD63A4A),
+    Color(0xFF0B8577),
+    Color(0xFF7A46D6),
+    Color(0xFFB85A00),
+  ];
 
   /// Sombra en capas (contacto + difusa) de tarjetas y portadas: más
   /// natural que una sola sombra grande.

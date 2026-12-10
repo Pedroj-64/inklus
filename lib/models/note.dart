@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:convert';
+
 import 'book_body.dart';
 import 'doc_body.dart';
 import 'flashcard.dart';
@@ -128,6 +130,17 @@ class Note {
       );
 
   bool get isInk => kind == NoteKind.ink;
+
+  /// Copia independiente con id propio: conserva tipo, contenido, adjuntos,
+  /// grabaciones y tarjetas (los archivos se comparten: la limpieza de
+  /// huérfanos solo borra lo que ninguna nota usa).
+  Note duplicate({String? title, DateTime? createdAt, DateTime? updatedAt}) => Note.fromJson({
+        ...jsonDecode(jsonEncode(toJson())) as Map<String, dynamic>,
+        'id': newId('note'),
+        'title': ?title,
+        'createdAt': ?createdAt?.toIso8601String(),
+        'updatedAt': ?updatedAt?.toIso8601String(),
+      });
 
   /// Texto de un documento, hoja o libro para la búsqueda (vacío en tinta:
   /// allí se indexa por página).

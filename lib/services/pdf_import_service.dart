@@ -2,127 +2,101 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:printing/printing.dart';
 
-import 'file_utils.dart';
+import 'app_errors.dart';
 import 'app_paths.dart';
+import 'file_utils.dart';
+import 'image_service.dart';
 
-/// Servicio de importación de PDF.
+/// Importa PDF como páginas para escribir encima: una imagen por hoja en
+/// `inklus/pdf_imports/`.
 ///
-/// Renderiza páginas de un archivo PDF como imágenes PNG para usar como
-/// plantilla de fondo en el editor. Usa el paquete `printing` que delega
-/// el renderizado a la plataforma nativa (Android/iOS).
-///
-/// En escritorio rasteriza con PDFium (incluido en el bundle de `printing`).
+/// En Android las dibuja `PdfPages.kt` de una en una, directas a disco; en
+/// escritorio, PDFium (incluido en `printing`).
 class PdfImportService {
   const PdfImportService._();
+
+  static const _channel = MethodChannel('inklus/pdf');
 
   /// Si la plataforma soporta renderizado de PDF.
   static bool get isSupported => !kIsWeb;
 
-  /// Renderiza la primera página de un PDF como imagen PNG.
+  /// Nombre de las imágenes de páginas importadas (ver [isPdfPage]).
+  static String _fileName(int stamp, int page) => 'pdf_${stamp}_p$page.png';
+
+  /// true si [path] es una página de un PDF importado: contenido de **esa**
+  /// hoja, no un papel que deba heredar la siguiente. El nombre del archivo se
+  /// conserva en las copias `.inklus` y en Drive.
+  static bool isPdfPage(String? path) =>
+      path != null && RegExp(r'pdf_\d+_p\d+\.png$').hasMatch(path);
+
+  /// ¿Son los bytes de un PDF? La cabecera puede ir precedida de basura
+  /// (hasta 1024 bytes, como aceptan todos los lectores).
+  static bool looksLikePdf(Uint8List bytes) =>
+      String.fromCharCodes(bytes.take(1024)).contains('%PDF-');
+
+  /// Emite cada página ya guardada. [onPage] informa (hechas, total; total
+  /// null si aún no se sabe). Si algo falla borra lo que hubiera guardado.
   ///
-  /// Devuelve los bytes PNG de la imagen renderizada, o null si falla.
-  /// [maxWidth] controla la resolución máxima de renderizado (píxeles).
-  static Future<Uint8List?> renderFirstPage(
-    String pdfPath, {
-    int maxWidth = 1200,
-  }) async {
-    if (!isSupported) return null;
-    try {
-      final file = File(pdfPath);
-      if (!await file.exists()) return null;
-      final bytes = await file.readAsBytes();
-
-      final images = await Printing.raster(
-        bytes,
-        pages: [0], // Solo la primera página
-        dpi: 150, // Resolución de renderizado
-      ).toList();
-
-      if (images.isEmpty) return null;
-
-      final image = images.first;
-      final pngBytes = await image.toPng();
-      return Uint8List.fromList(pngBytes);
-    } catch (e) {
-      debugPrint('PdfImportService.renderFirstPage: $e');
-      return null;
-    }
-  }
-
-  /// Renderiza todas las páginas de un PDF como imágenes PNG.
-  ///
-  /// Devuelve una lista de bytes PNG (una por página), o lista vacía si falla.
-  static Future<List<Uint8List>> renderAllPages(
-    String pdfPath, {
-    int maxWidth = 1200,
-  }) async {
-    if (!isSupported) return [];
-    try {
-      final file = File(pdfPath);
-      if (!await file.exists()) return [];
-      final bytes = await file.readAsBytes();
-
-      final images = await Printing.raster(
-        bytes,
-        dpi: 150,
-      ).toList();
-
-      final results = <Uint8List>[];
-      for (final image in images) {
-        final pngBytes = await image.toPng();
-        results.add(Uint8List.fromList(pngBytes));
-      }
-      return results;
-    } catch (e) {
-      debugPrint('PdfImportService.renderAllPages: $e');
-      return [];
-    }
-  }
-
-  /// Importa **todas** las páginas de un PDF para anotarlas: renderiza cada
-  /// página y la guarda en `inklus/pdf_imports/` de una en una (sin tener
-  /// todo el PDF rasterizado en memoria). Emite (ruta, ancho px, alto px).
-  ///
-  /// [onPage] informa del progreso (páginas procesadas).
+  /// Lanza [AppError]: `pdfLocked` (tiene contraseña) o `pdfUnreadable`.
   static Stream<PdfPageImage> importPages(
     String pdfPath, {
-    double dpi = 150,
-    void Function(int done)? onPage,
+    void Function(int done, int? total)? onPage,
   }) async* {
     if (!isSupported) return;
-    final bytes = await File(pdfPath).readAsBytes();
     final out = await AppPaths.pdfImports();
     await out.create(recursive: true);
     final stamp = DateTime.now().microsecondsSinceEpoch;
-    var i = 0;
-    await for (final raster in Printing.raster(bytes, dpi: dpi)) {
-      final png = await raster.toPng();
-      final file = File('${out.path}/pdf_${stamp}_p${i + 1}.png');
-      await writeAtomic(file, png);
-      i++;
-      onPage?.call(i);
-      yield PdfPageImage(file.path, raster.width, raster.height);
+    final written = <File>[];
+    var complete = false;
+    try {
+      final pages = Platform.isAndroid ? _android(pdfPath, out, stamp, written) : _desktop(pdfPath, out, stamp, written);
+      await for (final (page, total) in pages) {
+        onPage?.call(written.length, total);
+        yield page;
+      }
+      if (written.isEmpty) throw const AppError(AppErrorCode.pdfUnreadable);
+      complete = true;
+    } on AppError {
+      rethrow;
+    } catch (e) {
+      debugPrint('PdfImportService.importPages: $e');
+      final locked = (e is PlatformException && e.code == 'locked') || '$e'.toLowerCase().contains('password');
+      throw AppError(locked ? AppErrorCode.pdfLocked : AppErrorCode.pdfUnreadable);
+    } finally {
+      if (!complete) {
+        for (final f in written) {
+          await f.delete().catchError((_) => f);
+        }
+      }
     }
   }
 
-  /// Guarda una imagen PNG renderizada del PDF en la carpeta de la app
-  /// y devuelve la ruta local.
-  static Future<String?> saveRenderedPage(
-    Uint8List pngBytes, {
-    String? name,
-  }) async {
+  static Stream<(PdfPageImage, int?)> _android(String path, Directory out, int stamp, List<File> written) async* {
     try {
-      final imagesDir = await AppPaths.pdfImports();
-      await imagesDir.create(recursive: true);
-      final fileName = name ?? 'pdf_${DateTime.now().millisecondsSinceEpoch}.png';
-      final file = File('${imagesDir.path}/$fileName');
-      await file.writeAsBytes(pngBytes);
-      return file.path;
-    } catch (e) {
-      debugPrint('PdfImportService.saveRenderedPage: $e');
-      return null;
+      final total = await _channel.invokeMethod<int>('open', {'path': path}) ?? 0;
+      for (var i = 0; i < total; i++) {
+        final file = File('${out.path}/${_fileName(stamp, i + 1)}');
+        written.add(file);
+        final size = await _channel.invokeListMethod<int>(
+            'page', {'index': i, 'maxSide': kCanvasImageMaxSide, 'out': file.path});
+        yield (PdfPageImage(file.path, size![0], size[1]), total);
+      }
+    } finally {
+      await _channel.invokeMethod<void>('close');
+    }
+  }
+
+  static Stream<(PdfPageImage, int?)> _desktop(String path, Directory out, int stamp, List<File> written) async* {
+    final bytes = await File(path).readAsBytes();
+    // 216 ppp: una hoja A4 sale a ~2525 px de alto, el máximo del lienzo.
+    await for (final raster in Printing.raster(bytes, dpi: 216)) {
+      final file = File('${out.path}/${_fileName(stamp, written.length + 1)}');
+      written.add(file);
+      await writeAtomic(file, await raster.toPng());
+      yield (PdfPageImage(file.path, raster.width, raster.height), null);
     }
   }
 }

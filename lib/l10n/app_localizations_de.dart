@@ -485,9 +485,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get createCover => 'Einband';
 
   @override
-  String get createDesign => 'Muster';
-
-  @override
   String get createYourImage => 'Dein Bild';
 
   @override
@@ -498,21 +495,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get createNext => 'Weiter';
-
-  @override
-  String get createStep2 => 'Schritt 2: Vorlage wählen';
-
-  @override
-  String get createBackToStep1 => 'Zurück zu Schritt 1';
-
-  @override
-  String get createTemplate => 'Vorlage';
-
-  @override
-  String get createMoreTemplates => 'Mehr Vorlagen zeigen';
-
-  @override
-  String get createFewer => 'Weniger zeigen';
 
   @override
   String get createInfinite => 'Unendliche Fläche';
@@ -532,11 +514,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String createCoverSemantics(String name) {
-    return 'Einband $name';
-  }
-
-  @override
   String get libRenameTitle => 'Notizbuch umbenennen';
 
   @override
@@ -544,9 +521,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libDelete => 'Löschen';
-
-  @override
-  String get libCoverColor => 'Einbandfarbe';
 
   @override
   String get commonSave => 'Speichern';
@@ -574,9 +548,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libNavFavorites => 'Favoriten';
-
-  @override
-  String get libNavFolders => 'Ordner';
 
   @override
   String get libImport => '.inklus importieren';
@@ -646,9 +617,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libDuplicate => 'Duplizieren';
-
-  @override
-  String get libCoverAndColor => 'Einband und Farbe';
 
   @override
   String get libTags => 'Tags';
@@ -739,22 +707,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeNow => 'gerade eben';
 
   @override
-  String get noteTplInfinite => 'Unendlich';
-
-  @override
-  String get noteTplSheet => 'Festes Blatt';
-
-  @override
-  String get noteTplPlanner => 'Planer';
-
-  @override
   String get tplInfiniteHint => 'Unendliche Vorlagen wachsen mit deinem Text';
 
   @override
-  String get tplNormalSheet => 'Normales Blatt';
-
-  @override
-  String get tplOwn => 'Deine eigene Vorlage';
+  String get tplOwn => 'Bild oder PDF';
 
   @override
   String get tplFromMarket => 'Aus dem Marktplatz';
@@ -970,7 +926,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get popShapeHoldHint =>
-      'Halte den Stift nach einer Linie, einem Kreis, Dreieck oder Rechteck fast eine Sekunde still.';
+      'Zeichne eine Form und halte den Stift am Ende still: Sie wird begradigt. Ohne abzusetzen kannst du sie anpassen. Rückgängig holt deinen Strich zurück.';
 
   @override
   String get popShapeAlwaysHint =>
@@ -1514,23 +1470,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuClearPage => 'Seite leeren';
 
   @override
-  String get menuPage => 'Seite';
-
-  @override
   String get menuSearchNote => 'In Notiz suchen';
 
   @override
   String get menuIndexInk => 'Handschrift indizieren (zum Durchsuchen)';
 
   @override
-  String get menuIndexInkUnsupported =>
-      'Handschrift indizieren (nur Android/iOS)';
-
-  @override
   String get menuOcr => 'Text erkennen (OCR)';
-
-  @override
-  String get menuOcrUnsupported => 'OCR (nur Android/iOS)';
 
   @override
   String get menuVersions => 'Versionsverlauf';
@@ -1548,28 +1494,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuPresent => 'Präsentationsmodus';
 
   @override
-  String get menuHapticsOn => 'Vibration beim Schreiben: an';
-
-  @override
-  String get menuHapticsOff => 'Vibration beim Schreiben: aus';
-
-  @override
   String get menuContinuousScroll => 'Fortlaufendes Scrollen zwischen Blättern';
 
   @override
   String get menuView => 'Ansicht';
-
-  @override
-  String get menuBackup => 'Vollständiges Backup exportieren';
-
-  @override
-  String get menuRestoreBackup => '.inklus oder Backup importieren';
-
-  @override
-  String get menuData => 'Daten';
-
-  @override
-  String get menuStats => 'Schreibstatistik';
 
   @override
   String get clearPageBody =>
@@ -1676,11 +1604,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String pdfImportFailed(String error) {
-    return 'Fehler beim PDF-Import: $error';
-  }
-
-  @override
   String verRestoreBody(String date) {
     return 'Die Notiz kehrt zum Stand vom $date zurück.\\n\\nDer aktuelle Stand wird zuvor als lokale Version gespeichert, sodass du die Wiederherstellung in diesem Verlauf rückgängig machen kannst.';
   }
@@ -1714,16 +1637,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String inkFailed(String error) {
     return 'Die Handschrift konnte nicht erkannt werden: $error';
-  }
-
-  @override
-  String backupFailed(String error) {
-    return 'Fehler beim Exportieren des Backups: $error';
-  }
-
-  @override
-  String importDoneOpen(String message) {
-    return '$message. Öffne es in der Bibliothek.';
   }
 
   @override
@@ -2022,7 +1935,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noticeStylus =>
-      'Stift erkannt: Der Finger scrollt jetzt die Seite (in der Werkzeugleiste kannst du das Zeichnen mit dem Finger wieder einschalten)';
+      'Stift erkannt: Der Finger scrollt jetzt die Seite. Ändern unter ⋮ → Stift und Tasten';
 
   @override
   String get noticePageDeleted => 'Seite gelöscht';
@@ -2154,20 +2067,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get defaultNotebookTitle => 'Mein Notizbuch';
 
   @override
-  String get createFromFile => 'Oder mit einer Datei beginnen';
-
-  @override
-  String get createFromFileHint =>
-      'Lade ein PDF oder Fotos hoch und schreibe auf jede Seite.';
-
-  @override
   String get createFromPdf => 'Aus einem PDF';
 
   @override
   String get createFromImages => 'Aus Bildern';
-
-  @override
-  String get createFromFileRemove => 'Datei entfernen';
 
   @override
   String createFromFilePages(int count) {
@@ -3164,4 +3067,264 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get popLineDotted => 'Gepunktet';
+
+  @override
+  String get settingsSectionPen => 'Stift';
+
+  @override
+  String get penTitle => 'Stift und Tasten';
+
+  @override
+  String get penSubtitle => 'Teste deinen Stift und wähle, was jede Taste tut';
+
+  @override
+  String get penNone => 'Halte den Stift an den Bildschirm';
+
+  @override
+  String get penGeneric => 'Stift erkannt';
+
+  @override
+  String penOf(String brand) {
+    return 'Stift auf deinem $brand erkannt';
+  }
+
+  @override
+  String get penTry => 'Schreibe hier und drücke die Tasten, um sie zu testen';
+
+  @override
+  String penPressure(int percent) {
+    return 'Druck $percent %';
+  }
+
+  @override
+  String get penTail => 'Radierer am Stift';
+
+  @override
+  String get penButtonPrimary => 'Haupttaste';
+
+  @override
+  String get penButtonSecondary => 'Zweite Taste';
+
+  @override
+  String get penButtonTail => 'Taste am Stiftende';
+
+  @override
+  String get penHold => 'Halten und schreiben';
+
+  @override
+  String get penClick => 'Einmal drücken';
+
+  @override
+  String get penDouble => 'Zweimal drücken oder tippen';
+
+  @override
+  String get penActNone => 'Nichts';
+
+  @override
+  String get penActPrevious => 'Vorheriges Werkzeug';
+
+  @override
+  String get penActNextPen => 'Nächster Stift';
+
+  @override
+  String get penTeach => 'Reagiert eine Taste nicht?';
+
+  @override
+  String get penTeachHint =>
+      'Tippe hier und drücke die Taste: Inklus lernt sie';
+
+  @override
+  String get penLearning => 'Drücke jetzt die Stifttaste…';
+
+  @override
+  String get penDiagnostics => 'Diagnose kopieren';
+
+  @override
+  String get penDiagnosticsHint =>
+      'Stiftmodell und seine Signale, um ein Problem zu melden';
+
+  @override
+  String get penDiagnosticsCopied => 'Diagnose kopiert';
+
+  @override
+  String get penReset => 'Tasten zurücksetzen';
+
+  @override
+  String get penWriting => 'Schreiben';
+
+  @override
+  String get penFinger => 'Auch mit dem Finger schreiben';
+
+  @override
+  String get penFingerHint =>
+      'Aus: Der Finger scrollt die Seite und der Handballen hinterlässt keine Spuren';
+
+  @override
+  String get penHaptics => 'Vibration beim Schreiben';
+
+  @override
+  String get errPdfLocked =>
+      'Die PDF ist passwortgeschützt. Entferne das Passwort und versuche es erneut';
+
+  @override
+  String get pdfNotPdf => 'Diese Datei ist keine PDF';
+
+  @override
+  String get pdfReading => 'PDF wird geöffnet…';
+
+  @override
+  String pdfProgress(int done) {
+    return 'Seite $done…';
+  }
+
+  @override
+  String pdfProgressOf(int done, int total) {
+    return 'Seite $done von $total';
+  }
+
+  @override
+  String tplPdfTitle(int count) {
+    return 'Die PDF hat $count Seiten';
+  }
+
+  @override
+  String get tplPdfBody =>
+      'Nutze die erste als Papier dieser Seite oder füge alle hinzu, um darauf zu schreiben.';
+
+  @override
+  String get tplPdfFirst => 'Nur die erste';
+
+  @override
+  String get tplPdfAll => 'Alle hinzufügen';
+
+  @override
+  String get tplNotImageOrPdf => 'Diese Datei ist weder ein Bild noch eine PDF';
+
+  @override
+  String get updateFailed =>
+      'Prüfung nicht möglich. Verbindung prüfen und erneut versuchen.';
+
+  @override
+  String get folderNew => 'Neuer Ordner';
+
+  @override
+  String get folderEdit => 'Ordner bearbeiten';
+
+  @override
+  String get folderNameHint => 'Uni, Arbeit, Rezepte…';
+
+  @override
+  String get folderNone => 'Kein Ordner';
+
+  @override
+  String get folderMove => 'In Ordner verschieben';
+
+  @override
+  String folderMoved(String name) {
+    return 'Nach $name verschoben';
+  }
+
+  @override
+  String get folderTakenOut => 'Aus dem Ordner genommen';
+
+  @override
+  String get folderDelete => 'Ordner löschen';
+
+  @override
+  String get folderDeleteBody =>
+      'Die Notizbücher bleiben erhalten und kehren zu Meine Notizbücher zurück.';
+
+  @override
+  String folderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Notizbücher',
+      one: '1 Notizbuch',
+      zero: 'Keine Notizbücher',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderOptions => 'Ordneroptionen';
+
+  @override
+  String get folderEmptyTitle => 'Dieser Ordner ist leer';
+
+  @override
+  String get folderEmptyHint =>
+      'Lege hier ein Notizbuch an oder halte eines gedrückt und ziehe es auf den Ordner.';
+
+  @override
+  String get folderAllFiled => 'Alle Notizbücher sind in Ordnern';
+
+  @override
+  String get libNotebooks => 'Notizbücher';
+
+  @override
+  String get libFilter => 'Filtern';
+
+  @override
+  String get libEditNotebook => 'Name und Einband';
+
+  @override
+  String get createWhat => 'Womit fängst du an?';
+
+  @override
+  String get createPaper => 'Papier';
+
+  @override
+  String get createSticker => 'Sticker';
+
+  @override
+  String get createStickerNone => 'Kein Sticker';
+
+  @override
+  String createStickerN(int n) {
+    return 'Sticker $n';
+  }
+
+  @override
+  String get createPdfHint => 'Auf jedes Blatt schreiben';
+
+  @override
+  String get createImagesHint => 'Eine Seite pro Foto';
+
+  @override
+  String get popLassoShape => 'Form';
+
+  @override
+  String get popLassoFree => 'Frei';
+
+  @override
+  String get popLassoRect => 'Rechteck';
+
+  @override
+  String get popLassoPicks => 'Wählt aus';
+
+  @override
+  String get popLassoInk => 'Handschrift';
+
+  @override
+  String get popLassoHint =>
+      'Einkreisen oder antippen zum Auswählen, ziehen zum Verschieben. Außerhalb beginnt ein neues Lasso.';
+
+  @override
+  String get selCut => 'Ausschneiden';
+
+  @override
+  String get selMore => 'Weitere Aktionen';
+
+  @override
+  String get selStraighten => 'In Form umwandeln';
+
+  @override
+  String get selStraightenNone => 'Das ähnelt keiner Form';
+
+  @override
+  String get settingsLicenses => 'Credits und Lizenzen';
+
+  @override
+  String get popLassoImages => 'Bilder';
 }

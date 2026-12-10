@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/inklus_colors.dart';
 import '../theme/tokens.dart';
+import 'stickers.dart';
+import 'hand_drawn.dart';
 
 /// Pantalla secundaria con el lenguaje visual de la biblioteca: barra
 /// superior mínima (atrás + acciones), **título grande** con subtítulo y
@@ -44,8 +46,14 @@ class InklusPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(actions: [...actions, const SizedBox(width: Spacing.sm)]),
+    return GraphPaper(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        actions: [...actions, const SizedBox(width: Spacing.sm)],
+      ),
       floatingActionButton: floatingActionButton,
       body: SafeArea(
         top: false,
@@ -74,6 +82,7 @@ class InklusPage extends StatelessWidget {
               )),
             const SliverToBoxAdapter(child: SizedBox(height: 96)),
           ],
+        ),
         ),
       ),
     );
@@ -121,7 +130,7 @@ class PageHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: context.text.headlineMedium),
+              HandTitle(title),
               if (subtitle != null) ...[
                 const SizedBox(height: Spacing.xs),
                 Text(
@@ -139,7 +148,7 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// Icono en un cuadrado redondeado tonal (encabezados, filas de ajustes).
+/// Icono en una pegatina de color (encabezados, filas de ajustes).
 class IconBadge extends StatelessWidget {
   const IconBadge({
     super.key,
@@ -151,20 +160,20 @@ class IconBadge extends StatelessWidget {
   final IconData icon;
   final double size;
 
-  /// Color de acento; por defecto el primario de la marca.
+  /// Color de la pegatina; por defecto, una tinta fija para cada icono.
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final accent = color ?? context.colors.primary;
+    const inks = InklusThemeContext.inks;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: context.isDark ? 0.22 : 0.12),
+        color: color ?? inks[icon.codePoint % inks.length],
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
-      child: Icon(icon, color: accent, size: size * 0.5),
+      child: Icon(icon, color: Colors.white, size: size * 0.55),
     );
   }
 }
@@ -185,8 +194,8 @@ class SectionLabel extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: context.text.titleSmall
-                    ?.copyWith(color: context.colors.primary),
+                style: context.text.headlineSmall
+                    ?.copyWith(color: context.colors.primary, fontSize: 26),
               ),
             ),
             ?trailing,
@@ -270,13 +279,14 @@ class SettingsTile extends StatelessWidget {
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-    required this.icon,
+    required this.sticker,
     required this.title,
     required this.message,
     this.actions = const [],
   });
 
-  final IconData icon;
+  /// Nombre en `assets/stickers/`.
+  final String sticker;
   final String title;
   final String message;
   final List<Widget> actions;
@@ -291,19 +301,9 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  color: context.colors.primaryContainer
-                      .withValues(alpha: context.isDark ? 0.35 : 0.6),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 52, color: context.colors.primary),
-              ),
+              Sticker(sticker, size: 128, tilt: -0.08),
               const SizedBox(height: Spacing.xl),
-              Text(title,
-                  style: context.text.titleLarge, textAlign: TextAlign.center),
+              HandTitle(title, style: context.text.headlineSmall, textAlign: TextAlign.center),
               const SizedBox(height: Spacing.sm),
               Text(
                 message,

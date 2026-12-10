@@ -185,7 +185,11 @@ class _PagesPanelState extends State<PagesPanel> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(context.l10n.pgPagesCount(pages.length), style: context.text.titleSmall),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(context.l10n.pgPagesCount(pages.length), style: context.text.titleSmall),
+                  ),
                 ),
                 IconButton(
                   tooltip: context.l10n.pgIndex,

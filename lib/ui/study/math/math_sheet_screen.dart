@@ -268,7 +268,7 @@ class _MathSheetScreenState extends State<MathSheetScreen> {
     return PopScope(
       onPopInvokedWithResult: (_, _) => _session.flush(),
       child: Scaffold(
-        backgroundColor: context.colors.surfaceContainerLow,
+        backgroundColor: context.colors.surface,
         appBar: AppBar(
           title: GestureDetector(
             onTap: _rename,
@@ -309,7 +309,7 @@ class _MathSheetScreenState extends State<MathSheetScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
       child: Material(
-        color: comment ? colors.surface.withValues(alpha: 0) : colors.surface,
+        color: comment ? colors.surface.withValues(alpha: 0) : colors.surfaceContainerLow,
         borderRadius: Radii.mdAll,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.xs, Spacing.xs, Spacing.sm),

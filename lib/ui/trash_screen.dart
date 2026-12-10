@@ -100,7 +100,7 @@ class _TrashScreenState extends State<TrashScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.delete_sweep_outlined,
+              sticker: 'trash',
               title: context.l10n.trashEmptyState,
               message: context.l10n.trashEmptyStateBody,
             ),

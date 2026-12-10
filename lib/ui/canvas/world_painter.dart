@@ -483,8 +483,9 @@ void paintStroke(Canvas canvas, Stroke stroke) {
   _fillPaint.color = StrokeEngine.paintColor(stroke);
   canvas.drawPath(path, _fillPaint);
 
-  // Si es una flecha, dibuja la cabeza triangular al final.
-  if (stroke.shapeType == 'arrow' && stroke.points.length >= 2) {
+  // Flechas antiguas (solo el asta): la cabeza se pinta aparte. Las nuevas
+  // la llevan en sus puntos.
+  if (stroke.shapeType == 'arrow' && stroke.points.length == 2) {
     _drawArrowHead(canvas, stroke);
   }
 }
@@ -492,7 +493,7 @@ void paintStroke(Canvas canvas, Stroke stroke) {
 /// Pinta el trazo en progreso (puntos aún cambiando: sin caché). Usa el
 /// mismo color/alpha y los mismos ajustes que tendrá al confirmarse.
 void paintActiveStroke(Canvas canvas, Stroke stroke) {
-  if (stroke.points.length < 2) return;
+  if (stroke.points.isEmpty) return;
   if (stroke.tool == ToolType.spray) {
     _drawSprayParticles(canvas, stroke);
     return;

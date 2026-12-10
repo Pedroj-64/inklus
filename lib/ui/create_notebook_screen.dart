@@ -1,952 +1,547 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:io';
+import 'dart:math' show min;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'theme/inklus_colors.dart';
-
 import '../constants.dart';
+import '../l10n/l10n.dart';
+import '../models/folder.dart';
+import '../models/note.dart';
 import '../models/template.dart';
 import '../services/image_service.dart';
-import '../services/pdf_import_service.dart';
-import 'widgets/dialogs.dart';
-import 'widgets/notebook_covers.dart';
-import '../l10n/l10n.dart';
+import '../services/storage_service.dart';
+import '../services/study_modules.dart';
+import 'study/open_note.dart' show noteKindLabel;
+import 'theme/inklus_colors.dart';
 import 'theme/tokens.dart';
+import 'widgets/dialogs.dart';
+import 'widgets/folders.dart';
+import 'widgets/hand_drawn.dart';
+import 'widgets/notebook_covers.dart';
+import 'widgets/paper_picker.dart';
+import 'widgets/pdf_pages.dart';
+import 'widgets/stickers.dart';
 
-/// Resultado de la pantalla de creación de cuaderno.
+/// Lo elegido en [CreateNotebookScreen].
 class CreateNotebookResult {
-  final String name;
-  final PageTemplate template;
-  final CoverStyle coverStyle;
-  final int? coverColorValue;
-  final String? coverImagePath;
-
-  /// Páginas de fondo (PDF o imágenes) para crear el cuaderno ya con ellas.
-  final List<({String path, int width, int height})> backgrounds;
-
   const CreateNotebookResult({
     required this.name,
     required this.template,
     required this.coverStyle,
+    this.kind = NoteKind.ink,
     this.coverColorValue,
     this.coverImagePath,
+    this.sticker,
+    this.folderId,
     this.backgrounds = const [],
   });
+
+  final String name;
+  final PageTemplate template;
+  final CoverStyle coverStyle;
+
+  /// Tipo de la primera nota.
+  final NoteKind kind;
+  final int? coverColorValue;
+  final String? coverImagePath;
+  final String? sticker;
+  final String? folderId;
+
+  /// Páginas de fondo (PDF o imágenes) para crear el cuaderno ya con ellas.
+  final List<({String path, int width, int height})> backgrounds;
 }
 
-/// Pantalla completa para crear un cuaderno nuevo.
-///
-/// Wizard de 2 pasos:
-/// - **Paso 1**: Nombre + portada (estilo + color con preview en vivo)
-/// - **Paso 2**: Plantilla (4 favoritas visibles + "Ver más" para expandir)
-class CreateNotebookScreen extends StatefulWidget {
-  final int notebookCount;
+/// Con qué empieza el cuaderno.
+enum _Start {
+  ink('pencil', NoteKind.ink),
+  document('document', NoteKind.document),
+  sheet('sheet', NoteKind.sheet),
+  math('calculator', NoteKind.math),
+  pdf('notepad', NoteKind.ink),
+  images('pictures', NoteKind.ink);
 
-  const CreateNotebookScreen({super.key, required this.notebookCount});
+  const _Start(this.sticker, this.kind);
+  final String sticker;
+  final NoteKind kind;
+}
+
+/// Crear un cuaderno (o editar nombre y portada de [editing]) en una sola
+/// pantalla: todo a la vista, con valores listos para pulsar «Crear» sin
+/// tocar nada y la vista previa siempre al lado.
+class CreateNotebookScreen extends StatefulWidget {
+  const CreateNotebookScreen({
+    super.key,
+    required this.notebookCount,
+    this.folders = const [],
+    this.folderId,
+    this.editing,
+    this.onFolderCreated,
+  });
+
+  final int notebookCount;
+  final List<Folder> folders;
+
+  /// Carpeta abierta al pulsar «Nuevo cuaderno»: ya viene elegida.
+  final String? folderId;
+  final NotebookMeta? editing;
+
+  /// Guarda una carpeta creada desde aquí.
+  final Future<void> Function(Folder folder)? onFolderCreated;
 
   @override
   State<CreateNotebookScreen> createState() => _CreateNotebookScreenState();
 }
 
 class _CreateNotebookScreenState extends State<CreateNotebookScreen> {
-  late TextEditingController _nameController;
-  int _currentStep = 0; // 0 = nombre+portada, 1 = plantilla
-  CoverStyle _coverStyle = CoverStyle.simple;
-  int? _coverColorValue;
-  String? _coverImagePath;
-  TemplateType _templateType = TemplateType.blank;
+  final _name = TextEditingController();
+  late final List<Folder> _folders = [...widget.folders];
+  late String? _folderId = widget.folderId;
+
+  late CoverStyle _coverStyle = CoverStyle.values.asNameMap()[widget.editing?.coverStyle] ?? CoverStyle.simple;
+  late int? _color = widget.editing == null
+      // Cada cuaderno nuevo sale de un color distinto: se reconocen de un vistazo.
+      ? kCoverColors[1 + widget.notebookCount % (kCoverColors.length - 1)].$2
+      : widget.editing!.colorValue;
+  late String? _coverImage = widget.editing?.coverImagePath;
+  late String? _sticker = widget.editing?.sticker;
+
+  _Start _start = _Start.ink;
+  TemplateType _paper = TemplateType.ruled;
   bool _infinite = true;
-  bool _showAllTemplates = false;
   List<({String path, int width, int height})> _backgrounds = [];
-  String? _backgroundsName;
-  final double _spacing = 52;
+  String _fileName = '';
 
-  // Colores de portada disponibles
-  // (la misma paleta que el resto de la app, sin "Sin color")
-  static final _coverColors = kCoverColors.skip(1).toList();
-
-  /// Plantillas favoritas (las más usadas, se muestran primero).
-  static const _favoriteTemplates = <(TemplateType, IconData, String)>[
-    (TemplateType.blank, Icons.crop_free, ''),
-    (TemplateType.ruled, Icons.subject, ''),
-    (TemplateType.grid, Icons.grid_on, ''),
-    (TemplateType.sheet, Icons.description, ''),
-  ];
-
-  /// Todas las plantillas disponibles.
-  static const _allTemplates = <(TemplateType, IconData, String)>[
-    (TemplateType.blank, Icons.crop_free, ''),
-    (TemplateType.ruled, Icons.subject, ''),
-    (TemplateType.grid, Icons.grid_on, ''),
-    (TemplateType.dots, Icons.grain, ''),
-    (TemplateType.music, Icons.music_note, ''),
-    (TemplateType.planner, Icons.view_week, ''),
-    (TemplateType.habit, Icons.check_box_outlined, ''),
-    (TemplateType.millimeter, Icons.straighten, ''),
-    (TemplateType.sheet, Icons.description, ''),
-    (TemplateType.cornell, Icons.vertical_split, ''),
-    (TemplateType.weekly, Icons.calendar_view_week, ''),
-    (TemplateType.monthly, Icons.calendar_month, ''),
-    (TemplateType.todo, Icons.checklist, ''),
-    (TemplateType.storyboard, Icons.movie_creation_outlined, ''),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController();
-    _coverColorValue = _coverColors[0].$2;
-    _nameController.addListener(() => setState(() {}));
-  }
-
-  bool _nameInitialized = false;
+  bool get _editing => widget.editing != null;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_nameInitialized) {
-      _nameInitialized = true;
-      _nameController.text = context.l10n.createDefaultName(
-        widget.notebookCount,
-      );
+    if (_name.text.isEmpty) {
+      final editing = widget.editing;
+      _name.text = editing == null
+          ? context.l10n.createDefaultName(widget.notebookCount)
+          : displayTitle(context.l10n, editing.title);
+      // Seleccionado: al tocar el campo se escribe encima, sin borrar antes.
+      _name.selection = TextSelection(baseOffset: 0, extentOffset: _name.text.length);
     }
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _name.dispose();
     super.dispose();
   }
 
-  Color get _effectiveCoverColor => _coverColorValue != null
-      ? Color(_coverColorValue!)
-      : context.colors.primary;
-
-  PageTemplate get _selectedTemplate => PageTemplate(
-    type: _templateType,
-    spacing: _spacing,
-    lineColorValue: _lineColor.toARGB32(),
-    infiniteFill: _infinite,
-  );
-
-  Color get _lineColor => const Color(0xFF9DB6D9);
-
-  bool get _showInfiniteToggle =>
-      _templateType != TemplateType.blank &&
-      _templateType != TemplateType.sheet &&
-      !kStructuredTemplates.contains(_templateType);
-
-  List<(TemplateType, IconData, String)> get _visibleTemplates =>
-      _showAllTemplates ? _allTemplates : _favoriteTemplates;
-
-  /// Elige una imagen del dispositivo como portada.
   Future<void> _pickCoverImage() async {
-    final files = await FilePicker.pickFiles(type: FileType.image);
-    if (files.isNotEmpty && files.first.path != null && mounted) {
-      setState(() {
-        _coverStyle = CoverStyle.custom;
-        _coverImagePath = files.first.path;
-      });
+    final file = await FilePicker.pickFile(type: FileType.image);
+    if (file?.path == null || !mounted) return;
+    try {
+      // Copia propia: la del selector está en la caché y Android la borra.
+      final local = await ImageService().importToApp(file!.path!);
+      if (mounted) {
+        setState(() {
+          _coverStyle = CoverStyle.custom;
+          _coverImage = local;
+        });
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, context.l10n.edInsertImageFailed('$e'));
     }
   }
 
-  static String _tplLabel(BuildContext context, TemplateType t) => switch (t) {
-    TemplateType.blank => context.l10n.createTplBlank,
-    TemplateType.ruled => context.l10n.createTplRuled,
-    TemplateType.grid => context.l10n.createTplGrid,
-    TemplateType.dots => context.l10n.createTplDots,
-    TemplateType.music => context.l10n.createTplMusic,
-    TemplateType.cornell => context.l10n.createTplCornell,
-    TemplateType.weekly => context.l10n.createTplWeekly,
-    TemplateType.monthly => context.l10n.createTplMonthly,
-    TemplateType.todo => context.l10n.createTplTodo,
-    TemplateType.storyboard => context.l10n.createTplStoryboard,
-    TemplateType.millimeter => context.l10n.createTplMillimeter,
-    TemplateType.planner => context.l10n.createTplPlanner,
-    TemplateType.habit => context.l10n.createTplHabit,
-    _ => context.l10n.createTplSheet,
-  };
-
-  void _nextStep() {
-    if (_nameController.text.trim().isEmpty) return;
-    setState(() => _currentStep = 1);
+  Future<void> _choose(_Start start) async {
+    if (start != _Start.pdf && start != _Start.images) {
+      setState(() {
+        _start = start;
+        _backgrounds = [];
+      });
+      return;
+    }
+    final picked = start == _Start.pdf ? await pickPdfPages(context) : await _pickImages();
+    if (picked == null || picked.pages.isEmpty || !mounted) return;
+    final dot = picked.name.lastIndexOf('.');
+    setState(() {
+      // El nombre del archivo, si el usuario no ha escrito otro.
+      if (_name.text.trim() == context.l10n.createDefaultName(widget.notebookCount)) {
+        _name.text = dot > 0 ? picked.name.substring(0, dot) : picked.name;
+      }
+      _start = start;
+      _backgrounds = picked.pages;
+      _fileName = picked.name;
+    });
   }
 
-  void _prevStep() {
-    setState(() => _currentStep = 0);
+  Future<({List<({String path, int width, int height})> pages, String name})?> _pickImages() async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (files.isEmpty || !mounted) return null;
+    final service = ImageService();
+    try {
+      final pages = await runWithLoading(context, () async {
+        final list = <({String path, int width, int height})>[];
+        for (final f in files) {
+          if (f.path == null) continue;
+          final local = await service.importToApp(f.path!);
+          final img = await service.decode(local);
+          list.add((path: local, width: img.width, height: img.height));
+          img.dispose();
+        }
+        return list;
+      });
+      return (pages: pages, name: files.first.name);
+    } catch (e) {
+      if (mounted) showSnack(context, context.l10n.edInsertImageFailed('$e'));
+      return null;
+    }
   }
 
-  void _create() {
-    final name = _nameController.text.trim();
+  void _done() {
+    final name = _name.text.trim();
     if (name.isEmpty) return;
     Navigator.pop(
       context,
       CreateNotebookResult(
         name: name,
-        template: _selectedTemplate,
+        kind: _start.kind,
+        template: paperTemplate(_paper, infinite: _infinite),
         coverStyle: _coverStyle,
-        coverColorValue: _coverColorValue,
-        coverImagePath: _coverStyle == CoverStyle.custom
-            ? _coverImagePath
-            : null,
+        coverColorValue: _color,
+        coverImagePath: _coverStyle == CoverStyle.custom ? _coverImage : null,
+        sticker: _sticker,
+        folderId: _folderId,
         backgrounds: _backgrounds,
       ),
     );
   }
 
-  void _setBackgrounds(
-    List<({String path, int width, int height})> pages,
-    String name,
-  ) {
-    if (pages.isEmpty || !mounted) return;
-    setState(() {
-      _backgrounds = pages;
-      _backgroundsName = name;
-    });
-  }
-
-  /// Cuaderno a partir de un PDF: una página por hoja del PDF.
-  Future<void> _pickPdf() async {
-    if (!PdfImportService.isSupported) {
-      showSnack(context, context.l10n.pdfUnsupported);
-      return;
-    }
-    final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['pdf'],
-    );
-    final path = file?.path;
-    if (path == null || !mounted) return;
-    final l10n = context.l10n;
-    final pages = await runWithLoading(
-      context,
-      () async => [
-        await for (final p in PdfImportService.importPages(path))
-          (path: p.path, width: p.widthPx, height: p.heightPx),
-      ],
-    );
-    if (!mounted) return;
-    if (pages.isEmpty) {
-      showSnack(context, l10n.pdfReadFailed);
-      return;
-    }
-    _setBackgrounds(pages, file!.name);
-  }
-
-  /// Cuaderno a partir de imágenes: una página por imagen.
-  Future<void> _pickImages() async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.image,
-    );
-    if (files.isEmpty || !mounted) return;
-    final service = ImageService();
-    final pages = await runWithLoading(context, () async {
-      final list = <({String path, int width, int height})>[];
-      for (final f in files) {
-        if (f.path == null) continue;
-        final local = await service.importToApp(f.path!);
-        final img = await service.decode(local);
-        list.add((path: local, width: img.width, height: img.height));
-        img.dispose();
-      }
-      return list;
-    });
-    _setBackgrounds(pages, files.first.name);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
+    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final l = context.l10n;
+    final preview = ListenableBuilder(listenable: _name, builder: (context, _) => _preview(wide ? 212 : 128));
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          context.l10n.createTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: false,
         leading: IconButton(
-          tooltip: context.l10n.commonClose,
+          tooltip: l.commonClose,
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
         ),
-        // Indicador de progreso
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4),
-          child: _StepIndicator(currentStep: _currentStep),
+        title: HandTitle(_editing ? l.libEditNotebook : l.createTitle),
+        centerTitle: false,
+      ),
+      body: SafeArea(
+        child: Row(
+          children: [
+            if (wide)
+              SizedBox(
+                width: 340,
+                child: GraphPaper(child: Center(child: SingleChildScrollView(child: preview))),
+              ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.xl, Spacing.xxl),
+                children: [
+                  if (!wide) Center(child: preview),
+                  for (final section in [
+                    _nameField(),
+                    if (!_editing) ...[
+                      _section(l.createWhat, _starts()),
+                      if (_start == _Start.ink) _section(l.createPaper, _papers()),
+                    ],
+                    _section(l.createCover, _cover()),
+                    _section(l.createSticker, StickerPicker(selected: _sticker, onSelect: (s) => setState(() => _sticker = s))),
+                  ])
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: section),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        transitionBuilder: (child, animation) {
-          final isNewChild = child.key == const ValueKey(1);
-          return SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: isNewChild
-                      ? const Offset(0.3, 0)
-                      : const Offset(-0.3, 0),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                  ),
+      // Siempre a mano: no hay que bajar hasta el final para crear.
+      bottomNavigationBar: Material(
+        color: context.colors.surfaceContainer,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.xl, vertical: Spacing.md),
+            child: Align(
+              alignment: Alignment.centerRight,
+              heightFactor: 1,
+              child: ListenableBuilder(
+                listenable: _name,
+                builder: (context, _) => FilledButton.icon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(200, 52)),
+                  onPressed: _name.text.trim().isEmpty ? null : _done,
+                  icon: Icon(_editing ? Icons.check : Icons.auto_stories_outlined),
+                  label: Text(_editing ? l.commonSave : l.createAction),
                 ),
-            child: FadeTransition(opacity: animation, child: child),
-          );
-        },
-        child: _currentStep == 0 ? _buildStep1(isDark) : _buildStep2(isDark),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  // ------------------------------------------------------------------------
-  // PASO 1: Nombre + Portada
-  // ------------------------------------------------------------------------
-
-  Widget _buildStep1(bool isDark) {
-    return SingleChildScrollView(
-      key: const ValueKey(0),
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.xl,
-        Spacing.sm,
-        Spacing.xl,
-        Spacing.xl,
+  /// El cuaderno, con su primera hoja asomando por detrás.
+  Widget _preview(double width) {
+    final height = width * 1.36;
+    Widget paper;
+    if (_backgrounds.isNotEmpty) {
+      paper = Image.file(File(_backgrounds.first.path), fit: BoxFit.cover, alignment: Alignment.topCenter);
+    } else if (_start == _Start.ink) {
+      paper = PaperPreview(_paper);
+    } else {
+      paper = ColoredBox(
+        color: context.inklus.paper,
+        child: Align(alignment: const Alignment(0.9, 0.9), child: Sticker(_start.sticker, size: width * 0.3)),
+      );
+    }
+    return ExcludeSemantics(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: width * 0.14),
+        child: SizedBox(
+          width: width * 1.3,
+          height: height * 1.04,
+          child: Stack(
+            children: [
+              if (!_editing)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Transform.rotate(
+                    angle: 0.07,
+                    child: Container(
+                      width: width * 0.94,
+                      height: height * 0.94,
+                      decoration: BoxDecoration(boxShadow: context.shadowSoft),
+                      child: paper,
+                    ),
+                  ),
+                ),
+              Positioned(
+                left: _editing ? width * 0.15 : 0,
+                bottom: 0,
+                child: Transform.rotate(
+                  angle: -0.03,
+                  child: Container(
+                    width: width,
+                    height: height,
+                    decoration: BoxDecoration(borderRadius: Radii.mdAll, boxShadow: context.shadowRaised),
+                    child: NotebookCover(
+                      title: _name.text.trim(),
+                      color: _color == null ? null : Color(_color!),
+                      style: _coverStyle.name,
+                      imagePath: _coverImage,
+                      sticker: _sticker,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      child: Column(
+    );
+  }
+
+  Widget _section(String title, Widget child) => Padding(
+        padding: const EdgeInsets.only(top: Spacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: context.text.titleMedium),
+            const SizedBox(height: Spacing.md),
+            child,
+          ],
+        ),
+      );
+
+  Widget _nameField() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ---- Nombre ----
-          Text(
-            context.l10n.createName,
-            style: context.text.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.colors.onSurfaceVariant,
-            ),
-          ),
           const SizedBox(height: Spacing.sm),
           TextField(
-            controller: _nameController,
-            autofocus: true,
-            decoration: InputDecoration(
-              hintText: context.l10n.createNameHint,
-              border: const OutlineInputBorder(borderRadius: Radii.mdAll),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: Spacing.lg,
-                vertical: 14,
-              ),
-            ),
+            controller: _name,
             textCapitalization: TextCapitalization.sentences,
-            onSubmitted: (_) => _nextStep(),
-          ),
-          const SizedBox(height: 28),
-
-          // ---- Portada ----
-          Text(
-            context.l10n.createCover,
-            style: context.text.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.colors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: Spacing.sm),
-
-          // Preview de la portada
-          Center(
-            child: Container(
-              width: 180,
-              height: 252,
-              decoration: BoxDecoration(
-                borderRadius: Radii.mdAll,
-                boxShadow: context.shadowSoft,
-              ),
-              child: ClipRRect(
-                borderRadius: Radii.mdAll,
-                child:
-                    _coverStyle == CoverStyle.custom && _coverImagePath != null
-                    ? Image.file(
-                        File(_coverImagePath!),
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => CustomPaint(
-                          painter: NotebookCoverPainter(
-                            style: CoverStyle.simple,
-                            color: _effectiveCoverColor,
-                            isDark: isDark,
-                          ),
-                        ),
-                      )
-                    : CustomPaint(
-                        painter: NotebookCoverPainter(
-                          style: _coverStyle,
-                          color: _effectiveCoverColor,
-                          isDark: isDark,
-                        ),
-                      ),
-              ),
-            ),
+            decoration: InputDecoration(labelText: context.l10n.createName, hintText: context.l10n.createNameHint),
+            onSubmitted: (_) => _done(),
           ),
           const SizedBox(height: Spacing.md),
-
-          // Diseños de portada (con su nombre) + "Tu imagen" bien visible.
-          Text(
-            context.l10n.createDesign,
-            style: context.text.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.colors.onSurfaceVariant,
-            ),
+          FolderPicker(
+            folders: _folders,
+            selected: _folderId,
+            onSelect: (id) => setState(() => _folderId = id),
+            onCreate: (f) async {
+              await widget.onFolderCreated?.call(f);
+              if (mounted) {
+                setState(() {
+                  _folders.add(f);
+                  _folderId = f.id;
+                });
+              }
+            },
           ),
-          const SizedBox(height: Spacing.sm),
+        ],
+      );
+
+  Widget _starts() {
+    final l = context.l10n;
+    final kinds = StudyModules.creatableKinds;
+    (String, String) text(_Start s) => switch (s) {
+          _Start.ink => (noteKindLabel(l, s.kind), l.kindInkHint),
+          _Start.document => (noteKindLabel(l, s.kind), l.kindDocumentHint),
+          _Start.sheet => (noteKindLabel(l, s.kind), l.kindSheetHint),
+          _Start.math => (noteKindLabel(l, s.kind), l.kindMathHint),
+          _Start.pdf => (l.createFromPdf, _start == s ? _fileLine : l.createPdfHint),
+          _Start.images => (l.createFromImages, _start == s ? _fileLine : l.createImagesHint),
+        };
+    return LayoutBuilder(builder: (context, box) {
+      final columns = (box.maxWidth / 230).floor().clamp(1, 3);
+      final width = (box.maxWidth - Spacing.md * (columns - 1)) / columns;
+      return Wrap(
+        spacing: Spacing.md,
+        runSpacing: Spacing.md,
+        children: [
+          for (final s in _Start.values)
+            if (kinds.contains(s.kind))
+              SizedBox(
+                width: width,
+                child: _StartCard(
+                  sticker: s.sticker,
+                  title: text(s).$1,
+                  subtitle: text(s).$2,
+                  selected: s == _start,
+                  onTap: () => _choose(s),
+                ),
+              ),
+        ],
+      );
+    });
+  }
+
+  String get _fileLine => '$_fileName (${context.l10n.createFromFilePages(_backgrounds.length)})';
+
+  Widget _papers() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PaperPicker(selected: _paper, onSelect: (t) => setState(() => _paper = t)),
+          if (PageTemplate.supportsInfiniteToggle(_paper))
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.createInfinite),
+              subtitle: Text(_infinite ? context.l10n.createInfiniteOn : context.l10n.createInfiniteOff),
+              value: _infinite,
+              onChanged: (v) => setState(() => _infinite = v),
+            ),
+        ],
+      );
+
+  Widget _cover() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CoverColorPicker(selected: _color, onSelect: (c) => setState(() => _color = c)),
+          const SizedBox(height: Spacing.md),
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: Spacing.md,
+            runSpacing: Spacing.md,
             children: [
               for (final style in kPaintedCoverStyles)
-                _CoverTile(
+                PickTile(
                   label: coverStyleName(context.l10n, style),
                   selected: style == _coverStyle,
                   onTap: () => setState(() => _coverStyle = style),
                   child: CustomPaint(
                     painter: NotebookCoverPainter(
                       style: style,
-                      color: _effectiveCoverColor,
-                      isDark: isDark,
+                      color: _color == null ? context.colors.primary : Color(_color!),
+                      isDark: context.isDark,
                     ),
                   ),
                 ),
-              _CoverTile(
-                label: _coverImagePath == null
-                    ? context.l10n.createYourImage
-                    : context.l10n.createChangeImage,
-                selected:
-                    _coverStyle == CoverStyle.custom && _coverImagePath != null,
-                dashed: _coverImagePath == null,
+              PickTile(
+                label: _coverImage == null ? context.l10n.createYourImage : context.l10n.createChangeImage,
+                selected: _coverStyle == CoverStyle.custom && _coverImage != null,
                 onTap: _pickCoverImage,
-                child: _coverImagePath != null
-                    ? Image.file(
-                        File(_coverImagePath!),
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const _AddImagePlaceholder(),
+                child: _coverImage == null
+                    ? ColoredBox(
+                        color: context.colors.surfaceContainerHighest,
+                        child: const Center(child: Sticker('pictures', size: 56)),
                       )
-                    : const _AddImagePlaceholder(),
+                    : Image.file(
+                        File(_coverImage!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const Center(child: Sticker('pictures', size: 56)),
+                      ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Text(
-            context.l10n.createColor,
-            style: context.text.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.colors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: Spacing.sm),
+        ],
+      );
+}
 
-          // Selector de color de portada
-          SizedBox(
-            height: Sizes.minTouch,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _coverColors.length,
-              separatorBuilder: (_, _) => const SizedBox(width: Spacing.xs),
-              itemBuilder: (context, index) {
-                final (_, colorValue) = _coverColors[index];
-                final isSelected = colorValue == _coverColorValue;
-                return Semantics(
-                  button: true,
-                  selected: isSelected,
-                  label: coverColorName(context.l10n, colorValue),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _coverColorValue = colorValue),
-                    // Área táctil de 48 dp alrededor de la muestra de 36.
-                    child: Tooltip(
-                      message: coverColorName(context.l10n, colorValue),
-                      child: Padding(
-                        padding: const EdgeInsets.all(
-                          Spacing.sm - Spacing.xxs * 1,
-                        ),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(colorValue!),
-                            border: Border.all(
-                              color: isSelected
-                                  ? Colors.white
-                                  : context.colors.outline,
-                              width: isSelected ? 3 : 1,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: Color(colorValue).withAlpha(80),
-                                      blurRadius: 6,
-                                      spreadRadius: 1,
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: isSelected
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 16,
-                                  color: Colors.white,
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 40),
+class _StartCard extends StatelessWidget {
+  const _StartCard({
+    required this.sticker,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
 
-          // Botón siguiente
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: FilledButton(
-              onPressed: _nameController.text.trim().isEmpty ? null : _nextStep,
-              style: FilledButton.styleFrom(
-                shape: const RoundedRectangleBorder(borderRadius: Radii.mdAll),
-              ),
+  final String sticker;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = selected ? context.inklus.onMarker : context.colors.onSurface;
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: selected ? context.inklus.marker : context.colors.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.lgAll,
+          side: BorderSide(color: selected ? context.inklus.onMarker : context.colors.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 76),
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.md),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    context.l10n.createNext,
-                    style: context.text.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                  Sticker(sticker, size: min(48, MediaQuery.sizeOf(context).width * 0.12)),
+                  const SizedBox(width: Spacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(title, style: context.text.titleSmall?.copyWith(color: ink)),
+                        Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.bodySmall?.copyWith(color: ink),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: Spacing.sm),
-                  const Icon(Icons.arrow_forward, size: 20),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: Spacing.lg),
-        ],
-      ),
-    );
-  }
-
-  // ------------------------------------------------------------------------
-  // PASO 2: Plantilla
-  // ------------------------------------------------------------------------
-
-  Widget _buildStep2(bool isDark) {
-    return SingleChildScrollView(
-      key: const ValueKey(1),
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.xl,
-        Spacing.sm,
-        Spacing.xl,
-        Spacing.xl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Resumen del paso 1
-          Container(
-            padding: const EdgeInsets.all(Spacing.md),
-            decoration: BoxDecoration(
-              color: context.colors.primary.withAlpha(15),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: context.colors.primary.withAlpha(40)),
-            ),
-            child: Row(
-              children: [
-                // Mini portada
-                Container(
-                  width: 40,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: CustomPaint(
-                      painter: NotebookCoverPainter(
-                        style: _coverStyle,
-                        color: _effectiveCoverColor,
-                        isDark: isDark,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Spacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _nameController.text.trim(),
-                        style: context.text.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: Spacing.xxs),
-                      Text(
-                        context.l10n.createStep2,
-                        style: context.text.labelSmall?.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: context.l10n.createBackToStep1,
-                  icon: const Icon(Icons.edit_outlined, size: 20),
-                  onPressed: _prevStep,
-                  padding: const EdgeInsets.all(Spacing.sm),
-                  constraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: 40,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Spacing.xl),
-
-          // ---- Empezar desde un archivo (PDF / imágenes) ----
-          if (_backgrounds.isNotEmpty)
-            Card(
-              margin: EdgeInsets.zero,
-              child: ListTile(
-                leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(_backgroundsName ?? ''),
-                subtitle: Text(
-                  context.l10n.createFromFilePages(_backgrounds.length),
-                ),
-                trailing: IconButton(
-                  tooltip: context.l10n.createFromFileRemove,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(() => _backgrounds = []),
-                ),
-              ),
-            )
-          else ...[
-            // ---- Plantilla ----
-            Text(
-              context.l10n.createTemplate,
-              style: context.text.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: Spacing.md),
-
-            // Grid de plantillas
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (type, icon, label) in _visibleTemplates)
-                  _templateTile(type, icon, label),
-              ],
-            ),
-
-            // Botón ver más / ver menos
-            if (!_showAllTemplates)
-              Padding(
-                padding: const EdgeInsets.only(top: Spacing.md),
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _showAllTemplates = true),
-                  icon: const Icon(Icons.expand_more, size: 18),
-                  label: Text(context.l10n.createMoreTemplates),
-                ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.only(top: Spacing.md),
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _showAllTemplates = false),
-                  icon: const Icon(Icons.expand_less, size: 18),
-                  label: Text(context.l10n.createFewer),
-                ),
-              ),
-
-            // Toggle infinito/finito para tipos que lo soportan
-            if (_showInfiniteToggle) ...[
-              const SizedBox(height: Spacing.lg),
-              SwitchListTile(
-                title: Text(
-                  context.l10n.createInfinite,
-                  style: context.text.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  _infinite
-                      ? context.l10n.createInfiniteOn
-                      : context.l10n.createInfiniteOff,
-                  style: context.text.labelSmall?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-                value: _infinite,
-                onChanged: (v) => setState(() => _infinite = v),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-              ),
-            ],
-
-            const SizedBox(height: Spacing.xl),
-            Text(
-              context.l10n.createFromFile,
-              style: context.text.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: Spacing.xs),
-            Text(
-              context.l10n.createFromFileHint,
-              style: context.text.labelSmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: Spacing.md),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _pickPdf,
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: Text(context.l10n.createFromPdf),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _pickImages,
-                  icon: const Icon(Icons.image_outlined),
-                  label: Text(context.l10n.createFromImages),
-                ),
-              ],
-            ),
-          ],
-
-          const SizedBox(height: Spacing.xxl),
-
-          // Botón crear
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: FilledButton(
-              onPressed: _create,
-              style: FilledButton.styleFrom(
-                shape: const RoundedRectangleBorder(borderRadius: Radii.mdAll),
-              ),
-              child: Text(
-                context.l10n.createAction,
-                style: context.text.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: Spacing.lg),
-        ],
-      ),
-    );
-  }
-
-  Widget _templateTile(TemplateType type, IconData icon, String _) {
-    final label = _tplLabel(context, type);
-    final isSelected = _templateType == type;
-    return GestureDetector(
-      onTap: () => setState(() => _templateType = type),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.colors.primary.withAlpha(20)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? context.colors.primary : context.colors.outline,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected
-                  ? context.colors.primary
-                  : context.colors.onSurfaceVariant,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: context.text.labelMedium?.copyWith(
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected
-                    ? context.colors.primary
-                    : context.colors.onSurfaceVariant,
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
-}
-
-/// Indicador de progreso del wizard (pasos 1 y 2).
-class _StepIndicator extends StatelessWidget {
-  final int currentStep;
-  const _StepIndicator({required this.currentStep});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Container(height: 3, color: context.colors.primary)),
-        const SizedBox(width: Spacing.xs),
-        Expanded(
-          child: Container(
-            height: 3,
-            color: currentStep >= 1
-                ? context.colors.primary
-                : context.colors.outlineVariant,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Miniatura de un diseño de portada con su nombre. Con [dashed] (la de
-/// "Tu imagen" sin imagen aún) el borde es discontinuo para que se lea como
-/// un botón de añadir.
-class _CoverTile extends StatelessWidget {
-  const _CoverTile({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    required this.child,
-    this.dashed = false,
-  });
-
-  final String label;
-  final bool selected;
-  final bool dashed;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colors;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: context.l10n.createCoverSemantics(label),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Radii.mdAll,
-        child: SizedBox(
-          width: 88,
-          child: Column(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 88,
-                height: 118,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  borderRadius: Radii.mdAll,
-                  border: Border.all(
-                    color: selected ? scheme.primary : scheme.outlineVariant,
-                    width: selected ? 2.5 : 1,
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
-                  child: dashed
-                      ? CustomPaint(
-                          foregroundPainter: _DashedBorderPainter(
-                            scheme.primary,
-                          ),
-                          child: child,
-                        )
-                      : child,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.labelSmall?.copyWith(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AddImagePlaceholder extends StatelessWidget {
-  const _AddImagePlaceholder();
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.colors.primaryContainer.withAlpha(110),
-    child: Center(
-      child: Icon(
-        Icons.add_photo_alternate_outlined,
-        size: 34,
-        color: context.colors.primary,
-      ),
-    ),
-  );
-}
-
-class _DashedBorderPainter extends CustomPainter {
-  _DashedBorderPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6;
-    final rrect = RRect.fromRectAndRadius(
-      (Offset.zero & size).deflate(3),
-      const Radius.circular(8),
-    );
-    final path = Path()..addRRect(rrect);
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + 6), paint);
-        d += 11;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
 }

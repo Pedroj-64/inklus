@@ -4,6 +4,104 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 Cada versión se escribe en español y en inglés (sección `### English`): el workflow de release copia la sección completa a las notas de GitHub.
 
+## [Sin publicar]
+
+## [3.1.0] — 2026-12-10
+
+Esta versión no añade módulos: afina lo central, que es escribir, el lápiz y los PDF, y le da cara propia a la app.
+
+### Cambiado
+- **Diseño nuevo, de libreta**: papel cuadriculado, títulos a mano subrayados con marcatextos, barra lateral de tinta azul con la sección abierta como separador, etiquetas manuscritas en las portadas y modo oscuro en azul tinta.
+- **Las plumas se dibujan** en la barra del editor: cada una con su forma, su tinta y su grosor, y la que usas sobresale.
+- **Crear un cuaderno**, en una sola pantalla y viéndolo al momento: nombre, carpeta, con qué empiezas (escritura, documento, hoja de cálculo, hoja matemática, PDF o imágenes), papel, portada y sticker. Al crearlo se abre su primera hoja. Con «Nombre y portada» lo cambias después en la misma pantalla.
+- **Los papeles se ven como son**: los tres selectores enseñan el papel de verdad, no un icono.
+- **Menús más cortos**: en el editor, lo de cada día está a un toque y lo demás agrupado; respaldos y estadísticas quedan solo en Configuración. Las carpetas inteligentes pasan a «Filtrar».
+- **La barra de la selección aparece junto a lo seleccionado** y lo sigue: cortar, copiar, duplicar, color y eliminar a la vista, y el resto en ⋮ con su nombre.
+- Los ajustes de escritura (dedo, tachar para borrar, vibración…) salen del menú «Ver» y quedan juntos en Lápiz y botones.
+
+### Añadido
+- **Carpetas** con color y sticker: carpetas → cuadernos → notas. Mantén pulsado un cuaderno y arrástralo a una, o usa «Mover a una carpeta». Buscar mira en todas. Van en el respaldo completo.
+- **40 stickers** para portadas y carpetas, que también animan las pantallas vacías.
+- **Lazo**: toca algo para seleccionarlo, arrastra la selección desde dentro, elige forma libre o rectángulo y si coge escritura, imágenes o texto. Ya no arrastra trazos que apenas rozas.
+- **Figuras**: además de rectas, círculos y rectángulos, reconoce rectángulos y óvalos inclinados, cuadrados, rombos, polígonos, flechas de un trazo y curvas. Sin levantar el lápiz puedes ajustarla, y deshacer te devuelve tu trazo. Lo ya dibujado se endereza con «Convertir en figura».
+- **Lápiz y botones** (⋮ del editor y Configuración): muestra qué lápiz se ha detectado, deja probarlo (presión y botones en vivo) y elegir qué hace cada botón al **mantenerlo y escribir**, **pulsarlo** o **pulsarlo dos veces**: borrador, herramienta anterior, siguiente pluma, resaltador, lazo, deshacer, rehacer o nada.
+- **Más lápices reconocidos**: botones laterales de tabletas que los informan de otra forma (antes se perdían), lápices Bluetooth que mandan teclas y doble toque del M-Pencil de Huawei. Si un botón no responde, Inklus lo **aprende** al pulsarlo.
+- **PDF como plantilla**: «Imagen o PDF» en el selector. Si tiene varias páginas, usas la primera como papel o las añades todas.
+- Importar un PDF muestra el avance por páginas y se puede cancelar.
+
+### Corregido
+- **Actualizar sin desinstalar**: la app ofrecía el APK universal, que Android rechazaba como versión anterior si tenías el de tu procesador. Ahora ofrece el que corresponde, y todos llevan el mismo número.
+- «Buscar actualizaciones» decía que tenías la última versión aunque no hubiera conexión.
+- **Duplicar un cuaderno o una nota perdía datos**: el contenido de documentos, hojas y libros, los audios, las tarjetas y la portada.
+- La imagen propia de portada podía desaparecer: se guardaba la del selector, no una copia.
+- La miniatura de una nota no se actualizaba al volver de escribir.
+- **Los puntos se perdían**: un toque sin mover el lápiz (el punto de la «i», un punto final) no dejaba tinta.
+- **La tinta no llegaba a la punta**: los trazos terminaban un poco antes de donde se levantaba el lápiz.
+- Manchones al empezar o acabar un trazo con lápices que informan presión 0, y presión ignorada en los que usan otro rango.
+- Si el sistema interrumpía el lápiz a mitad de un trazo, el trazo desaparecía.
+- Tras detectar un lápiz no había forma de volver a escribir con el dedo: ahora está en Lápiz y botones. La vibración se recuerda.
+- PDF grandes podían cerrar la app por falta de memoria: ahora se procesan página a página, con más nitidez.
+- Importar un PDF desde una hoja sin anotar de otro PDF **la sustituía**. Añadir una página tras un PDF repetía su hoja.
+- La hoja de un PDF o de una plantilla propia podía quedarse en blanco al aplicarla o al desplazarse.
+- Android no ofrecía Inklus para abrir PDF, Word, Excel y EPUB, y la nota perdía el nombre del archivo.
+- Texto ilegible (oscuro sobre azul) en «Siguiente» y «Crear cuaderno» y en las cabeceras de la hoja de cálculo.
+- **En teléfono las plumas no se veían**: la barra del editor se desbordaba. Ahora tiene dos filas, y los controles de página y zoom ya no se pisan.
+- La miniatura de una nota enseña el principio de la página, no el centro.
+- PDF sin extensión o con bytes antes de la cabecera no se reconocían; los protegidos con contraseña dan un aviso claro.
+- Una imagen como hoja fija usaba sus píxeles como tamaño: con una foto grande la letra salía diminuta.
+
+### Créditos
+- Stickers basados en [Streamline Freehand](https://www.streamlinehq.com) (CC BY 4.0).
+- El código de tecla del M-Pencil viene del fork [PyrhoMits/not3](https://github.com/PyrhoMits/not3) (GPL-3.0). ¡Gracias!
+
+### English
+
+No new modules in this version: it refines the core, which is writing, the pen and PDFs, and gives the app a look of its own.
+
+**Changed**
+- **New notebook look**: graph paper, handwritten titles underlined with a highlighter, an ink-blue sidebar with the open section as a divider tab, handwritten labels on covers and an ink-blue dark mode.
+- **Pens are drawn** in the editor toolbar: each with its own shape, ink and thickness, and the one in use sticks out.
+- **Creating a notebook** takes one screen, and you see it as you go: name, folder, what you start with (handwriting, document, spreadsheet, math sheet, PDF or images), paper, cover and sticker. Its first page opens right away. “Name and cover” changes it later on the same screen.
+- **Papers look like what they are**: all three pickers show the real paper instead of an icon.
+- **Shorter menus**: in the editor, everyday actions are one tap away and the rest is grouped; backups and statistics live only in Settings. Smart folders are now “Filter”.
+- **The selection bar appears next to what you selected** and follows it: cut, copy, duplicate, colour and delete in view, the rest under ⋮ with names.
+- Writing settings (finger, scribble to erase, vibration…) move out of the “View” menu and live together in Pen and buttons.
+
+**Added**
+- **Folders** with a colour and a sticker: folders → notebooks → notes. Hold a notebook and drag it onto one, or use “Move to folder”. Search looks in all of them. They are part of the full backup.
+- **40 stickers** for covers and folders, which also liven up empty screens.
+- **Lasso**: tap something to select it, drag the selection from inside, choose freehand or rectangle and whether it picks handwriting, images or text. It no longer grabs strokes you barely touch.
+- **Shapes**: besides lines, circles and rectangles, it recognises tilted rectangles and ovals, squares, rhombuses, polygons, one-stroke arrows and curves. Adjust it without lifting the pen, and undo gives your stroke back. “Turn into shape” straightens what you already drew.
+- **Pen and buttons** (editor ⋮ and Settings): shows which pen was detected, lets you test it (live pressure and buttons) and choose what each button does when you **hold it and write**, **press it** or **press it twice**: eraser, previous tool, next pen, highlighter, lasso, undo, redo or nothing.
+- **More pens recognised**: side buttons on tablets that report them differently (they used to be lost), Bluetooth pens that send keys and the Huawei M-Pencil double tap. If a button doesn't respond, Inklus **learns** it when you press it.
+- **PDF as a template**: “Image or PDF” in the picker. With several pages, use the first as paper or add them all.
+- Importing a PDF shows page-by-page progress and can be cancelled.
+
+**Fixed**
+- **Updating without uninstalling**: the app offered the universal APK, which Android rejected as an older version if you had the one for your processor. It now offers the right one, and they all carry the same number.
+- “Check for updates” said you had the latest version even when offline.
+- **Duplicating a notebook or note lost data**: the content of documents, sheets and books, recordings, flashcards and the cover.
+- A custom cover image could disappear: the picker's file was stored instead of a copy.
+- A note's thumbnail didn't refresh after writing.
+- **Dots were lost**: a tap without moving the pen (the dot on an “i”, a full stop) left no ink.
+- **Ink didn't reach the tip**: strokes ended slightly before the point where the pen was lifted.
+- Blobs at the start or end of a stroke with pens that report zero pressure, and pressure ignored on pens with a different range.
+- If the system interrupted the pen mid-stroke, the stroke disappeared.
+- After a pen was detected there was no way to write with a finger again: it is now in Pen and buttons. Vibration is remembered.
+- Large PDFs could crash the app by running out of memory: they are now processed page by page, and look sharper.
+- Importing a PDF from an unannotated page of another PDF **replaced it**. Adding a page after a PDF repeated its sheet.
+- A PDF or custom template sheet could stay blank when applied or while scrolling.
+- Android didn't offer Inklus for opening PDF, Word, Excel and EPUB, and the note lost the file name.
+- Unreadable text (dark on blue) on “Next” and “Create notebook” and in spreadsheet headers.
+- **Pens weren't visible on phones**: the editor toolbar overflowed. It now has two rows, and the page and zoom controls no longer overlap.
+- A note's thumbnail shows the top of the page, not the middle.
+- PDFs without an extension or with bytes before the header weren't recognised; password-protected ones show a clear message.
+- An image used as a fixed sheet took its pixels as its size: with a large photo, handwriting came out tiny.
+
+**Credits**
+- Stickers based on [Streamline Freehand](https://www.streamlinehq.com) (CC BY 4.0).
+- The M-Pencil key code comes from the [PyrhoMits/not3](https://github.com/PyrhoMits/not3) fork (GPL-3.0). Thank you!
+
 ## [3.0.0] — 2026-12-03
 
 Inklus pasa de app de escritura a **centro de estudio**: además de las páginas para el lápiz, ahora hay documentos, hojas de cálculo, libros EPUB y gráficas de funciones, cada uno con su editor. Todo es opcional: Configuración → **Módulos de estudio** apaga lo que no uses.

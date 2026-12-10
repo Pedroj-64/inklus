@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:async';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../theme/inklus_colors.dart';
+import '../theme/tokens.dart';
 
 /// Diálogos reutilizables (antes había varias copias casi idénticas, y
 /// ninguna liberaba su TextEditingController).
@@ -144,15 +146,42 @@ Future<bool> showConfirmDialog(
 
 /// Muestra un indicador de progreso modal mientras corre [task] y lo cierra
 /// al terminar (también si falla; el error se propaga al llamador).
-Future<T> runWithLoading<T>(BuildContext context, Future<T> Function() task) async {
+///
+/// [status] muestra el avance bajo el indicador; [onCancel], un botón para
+/// dejarlo (la tarea debe terminar por su cuenta al avisarle).
+Future<T> runWithLoading<T>(
+  BuildContext context,
+  Future<T> Function() task, {
+  ValueListenable<String>? status,
+  VoidCallback? onCancel,
+}) async {
   final navigator = Navigator.of(context, rootNavigator: true);
   unawaited(showDialog<void>(
     context: context,
     barrierDismissible: false,
     useRootNavigator: true,
-    builder: (_) => const PopScope(
+    builder: (_) => PopScope(
       canPop: false,
-      child: Center(child: CircularProgressIndicator()),
+      child: status == null
+          ? const Center(child: CircularProgressIndicator())
+          : AlertDialog(
+              content: Row(
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(width: Spacing.lg),
+                  Expanded(
+                    child: ValueListenableBuilder<String>(
+                      valueListenable: status,
+                      builder: (_, text, _) => Text(text),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                if (onCancel != null)
+                  TextButton(onPressed: onCancel, child: Text(context.l10n.commonCancel)),
+              ],
+            ),
     ),
   ));
   try {

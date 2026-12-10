@@ -18,6 +18,7 @@ import '../../models/template.dart';
 import '../../models/text_item.dart';
 import '../app_paths.dart';
 import '../file_utils.dart';
+import '../pdf_import_service.dart';
 import '../storage_service.dart';
 import 'doc_import.dart';
 import 'epub.dart';
@@ -55,6 +56,10 @@ abstract final class StudyImport {
     if (starts(const [0x1F, 0x8B])) return _isXournal(bytes) ? StudyFileKind.xournal : null;
     final head = utf8.decode(bytes.take(512).toList(), allowMalformed: true);
     if (head.contains('<xournal')) return StudyFileKind.xournal;
+    // PDF con bytes sueltos antes de la cabecera (escáneres, descargas).
+    if (!RegExp(r'\.(md|markdown|txt|csv|tsv)$').hasMatch(lower) && PdfImportService.looksLikePdf(bytes)) {
+      return StudyFileKind.pdf;
+    }
     // Texto: debe ser UTF-8 válido.
     try {
       utf8.decode(bytes);

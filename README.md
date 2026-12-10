@@ -76,8 +76,8 @@ From the same release page: **`Inklus-x86_64.AppImage`** (`chmod +x` and run), t
 | Custom template | Upload an image: **fixed sheet** or **infinite fill** |
 
 ### 📚 Organization
-- **Library** with notebooks, covers, favorites, recents and grid/list view.
-- **Tags** and **smart folders**.
+- **Folders → notebooks → notes**, with drag and drop, covers, stickers, favorites, recents and grid/list view.
+- **Tags** and **filters**.
 - **Search** across all notes, including **recognized handwriting** (ML Kit, on-device).
 - **Page bookmarks**, go to page and keyboard shortcuts.
 - **Trash** with restore and automatic purge after 30 days.
@@ -239,3 +239,5 @@ Copyright © 2026 Pedro ([@Pedroj-64](https://github.com/Pedroj-64)) and Inklus 
 
 Every source file carries the header `// SPDX-License-Identifier: GPL-3.0-or-later`.
 Any modified version that is distributed must also be released under GPL-3.0 with its source code.
+
+Stickers are based on [Streamline Freehand](https://www.streamlinehq.com) (CC BY 4.0); fonts are OFL. See [`third_party_licenses/`](third_party_licenses).

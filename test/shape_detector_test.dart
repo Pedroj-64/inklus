@@ -100,4 +100,78 @@ void main() {
     expect((b.x - a.x).abs(), greaterThan(250));
     expect((b.y - a.y).abs(), greaterThan(250));
   });
+
+  List<Offset> turned(List<Offset> v, double a) =>
+      [for (final p in v) Offset(p.dx * cos(a) - p.dy * sin(a), p.dx * sin(a) + p.dy * cos(a))];
+  const rect = [Offset(0, 0), Offset(300, 0), Offset(300, 180), Offset(0, 180)];
+
+  test('rectángulo inclinado conserva su giro; casi derecho, se endereza', () {
+    final tilted = ShapeDetector.detect(polygon(turned(rect, 0.5)))!;
+    expect(tilted.type, ShapeType.rectangle);
+    final side = tilted.normalizedPoints[6].offset - tilted.normalizedPoints.first.offset;
+    final off = (side.direction - 0.5) / (pi / 2);
+    expect((off - off.round()).abs(), lessThan(0.05));
+
+    final straight = ShapeDetector.detect(polygon(turned(rect, 0.08)))!;
+    expect(straight.type, ShapeType.rectangle);
+    expect({for (final p in straight.normalizedPoints) p.y.round()}.length, lessThan(20));
+    expect((straight.normalizedPoints[6].y - straight.normalizedPoints.first.y).abs(), lessThan(0.01));
+  });
+
+  test('empezar a mitad de un lado no estropea la figura', () {
+    final pts = polygon(rect);
+    final mid = [...pts.sublist(10, pts.length - 1), ...pts.sublist(0, 11)];
+    expect(ShapeDetector.detect(mid)?.type, ShapeType.rectangle);
+  });
+
+  test('casi cuadrado → cuadrado; rombo y hexágono → polígono; óvalo inclinado → óvalo', () {
+    final sq = ShapeDetector.detect(polygon(const [Offset(0, 0), Offset(200, 0), Offset(200, 190), Offset(0, 190)]))!;
+    final xs = sq.normalizedPoints.map((p) => p.x), ys = sq.normalizedPoints.map((p) => p.y);
+    expect(xs.reduce(max) - xs.reduce(min), closeTo(ys.reduce(max) - ys.reduce(min), 0.01));
+
+    const diamond = [Offset(100, 0), Offset(180, 150), Offset(100, 300), Offset(20, 150)];
+    expect(ShapeDetector.detect(polygon(diamond))?.type, ShapeType.polygon);
+    final hexagon = [for (var i = 0; i < 6; i++) Offset.fromDirection(i * pi / 3, 150)];
+    expect(ShapeDetector.detect(polygon(hexagon))?.type, ShapeType.polygon);
+
+    final oval = turned([for (var i = 0; i <= 80; i++) Offset(cos(i * pi / 40) * 200, sin(i * pi / 40) * 80)], 0.6);
+    expect(ShapeDetector.detect([for (final p in oval) StrokePoint.fromOffset(p, 0.5)])?.type, ShapeType.circle);
+  });
+
+  List<StrokePoint> path(List<Offset> v) => (polygon(v)..removeRange((v.length - 1) * 20, v.length * 20 + 1));
+
+  test('flecha de un trazo: se reconoce y lleva su punta en los puntos', () {
+    final shape = ShapeDetector.detect(path(const [
+      Offset(0, 0), Offset(300, 0), Offset(260, 30), Offset(300, 0), Offset(260, -30),
+    ]));
+    expect(shape?.type, ShapeType.arrow);
+    expect(shape!.normalizedPoints.map((p) => p.y).reduce(max), greaterThan(10));
+    expect(shape.normalizedPoints.map((p) => p.y).reduce(min), lessThan(-10));
+  });
+
+  test('curva y ejes: solo si se piden', () {
+    final arc = [for (var i = 0; i <= 40; i++) StrokePoint(i * 8.0, 200 - pow(i - 20, 2) * 0.5, 0.5)];
+    expect(ShapeDetector.detect(arc), isNull);
+    expect(ShapeDetector.detect(arc, open: true)?.type, ShapeType.curve);
+    final axes = ShapeDetector.detect(path(const [Offset(0, 0), Offset(0, 200), Offset(250, 200)]), open: true);
+    expect(axes?.type, ShapeType.curve);
+  });
+
+  test('un garabato no se convierte en nada', () {
+    final rnd = Random(3);
+    final pts = <StrokePoint>[
+      for (var i = 0; i < 80; i++)
+        StrokePoint(i * 2 + rnd.nextDouble() * 60, 100 + sin(i * 0.9) * 50 + rnd.nextDouble() * 20, 0.5),
+    ];
+    expect(ShapeDetector.detect(pts, open: true), isNull);
+  });
+
+  test('seguir ajustando sin levantar el lápiz', () {
+    const line = DetectedShape(ShapeType.line, [StrokePoint(0, 0, .5), StrokePoint(100, 0, .5)]);
+    expect(line.follow(const Offset(100, 0), const Offset(50, 80)).last.offset, const Offset(50, 80));
+    final sq = ShapeDetector.detect(polygon(rect))!;
+    final big = sq.follow(const Offset(300, 180), const Offset(450, 270));
+    double w(List<StrokePoint> p) => p.map((e) => e.x).reduce(max) - p.map((e) => e.x).reduce(min);
+    expect(w(big) / w(sq.normalizedPoints), closeTo(2, 0.1));
+  });
 }

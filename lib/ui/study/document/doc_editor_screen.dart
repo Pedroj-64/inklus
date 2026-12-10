@@ -1034,7 +1034,7 @@ class _DocEditorScreenState extends State<DocEditorScreen> {
               _stepSize(_active, _atCursor(), -1),
         },
         child: Scaffold(
-          backgroundColor: context.colors.surfaceContainerLow,
+          backgroundColor: context.inklus.desk,
           appBar: AppBar(
             title: GestureDetector(
               onTap: _rename,
@@ -1118,7 +1118,7 @@ class _DocEditorScreenState extends State<DocEditorScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 860),
               child: Material(
-                color: colors.surface,
+                color: colors.surfaceContainerLow,
                 elevation: Elevations.raised,
                 borderRadius: Radii.mdAll,
                 child: Padding(

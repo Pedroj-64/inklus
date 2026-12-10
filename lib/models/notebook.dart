@@ -22,6 +22,9 @@ class Notebook {
   /// Ruta de imagen personalizada para portada (estilo 'custom').
   String? coverImagePath;
 
+  /// Sticker pegado en la portada (`assets/stickers/<nombre>.png`).
+  String? sticker;
+
   /// Etiquetas del cuaderno (para organización y filtrado).
   List<String> tags;
 
@@ -34,6 +37,7 @@ class Notebook {
     this.colorValue,
     this.coverStyle = 'simple',
     this.coverImagePath,
+    this.sticker,
     List<String>? tags,
     List<Note>? notes,
   })  : tags = tags ?? [],
@@ -79,6 +83,7 @@ class Notebook {
         colorValue: (json['color'] as num?)?.toInt(),
         coverStyle: json['coverStyle'] as String? ?? 'simple',
         coverImagePath: json['coverImagePath'] as String?,
+        sticker: json['sticker'] as String?,
         tags: (json['tags'] as List? ?? [])
             .map((t) => t as String)
             .toList(),
@@ -97,6 +102,7 @@ class Notebook {
         if (colorValue != null) 'color': colorValue,
         if (coverStyle != 'simple') 'coverStyle': coverStyle,
         if (coverImagePath != null) 'coverImagePath': coverImagePath,
+        'sticker': ?sticker,
         if (tags.isNotEmpty) 'tags': tags,
       };
 

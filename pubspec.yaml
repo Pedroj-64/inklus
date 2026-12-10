@@ -16,7 +16,9 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 3.0.0+18
+# El número tras «+» nunca baja de 5000: los APK por arquitectura ya publicados
+# llegaron a 4018 y Android no instala encima un número menor.
+version: 3.1.0+5001
 
 environment:
   sdk: ^3.13.0
@@ -82,6 +84,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Stickers de carpetas, portadas y pantallas vacías (CC BY 4.0:
+  # third_party_licenses/CC-BY-streamline-freehand.txt).
+  assets:
+    - assets/stickers/
+    - third_party_licenses/
 
   # Fuentes para las cajas de texto (licencia OFL: third_party_licenses/).
   fonts:

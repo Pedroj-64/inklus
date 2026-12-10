@@ -1,20 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import '../../constants.dart';
 import 'dart:io';
+import 'dart:ui' as ui;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../theme/inklus_colors.dart';
 
 import '../../logic/canvas_controller.dart';
 import '../../models/template.dart';
 import '../../services/image_service.dart';
+import '../../services/study/study_import.dart';
 import '../../services/template_library_service.dart';
 import '../../services/marketplace/marketplace_service.dart';
 import '../../l10n/l10n.dart';
 import '../theme/tokens.dart';
 import 'dialogs.dart';
 import 'page_scaffold.dart';
+import 'paper_picker.dart';
+import 'stickers.dart';
+import 'pdf_pages.dart';
 
 /// Selector de plantillas de la página actual.
 ///
@@ -106,104 +110,23 @@ class _TemplateSheetState extends State<_TemplateSheet> {
               subtitle: context.l10n.tplInfiniteHint,
             ),
 
-            // ---- Sección: Plantillas infinitas ----
-            _SectionLabel(label: context.l10n.createInfinite),
-            const SizedBox(height: Spacing.sm),
-
-            // --- Tiles de plantillas infinitas ---
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _TemplateTile(
-                  icon: Icons.crop_free,
-                  label: context.l10n.createTplBlank,
-                  selected: current.type == TemplateType.blank,
-                  onTap: () => _apply(const PageTemplate(type: TemplateType.blank)),
-                ),
-                _TemplateTile(
-                  icon: Icons.subject,
-                  label: context.l10n.createTplRuled,
-                  selected: current.type == TemplateType.ruled,
-                  onTap: () => _selectTemplate(TemplateType.ruled),
-                ),
-                _TemplateTile(
-                  icon: Icons.grid_on,
-                  label: context.l10n.createTplGrid,
-                  selected: current.type == TemplateType.grid,
-                  onTap: () => _selectTemplate(TemplateType.grid),
-                ),
-                _TemplateTile(
-                  icon: Icons.brush_outlined,
-                  label: context.l10n.createTplDots,
-                  selected: current.type == TemplateType.dots,
-                  onTap: () => _selectTemplate(TemplateType.dots),
-                ),
-                _TemplateTile(
-                  icon: Icons.music_note,
-                  label: context.l10n.createTplMusic,
-                  selected: current.type == TemplateType.music,
-                  onTap: () => _selectTemplate(TemplateType.music),
-                ),
-                _TemplateTile(
-                  icon: Icons.view_week,
-                  label: context.l10n.createTplPlanner,
-                  selected: current.type == TemplateType.planner,
-                  onTap: () => _selectTemplate(TemplateType.planner),
-                ),
-                _TemplateTile(
-                  icon: Icons.check_box_outlined,
-                  label: context.l10n.createTplHabit,
-                  selected: current.type == TemplateType.habit,
-                  onTap: () => _selectTemplate(TemplateType.habit),
-                ),
-                _TemplateTile(
-                  icon: Icons.straighten,
-                  label: context.l10n.createTplMillimeter,
-                  selected: current.type == TemplateType.millimeter,
-                  onTap: () => _selectTemplate(TemplateType.millimeter),
-                ),
-              ],
-            ),
-
-            // --- Sección: Hoja fija ---
-            const SizedBox(height: Spacing.lg),
-            _SectionLabel(label: context.l10n.noteTplSheet),
-            const SizedBox(height: Spacing.sm),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _TemplateTile(
-                  icon: Icons.description_outlined,
-                  label: context.l10n.tplNormalSheet,
-                  selected: current.type == TemplateType.sheet,
-                  onTap: () => _apply(PageTemplate(
-                    type: TemplateType.sheet,
-                    lineColorValue: _lineColor.toARGB32(),
-                  )),
-                ),
-                for (final (type, icon, label) in [
-                  (TemplateType.cornell, Icons.vertical_split, context.l10n.createTplCornell),
-                  (TemplateType.weekly, Icons.calendar_view_week, context.l10n.createTplWeekly),
-                  (TemplateType.monthly, Icons.calendar_month, context.l10n.createTplMonthly),
-                  (TemplateType.todo, Icons.checklist_rtl, context.l10n.createTplTodo),
-                  (TemplateType.storyboard, Icons.movie_creation_outlined, context.l10n.createTplStoryboard),
-                ])
-                  _TemplateTile(
-                    icon: icon,
-                    label: label,
-                    selected: current.type == type,
-                    onTap: () => _apply(PageTemplate(
-                      type: type,
-                      lineColorValue: _lineColor.toARGB32(),
-                    )),
-                  ),
-                _TemplateTile(
-                  icon: Icons.add_photo_alternate_outlined,
+            PaperPicker(
+              selected: current.type,
+              onSelect: (t) => switch (t) {
+                TemplateType.blank => _apply(const PageTemplate()),
+                _ when t == TemplateType.sheet || kStructuredTemplates.contains(t) =>
+                  _apply(PageTemplate(type: t, lineColorValue: _lineColor.toARGB32())),
+                _ => _selectTemplate(t),
+              },
+              trailing: [
+                PickTile(
                   label: context.l10n.tplOwn,
                   selected: current.type == TemplateType.custom,
                   onTap: _pickCustomTemplate,
+                  child: ColoredBox(
+                    color: context.colors.surfaceContainerHighest,
+                    child: const Center(child: Sticker('pictures', size: 56)),
+                  ),
                 ),
               ],
             ),
@@ -558,56 +481,77 @@ class _TemplateSheetState extends State<_TemplateSheet> {
     Navigator.pop(context);
   }
 
-  /// Sube una imagen del dispositivo como plantilla propia.
+  /// Plantilla propia desde un archivo: una imagen o un PDF.
   Future<void> _pickCustomTemplate() async {
     try {
-      final file = await FilePicker.pickFile(type: FileType.image);
-      final path = file?.path;
-      if (path == null) return;
-
-      final localPath = await widget.imageService.importToApp(path);
-      final img = await widget.imageService.decode(localPath);
+      final file = await pickDetected(const ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif']);
+      if (file == null || !mounted) return;
+      if (file.kind == StudyFileKind.pdf) return await _pdfTemplate(file.path);
+      final localPath = await widget.imageService.importToApp(file.path);
+      final ui.Image img;
+      try {
+        img = await widget.imageService.decode(localPath);
+      } catch (_) {
+        await File(localPath).delete();
+        if (mounted) showSnack(context, context.l10n.tplNotImageOrPdf);
+        return;
+      }
       widget.imageService.cache[localPath] = img;
-      final w = img.width.toDouble();
-      final h = img.height.toDouble();
-
       if (!mounted) return;
-      final mode = await showDialog<String>(
+      final mode = await _ask(
+        title: context.l10n.tplHowTitle,
+        body: context.l10n.tplHowBody,
+        first: context.l10n.tplAsFill,
+        second: context.l10n.tplAsSheet,
+      );
+      if (mode == null || !mounted) return;
+      _apply(mode == 1
+          ? PageTemplate.image(localPath, img.width, img.height)
+          : PageTemplate(type: TemplateType.custom, imagePath: localPath, infiniteFill: true));
+    } catch (e) {
+      if (mounted) showSnack(context, context.l10n.tplImageLoadFailed('$e'));
+    }
+  }
+
+  /// Un PDF de una hoja es una plantilla; uno de varias puede ser un documento
+  /// para anotar: se pregunta.
+  Future<void> _pdfTemplate(String path) async {
+    final pages = await renderPdfPages(context, path);
+    if (pages == null || pages.isEmpty || !mounted) return;
+    if (pages.length > 1) {
+      final mode = await _ask(
+        title: context.l10n.tplPdfTitle(pages.length),
+        body: context.l10n.tplPdfBody,
+        first: context.l10n.tplPdfFirst,
+        second: context.l10n.tplPdfAll,
+      );
+      if (mode == null || !mounted) return;
+      if (mode == 1) {
+        widget.controller.insertPdfPages(pages);
+        Navigator.pop(context);
+        return;
+      }
+    }
+    // Copia propia: así es un papel que heredan las páginas nuevas (ver
+    // PdfImportService.isPdfPage) y no una hoja suelta del PDF.
+    final p = pages.first;
+    final local = await widget.imageService.importToApp(p.path);
+    if (mounted) _apply(PageTemplate.image(local, p.width, p.height));
+  }
+
+  /// Pregunta con dos opciones: 0, 1 o null si se cierra.
+  Future<int?> _ask({required String title, required String body, required String first, required String second}) =>
+      showDialog<int>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(context.l10n.tplHowTitle),
-          content: Text(
-            context.l10n.tplHowBody,
-          ),
+          title: Text(title),
+          content: Text(body),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, 'sheet'),
-              child: Text(context.l10n.tplAsSheet),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, 'fill'),
-              child: Text(context.l10n.tplAsFill),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context, 0), child: Text(first)),
+            FilledButton(onPressed: () => Navigator.pop(context, 1), child: Text(second)),
           ],
         ),
       );
-      if (mode == null || !mounted) return;
-
-      _apply(
-        PageTemplate(
-          type: TemplateType.custom,
-          imagePath: localPath,
-          infiniteFill: mode == 'fill',
-          customWidth: w,
-          customHeight: h,
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        showSnack(context, context.l10n.tplImageLoadFailed('$e'));
-      }
-    }
-  }
 
   /// Guarda la plantilla actual como template propio reutilizable.
   Future<void> _saveCurrentAsTemplate() async {
@@ -666,77 +610,6 @@ class _TemplateSheetState extends State<_TemplateSheet> {
     if (confirm != true) return;
     await widget.templateLibrary.delete(id);
     if (mounted) setState(() {});
-  }
-}
-
-/// Tile de tipo de plantilla (estilo profesional con preview visual).
-class _TemplateTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _TemplateTile({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 108,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: selected ? context.colors.secondaryContainer : context.colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? context.colors.primary : context.colors.outlineVariant,
-            width: selected ? 2 : 1,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: context.colors.primary.withAlpha(30),
-                    blurRadius: 8,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: selected
-                    ? context.colors.primary.withAlpha(20)
-                    : context.colors.surfaceContainerHighest,
-                borderRadius: Radii.mdAll,
-              ),
-              child: Icon(
-                icon,
-                size: 26,
-                color: selected ? context.colors.primary : context.colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: Spacing.sm),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: context.text.labelSmall?.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? context.colors.primary : context.colors.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -875,7 +748,7 @@ class _SavedTemplateTile extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: Spacing.xs),
               child: Text(
                 entry.name,
-                style: context.text.labelSmall?.copyWith(fontWeight: selected ? FontWeight.bold : FontWeight.w500, color: selected ? context.colors.primary : context.colors.onSurfaceVariant),
+                style: context.text.labelSmall?.copyWith(fontWeight: selected ? FontWeight.bold : FontWeight.w500, color: selected ? context.colors.onSecondaryContainer : context.colors.onSurfaceVariant),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

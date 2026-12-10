@@ -7,7 +7,7 @@ import 'drive_sync_service.dart';
 ///
 /// Extiende [FormatException] para que los `on FormatException` y los tests
 /// existentes sigan funcionando.
-enum AppErrorCode { notInklus, notInklusFile, notInklusV2, catalogTooLarge, catalogVersion, micPermission }
+enum AppErrorCode { notInklus, notInklusFile, notInklusV2, catalogTooLarge, catalogVersion, micPermission, pdfLocked, pdfUnreadable }
 
 class AppError extends FormatException {
   const AppError(this.code, [this.detail = '']) : super('');
@@ -25,6 +25,8 @@ class AppError extends FormatException {
         AppErrorCode.catalogTooLarge => l10n.errCatalogTooLarge,
         AppErrorCode.catalogVersion => l10n.errCatalogVersion(detail),
         AppErrorCode.micPermission => l10n.errMicPermission,
+        AppErrorCode.pdfLocked => l10n.errPdfLocked,
+        AppErrorCode.pdfUnreadable => l10n.pdfReadFailed,
       };
 }
 

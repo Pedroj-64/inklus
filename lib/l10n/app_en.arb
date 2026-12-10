@@ -173,16 +173,10 @@
   "createName": "Name",
   "createNameHint": "My notebook",
   "createCover": "Cover",
-  "createDesign": "Design",
   "createYourImage": "Your image",
   "createChangeImage": "Change image",
   "createColor": "Color",
   "createNext": "Next",
-  "createStep2": "Step 2: choose a template",
-  "createBackToStep1": "Back to step 1",
-  "createTemplate": "Template",
-  "createMoreTemplates": "Show more templates",
-  "createFewer": "Show fewer",
   "createInfinite": "Infinite canvas",
   "createInfiniteOn": "The canvas grows as you write",
   "createInfiniteOff": "Fixed-size sheet (A4)",
@@ -195,18 +189,9 @@
       }
     }
   },
-  "createCoverSemantics": "Cover {name}",
-  "@createCoverSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "libRenameTitle": "Rename notebook",
   "libDeleteTitle": "Delete notebook",
   "libDelete": "Delete",
-  "libCoverColor": "Cover color",
   "commonSave": "Save",
   "libSortTitle": "Sort notebooks",
   "libSortNewestFirst": "Newest first",
@@ -216,7 +201,6 @@
   "libNavAll": "All",
   "libNavRecent": "Recent",
   "libNavFavorites": "Favorites",
-  "libNavFolders": "Folders",
   "libImport": "Import .inklus",
   "libTrash": "Trash",
   "libLightMode": "Light mode",
@@ -240,7 +224,6 @@
   "libFavorite": "Add to favorites",
   "libRename": "Rename",
   "libDuplicate": "Duplicate",
-  "libCoverAndColor": "Cover and color",
   "libTags": "Tags",
   "libSyncOff": "Stop syncing with Drive",
   "libMoveToTrash": "Move to trash",
@@ -318,12 +301,8 @@
   "noteCreateAction": "Create note",
   "noteOptions": "Options",
   "timeNow": "just now",
-  "noteTplInfinite": "Infinite",
-  "noteTplSheet": "Fixed sheet",
-  "noteTplPlanner": "Planner",
   "tplInfiniteHint": "Infinite ones grow as you write",
-  "tplNormalSheet": "Regular sheet",
-  "tplOwn": "Your own template",
+  "tplOwn": "Image or PDF",
   "tplFromMarket": "From the marketplace",
   "tplMine": "My templates",
   "tplSaveCurrent": "Save current",
@@ -476,7 +455,7 @@
   "popOnHold": "On hold",
   "popAlways": "Always",
   "popShapeOffHint": "Strokes stay as drawn.",
-  "popShapeHoldHint": "Hold the pen still for almost a second after finishing a line, circle, triangle or rectangle.",
+  "popShapeHoldHint": "Draw a shape and keep the pen still at the end: it straightens. Without lifting, move it to adjust. Undo brings your stroke back.",
   "popShapeAlwaysHint": "Every recognizable shape is straightened when you lift the pen.",
   "popAdvanced": "Advanced stroke settings",
   "popMode": "Mode",
@@ -741,25 +720,16 @@
   "menuGoToPage": "Go to page…",
   "menuImportPdf": "Import PDF to annotate",
   "menuClearPage": "Clear page",
-  "menuPage": "Page",
   "menuSearchNote": "Search in note",
   "menuIndexInk": "Index handwriting (to search it)",
-  "menuIndexInkUnsupported": "Index handwriting (Android/iOS only)",
   "menuOcr": "Recognize text (OCR)",
-  "menuOcrUnsupported": "OCR (Android/iOS only)",
   "menuVersions": "Version history",
   "menuReminder": "Create reminder",
   "menuNightOff": "Turn off night mode",
   "menuNightOn": "Writing night mode",
   "menuPresent": "Presentation mode",
-  "menuHapticsOn": "Writing vibration: on",
-  "menuHapticsOff": "Writing vibration: off",
   "menuContinuousScroll": "Continuous scroll between sheets",
   "menuView": "View",
-  "menuBackup": "Export full backup",
-  "menuRestoreBackup": "Import .inklus or backup",
-  "menuData": "Data",
-  "menuStats": "Writing statistics",
   "clearPageBody": "All the page's content will be erased. You can undo it afterwards.",
   "clearPageAction": "Clear",
   "pgPrev": "Previous page",
@@ -881,14 +851,6 @@
       }
     }
   },
-  "pdfImportFailed": "PDF import error: {error}",
-  "@pdfImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "verRestoreBody": "The note will go back to how it was on {date}.\\n\\nThe current state is saved first as a local version, so you can undo the restore from this same history.",
   "@verRestoreBody": {
     "placeholders": {
@@ -936,22 +898,6 @@
   "@inkFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "backupFailed": "Backup export error: {error}",
-  "@backupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "importDoneOpen": "{message}. Open it from the library.",
-  "@importDoneOpen": {
-    "placeholders": {
-      "message": {
         "type": "String"
       }
     }
@@ -1107,7 +1053,7 @@
       }
     }
   },
-  "noticeStylus": "Pen detected: your finger now scrolls the page (turn it on in the toolbar if you want to draw with your finger)",
+  "noticeStylus": "Pen detected: your finger now scrolls the page. You can change this in ⋮ → Pen and buttons",
   "noticePageDeleted": "Page deleted",
   "noticeFileUploaded": "File uploaded to Google Drive",
   "importBackupRestored": "Backup restored: {count, plural, =1{1 notebook} other{{count} notebooks}}",
@@ -1176,11 +1122,8 @@
   "coverLines": "Lines",
   "untitled": "Untitled",
   "defaultNotebookTitle": "My notebook",
-  "createFromFile": "Or start from a file",
-  "createFromFileHint": "Upload a PDF or photos and write on top of each page.",
   "createFromPdf": "From a PDF",
   "createFromImages": "From images",
-  "createFromFileRemove": "Remove file",
   "createFromFilePages": "{count, plural, =1{1 page} other{{count} pages}}",
   "@createFromFilePages": {
     "placeholders": {
@@ -1613,5 +1556,81 @@
   "popLineStyle": "Line",
   "popLineSolid": "Solid",
   "popLineDashed": "Dashed",
-  "popLineDotted": "Dotted"
+  "popLineDotted": "Dotted",
+  "settingsSectionPen": "Pen",
+  "penTitle": "Pen and buttons",
+  "penSubtitle": "Try your pen and choose what each button does",
+  "penNone": "Bring the pen close to the screen",
+  "penGeneric": "Pen detected",
+  "penOf": "Pen detected on your {brand}",
+  "penTry": "Write here and press the buttons to test them",
+  "penPressure": "Pressure {percent}%",
+  "penTail": "Pen eraser",
+  "penButtonPrimary": "Main button",
+  "penButtonSecondary": "Second button",
+  "penButtonTail": "End button",
+  "penHold": "Hold and write",
+  "penClick": "Press once",
+  "penDouble": "Press or tap twice",
+  "penActNone": "Nothing",
+  "penActPrevious": "Previous tool",
+  "penActNextPen": "Next pen",
+  "penTeach": "Is a button not responding?",
+  "penTeachHint": "Tap here and press the button: Inklus will learn it",
+  "penLearning": "Press the pen button now…",
+  "penDiagnostics": "Copy diagnostics",
+  "penDiagnosticsHint": "Pen model and what it sends, to report a problem",
+  "penDiagnosticsCopied": "Diagnostics copied",
+  "penReset": "Reset the buttons",
+  "penWriting": "Writing",
+  "penFinger": "Also write with your finger",
+  "penFingerHint": "Off: your finger scrolls the page and your palm leaves no marks",
+  "penHaptics": "Vibration while writing",
+  "errPdfLocked": "The PDF is password-protected. Remove the password and try again",
+  "pdfNotPdf": "That file is not a PDF",
+  "pdfReading": "Opening the PDF…",
+  "pdfProgress": "Page {done}…",
+  "pdfProgressOf": "Page {done} of {total}",
+  "tplPdfTitle": "The PDF has {count} pages",
+  "tplPdfBody": "Use the first one as this page’s paper, or add them all to write on.",
+  "tplPdfFirst": "Only the first",
+  "tplPdfAll": "Add all",
+  "tplNotImageOrPdf": "That file is neither an image nor a PDF",
+  "updateFailed": "Couldn't check. Check your connection and try again.",
+  "folderNew": "New folder",
+  "folderEdit": "Edit folder",
+  "folderNameHint": "University, work, recipes…",
+  "folderNone": "No folder",
+  "folderMove": "Move to folder",
+  "folderMoved": "Moved to {name}",
+  "folderTakenOut": "Taken out of the folder",
+  "folderDelete": "Delete folder",
+  "folderDeleteBody": "Its notebooks are not deleted: they go back to My notebooks.",
+  "folderCount": "{count, plural, =0{No notebooks} =1{1 notebook} other{{count} notebooks}}",
+  "folderOptions": "Folder options",
+  "folderEmptyTitle": "This folder is empty",
+  "folderEmptyHint": "Create a notebook here, or hold one and drag it onto the folder.",
+  "folderAllFiled": "All your notebooks are in folders",
+  "libNotebooks": "Notebooks",
+  "libFilter": "Filter",
+  "libEditNotebook": "Name and cover",
+  "createWhat": "What do you start with?",
+  "createPaper": "Paper",
+  "createSticker": "Sticker",
+  "createStickerNone": "No sticker",
+  "createStickerN": "Sticker {n}",
+  "createPdfHint": "Write on every sheet",
+  "createImagesHint": "One page per photo",
+  "popLassoShape": "Shape",
+  "popLassoFree": "Freehand",
+  "popLassoRect": "Rectangle",
+  "popLassoPicks": "Selects",
+  "popLassoInk": "Handwriting",
+  "popLassoHint": "Circle something or tap it to select it; drag to move it. Outside, you start a new lasso.",
+  "selCut": "Cut",
+  "selMore": "More actions",
+  "selStraighten": "Turn into shape",
+  "selStraightenNone": "It doesn't look like any shape",
+  "settingsLicenses": "Credits and licenses",
+  "popLassoImages": "Images"
 }

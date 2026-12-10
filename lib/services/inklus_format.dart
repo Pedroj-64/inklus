@@ -85,6 +85,7 @@ class InklusFormat {
       'color': notebook.colorValue,
       'coverStyle': notebook.coverStyle,
       if (notebook.coverImagePath != null) 'coverImagePath': notebook.coverImagePath,
+      'sticker': ?notebook.sticker,
       if (notebook.tags.isNotEmpty) 'tags': notebook.tags,
       'noteIds': notebook.notes.map((n) => n.id).toList(),
     };
@@ -207,6 +208,7 @@ class InklusFormat {
       colorValue: (nbJson['color'] as num?)?.toInt(),
       coverStyle: nbJson['coverStyle'] as String? ?? 'simple',
       coverImagePath: nbJson['coverImagePath'] as String?,
+      sticker: nbJson['sticker'] as String?,
       tags: (nbJson['tags'] as List? ?? []).map((t) => t as String).toList(),
       notes: notes,
     );

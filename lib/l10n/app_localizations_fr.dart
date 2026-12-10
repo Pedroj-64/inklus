@@ -488,9 +488,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createCover => 'Couverture';
 
   @override
-  String get createDesign => 'Motif';
-
-  @override
   String get createYourImage => 'Votre image';
 
   @override
@@ -501,21 +498,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get createNext => 'Suivant';
-
-  @override
-  String get createStep2 => 'Étape 2 : choisissez un modèle';
-
-  @override
-  String get createBackToStep1 => 'Retour à l’étape 1';
-
-  @override
-  String get createTemplate => 'Modèle';
-
-  @override
-  String get createMoreTemplates => 'Afficher plus de modèles';
-
-  @override
-  String get createFewer => 'Afficher moins';
 
   @override
   String get createInfinite => 'Canevas infini';
@@ -536,11 +518,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String createCoverSemantics(String name) {
-    return 'Couverture $name';
-  }
-
-  @override
   String get libRenameTitle => 'Renommer le cahier';
 
   @override
@@ -548,9 +525,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get libDelete => 'Supprimer';
-
-  @override
-  String get libCoverColor => 'Couleur de couverture';
 
   @override
   String get commonSave => 'Enregistrer';
@@ -578,9 +552,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get libNavFavorites => 'Favoris';
-
-  @override
-  String get libNavFolders => 'Dossiers';
 
   @override
   String get libImport => 'Importer un .inklus';
@@ -651,9 +622,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get libDuplicate => 'Dupliquer';
-
-  @override
-  String get libCoverAndColor => 'Couverture et couleur';
 
   @override
   String get libTags => 'Étiquettes';
@@ -744,23 +712,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeNow => 'à l’instant';
 
   @override
-  String get noteTplInfinite => 'Infinie';
-
-  @override
-  String get noteTplSheet => 'Feuille fixe';
-
-  @override
-  String get noteTplPlanner => 'Agenda';
-
-  @override
   String get tplInfiniteHint =>
       'Les modèles infinis s’agrandissent à mesure que vous écrivez';
 
   @override
-  String get tplNormalSheet => 'Feuille standard';
-
-  @override
-  String get tplOwn => 'Votre propre modèle';
+  String get tplOwn => 'Image ou PDF';
 
   @override
   String get tplFromMarket => 'Depuis le marketplace';
@@ -977,7 +933,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get popShapeHoldHint =>
-      'Maintenez le stylet immobile presque une seconde après avoir terminé une ligne, un cercle, un triangle ou un rectangle.';
+      'Dessinez une forme et gardez le stylet immobile à la fin : elle se redresse. Sans le lever, déplacez-le pour l\'ajuster. Annuler rend votre trait.';
 
   @override
   String get popShapeAlwaysHint =>
@@ -1521,9 +1477,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuClearPage => 'Effacer la page';
 
   @override
-  String get menuPage => 'Page';
-
-  @override
   String get menuSearchNote => 'Rechercher dans la note';
 
   @override
@@ -1531,14 +1484,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Indexer l’écriture manuscrite (pour la rechercher)';
 
   @override
-  String get menuIndexInkUnsupported =>
-      'Indexer l’écriture manuscrite (Android/iOS uniquement)';
-
-  @override
   String get menuOcr => 'Reconnaître le texte (OCR)';
-
-  @override
-  String get menuOcrUnsupported => 'OCR (Android/iOS uniquement)';
 
   @override
   String get menuVersions => 'Historique des versions';
@@ -1556,28 +1502,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuPresent => 'Mode présentation';
 
   @override
-  String get menuHapticsOn => 'Vibration à l’écriture : activée';
-
-  @override
-  String get menuHapticsOff => 'Vibration à l’écriture : désactivée';
-
-  @override
   String get menuContinuousScroll => 'Défilement continu entre les feuilles';
 
   @override
   String get menuView => 'Affichage';
-
-  @override
-  String get menuBackup => 'Exporter la sauvegarde complète';
-
-  @override
-  String get menuRestoreBackup => 'Importer un .inklus ou une sauvegarde';
-
-  @override
-  String get menuData => 'Données';
-
-  @override
-  String get menuStats => 'Statistiques d’écriture';
 
   @override
   String get clearPageBody =>
@@ -1684,11 +1612,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String pdfImportFailed(String error) {
-    return 'Erreur d’importation du PDF : $error';
-  }
-
-  @override
   String verRestoreBody(String date) {
     return 'La note reviendra à son état du $date.\\n\\nL’état actuel est d’abord enregistré comme version locale : vous pourrez donc annuler la restauration depuis ce même historique.';
   }
@@ -1722,16 +1645,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String inkFailed(String error) {
     return 'Impossible de reconnaître l’écriture manuscrite : $error';
-  }
-
-  @override
-  String backupFailed(String error) {
-    return 'Erreur d’exportation de la sauvegarde : $error';
-  }
-
-  @override
-  String importDoneOpen(String message) {
-    return '$message. Ouvrez-le depuis la bibliothèque.';
   }
 
   @override
@@ -2031,7 +1944,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noticeStylus =>
-      'Stylet détecté : le doigt fait désormais défiler la page (activez-le dans la barre d’outils si vous voulez dessiner avec le doigt)';
+      'Stylet détecté : le doigt fait maintenant défiler la page. Modifiable dans ⋮ → Stylet et boutons';
 
   @override
   String get noticePageDeleted => 'Page supprimée';
@@ -2164,20 +2077,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get defaultNotebookTitle => 'Mon cahier';
 
   @override
-  String get createFromFile => 'Ou partez d’un fichier';
-
-  @override
-  String get createFromFileHint =>
-      'Importez un PDF ou des photos et écrivez par-dessus chaque page.';
-
-  @override
   String get createFromPdf => 'Depuis un PDF';
 
   @override
   String get createFromImages => 'Depuis des images';
-
-  @override
-  String get createFromFileRemove => 'Retirer le fichier';
 
   @override
   String createFromFilePages(int count) {
@@ -3170,4 +3073,265 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get popLineDotted => 'Pointillés';
+
+  @override
+  String get settingsSectionPen => 'Stylet';
+
+  @override
+  String get penTitle => 'Stylet et boutons';
+
+  @override
+  String get penSubtitle =>
+      'Essayez votre stylet et choisissez l’action de chaque bouton';
+
+  @override
+  String get penNone => 'Approchez le stylet de l’écran';
+
+  @override
+  String get penGeneric => 'Stylet détecté';
+
+  @override
+  String penOf(String brand) {
+    return 'Stylet détecté sur votre $brand';
+  }
+
+  @override
+  String get penTry => 'Écrivez ici et appuyez sur les boutons pour les tester';
+
+  @override
+  String penPressure(int percent) {
+    return 'Pression $percent %';
+  }
+
+  @override
+  String get penTail => 'Gomme du stylet';
+
+  @override
+  String get penButtonPrimary => 'Bouton principal';
+
+  @override
+  String get penButtonSecondary => 'Second bouton';
+
+  @override
+  String get penButtonTail => 'Bouton de l’extrémité';
+
+  @override
+  String get penHold => 'Maintenir et écrire';
+
+  @override
+  String get penClick => 'Appuyer une fois';
+
+  @override
+  String get penDouble => 'Appuyer ou toucher deux fois';
+
+  @override
+  String get penActNone => 'Rien';
+
+  @override
+  String get penActPrevious => 'Outil précédent';
+
+  @override
+  String get penActNextPen => 'Stylo suivant';
+
+  @override
+  String get penTeach => 'Un bouton ne répond pas ?';
+
+  @override
+  String get penTeachHint =>
+      'Touchez ici puis appuyez sur le bouton : Inklus l’apprendra';
+
+  @override
+  String get penLearning => 'Appuyez maintenant sur le bouton du stylet…';
+
+  @override
+  String get penDiagnostics => 'Copier le diagnostic';
+
+  @override
+  String get penDiagnosticsHint =>
+      'Modèle du stylet et ce qu’il envoie, pour signaler un problème';
+
+  @override
+  String get penDiagnosticsCopied => 'Diagnostic copié';
+
+  @override
+  String get penReset => 'Réinitialiser les boutons';
+
+  @override
+  String get penWriting => 'Écriture';
+
+  @override
+  String get penFinger => 'Écrire aussi avec le doigt';
+
+  @override
+  String get penFingerHint =>
+      'Désactivé : le doigt fait défiler la page et la paume ne laisse pas de trace';
+
+  @override
+  String get penHaptics => 'Vibration en écrivant';
+
+  @override
+  String get errPdfLocked =>
+      'Le PDF est protégé par un mot de passe. Retirez-le et réessayez';
+
+  @override
+  String get pdfNotPdf => 'Ce fichier n’est pas un PDF';
+
+  @override
+  String get pdfReading => 'Ouverture du PDF…';
+
+  @override
+  String pdfProgress(int done) {
+    return 'Page $done…';
+  }
+
+  @override
+  String pdfProgressOf(int done, int total) {
+    return 'Page $done sur $total';
+  }
+
+  @override
+  String tplPdfTitle(int count) {
+    return 'Le PDF contient $count pages';
+  }
+
+  @override
+  String get tplPdfBody =>
+      'Utilisez la première comme papier de cette page ou ajoutez-les toutes pour écrire dessus.';
+
+  @override
+  String get tplPdfFirst => 'Seulement la première';
+
+  @override
+  String get tplPdfAll => 'Tout ajouter';
+
+  @override
+  String get tplNotImageOrPdf => 'Ce fichier n’est ni une image ni un PDF';
+
+  @override
+  String get updateFailed =>
+      'Vérification impossible. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get folderNew => 'Nouveau dossier';
+
+  @override
+  String get folderEdit => 'Modifier le dossier';
+
+  @override
+  String get folderNameHint => 'Université, travail, recettes…';
+
+  @override
+  String get folderNone => 'Aucun dossier';
+
+  @override
+  String get folderMove => 'Déplacer vers un dossier';
+
+  @override
+  String folderMoved(String name) {
+    return 'Déplacé vers $name';
+  }
+
+  @override
+  String get folderTakenOut => 'Retiré du dossier';
+
+  @override
+  String get folderDelete => 'Supprimer le dossier';
+
+  @override
+  String get folderDeleteBody =>
+      'Ses cahiers ne sont pas supprimés : ils reviennent dans Mes cahiers.';
+
+  @override
+  String folderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cahiers',
+      one: '1 cahier',
+      zero: 'Aucun cahier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderOptions => 'Options du dossier';
+
+  @override
+  String get folderEmptyTitle => 'Ce dossier est vide';
+
+  @override
+  String get folderEmptyHint =>
+      'Créez un cahier ici, ou maintenez-en un et glissez-le sur le dossier.';
+
+  @override
+  String get folderAllFiled => 'Tous vos cahiers sont dans des dossiers';
+
+  @override
+  String get libNotebooks => 'Cahiers';
+
+  @override
+  String get libFilter => 'Filtrer';
+
+  @override
+  String get libEditNotebook => 'Nom et couverture';
+
+  @override
+  String get createWhat => 'Par quoi commencer ?';
+
+  @override
+  String get createPaper => 'Papier';
+
+  @override
+  String get createSticker => 'Autocollant';
+
+  @override
+  String get createStickerNone => 'Sans autocollant';
+
+  @override
+  String createStickerN(int n) {
+    return 'Autocollant $n';
+  }
+
+  @override
+  String get createPdfHint => 'Écrivez sur chaque page';
+
+  @override
+  String get createImagesHint => 'Une page par photo';
+
+  @override
+  String get popLassoShape => 'Forme';
+
+  @override
+  String get popLassoFree => 'Libre';
+
+  @override
+  String get popLassoRect => 'Rectangle';
+
+  @override
+  String get popLassoPicks => 'Sélectionne';
+
+  @override
+  String get popLassoInk => 'Écriture';
+
+  @override
+  String get popLassoHint =>
+      'Entourez ou touchez pour sélectionner ; glissez pour déplacer. À l\'extérieur, un nouveau lasso commence.';
+
+  @override
+  String get selCut => 'Couper';
+
+  @override
+  String get selMore => 'Plus d\'actions';
+
+  @override
+  String get selStraighten => 'Convertir en forme';
+
+  @override
+  String get selStraightenNone => 'Cela ne ressemble à aucune forme';
+
+  @override
+  String get settingsLicenses => 'Crédits et licences';
+
+  @override
+  String get popLassoImages => 'Images';
 }

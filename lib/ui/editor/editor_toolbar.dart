@@ -5,6 +5,7 @@ import '../../constants.dart';
 import '../../logic/canvas_controller.dart';
 import '../../logic/pen_presets.dart';
 import '../../models/stroke.dart';
+import '../theme/app_theme.dart';
 import '../theme/inklus_colors.dart';
 import '../theme/tokens.dart';
 import '../widgets/controller_selector.dart';
@@ -13,6 +14,7 @@ import 'tool_popovers.dart';
 import 'tool_visuals.dart';
 import '../../l10n/l10n.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/hand_drawn.dart';
 import '../widgets/notebook_covers.dart';
 
 /// Barra superior única del editor (sustituye al riel lateral y a la barra
@@ -77,8 +79,11 @@ class EditorToolbar extends StatelessWidget {
         Spacing.sm,
         Spacing.xs,
       ),
-      child: Material(
-        color: context.inklus.toolbar,
+      // Barra de tinta: siempre oscura, con sus menús a juego.
+      child: Theme(
+        data: _inkTheme,
+        child: Material(
+        color: context.inklus.cover,
         elevation: Elevations.raised,
         shadowColor: context.inklus.shadow,
         clipBehavior: Clip.antiAlias,
@@ -86,8 +91,7 @@ class EditorToolbar extends StatelessWidget {
           borderRadius: Radii.xlAll,
           side: BorderSide(color: context.inklus.toolbarBorder),
         ),
-        child: Container(
-          height: Sizes.editorToolbar,
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
           child: ListenableBuilder(
             listenable: Listenable.merge([
@@ -95,51 +99,74 @@ class EditorToolbar extends StatelessWidget {
               canvas.bottomBarContextNotifier,
               presets,
             ]),
-            builder: (context, _) => Row(
-              children: [
-                IconButton(
-                  tooltip: context.l10n.tbBackToLibrary,
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: onBack,
-                ),
+            builder: (context, _) {
+              final back = IconButton(
+                tooltip: context.l10n.tbBackToLibrary,
+                icon: const Icon(Icons.arrow_back),
+                onPressed: onBack,
+              );
+              final title = _TitleButton(canvas: canvas, onTap: onEditTitle);
+              Widget scroll(List<Widget> children) => Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(children: children),
+                    ),
+                  );
+              Widget row(List<Widget> children) =>
+                  SizedBox(height: Sizes.editorToolbar, child: Row(children: children));
+              // Teléfono: en una sola fila las plumas no cabían (ni se veían).
+              if (width < Breakpoints.compact) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    row([
+                      back,
+                      Expanded(child: title),
+                      _UndoRedo(canvas: canvas),
+                      ...trailing,
+                    ]),
+                    row([scroll([..._tools(context), ..._panels(context)])]),
+                  ],
+                );
+              }
+              return row([
+                back,
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: compact ? 140 : 260),
-                  child: _TitleButton(canvas: canvas, onTap: onEditTitle),
+                  child: title,
                 ),
                 const _Divider(),
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(children: _tools(context)),
-                  ),
-                ),
+                scroll(_tools(context)),
                 const _Divider(),
                 _UndoRedo(canvas: canvas),
-                _ToolbarButton(
-                  icon: Icons.view_sidebar_outlined,
-                  label: pagesOpen
-                      ? context.l10n.tbHidePages
-                      : context.l10n.tbPages,
-                  selected: pagesOpen,
-                  onTap: onTogglePages,
-                ),
-                _ToolbarButton(
-                  icon: layersOpen ? Icons.layers : Icons.layers_outlined,
-                  label: layersOpen
-                      ? context.l10n.tbHideLayers
-                      : context.l10n.tbLayers,
-                  selected: layersOpen,
-                  onTap: onToggleLayers,
-                ),
+                ..._panels(context),
                 ...trailing,
-              ],
-            ),
+              ]);
+            },
           ),
         ),
       ),
       ),
+      ),
     );
   }
+
+  List<Widget> _panels(BuildContext context) => [
+        _ToolbarButton(
+          icon: Icons.view_sidebar_outlined,
+          label: pagesOpen ? context.l10n.tbHidePages : context.l10n.tbPages,
+          selected: pagesOpen,
+          onTap: onTogglePages,
+        ),
+        _ToolbarButton(
+          icon: layersOpen ? Icons.layers : Icons.layers_outlined,
+          label: layersOpen ? context.l10n.tbHideLayers : context.l10n.tbLayers,
+          selected: layersOpen,
+          onTap: onToggleLayers,
+        ),
+      ];
+
+  static final ThemeData _inkTheme = AppTheme.dark();
 
   List<Widget> _tools(BuildContext context) {
     final tool = canvas.tool;
@@ -152,12 +179,7 @@ class EditorToolbar extends StatelessWidget {
         ToolType.eraser,
         (c) => EraserPopover(canvas: canvas),
       ),
-      _ToolbarButton(
-        icon: ToolVisuals.icon(ToolType.lasso),
-        label: ToolVisuals.label(context, ToolType.lasso),
-        selected: tool == ToolType.lasso,
-        onTap: () => canvas.setTool(ToolType.lasso),
-      ),
+      _toolWithOptions(context, ToolType.lasso, (c) => LassoPopover(canvas: canvas)),
       _toolWithOptions(
         context,
         ToolType.text,
@@ -204,8 +226,7 @@ class EditorToolbar extends StatelessWidget {
                 slot + 1,
               ),
         selected: showing,
-        inkColor: preset.color,
-        inkSize: preset.size,
+        pen: preset,
         onTap: () {
           if (showing) {
             showAnchoredPopover<void>(
@@ -412,31 +433,29 @@ class _UndoRedo extends StatelessWidget {
       );
 }
 
-/// Botón de la barra: icono con fondo tonal cuando está activo y, para las
-/// plumas, una barrita con el color de tinta.
+/// Botón de la barra: icono con fondo de marcatextos cuando está activo; las
+/// plumas se dibujan y la que se usa sobresale.
 class _ToolbarButton extends StatelessWidget {
   const _ToolbarButton({
     required this.icon,
     required this.label,
     required this.onTap,
     this.selected = false,
-    this.inkColor,
-    this.inkSize,
+    this.pen,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool selected;
-  final Color? inkColor;
 
-  /// Grosor del trazo: el indicador de tinta crece con él (3–7 dp).
-  final double? inkSize;
+  /// Pluma que se dibuja en lugar del icono (con su forma, tinta y grosor).
+  final PenPreset? pen;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colors;
-    final fg = selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant;
+    final fg = selected ? context.inklus.onMarker : scheme.onSurface;
     return Semantics(
       button: true,
       selected: selected,
@@ -454,34 +473,20 @@ class _ToolbarButton extends StatelessWidget {
               width: Sizes.minTouch,
               height: Sizes.minTouch,
               decoration: BoxDecoration(
-                color: selected ? scheme.primaryContainer : Colors.transparent,
+                color: !selected
+                    ? Colors.transparent
+                    // Una tinta amarilla se perdería sobre el marcatextos.
+                    : pen != null
+                        ? context.inklus.onCover.withValues(alpha: 0.28)
+                        : context.inklus.marker,
                 borderRadius: Radii.mdAll,
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Icon(icon, size: Sizes.toolIcon, color: fg),
-                  if (inkColor != null)
-                    Positioned(
-                      bottom: 3,
-                      child: Container(
-                        width: 20,
-                        height: (inkSize == null ? 4.0 : 2.0 + inkSize! * 0.35)
-                            .clamp(3.0, 7.0),
-                        decoration: BoxDecoration(
-                          color: inkColor,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(Radii.pill),
-                          ),
-                          border: Border.all(
-                            color: scheme.outlineVariant,
-                            width: 0.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              child: switch (pen) {
+                final p? => CustomPaint(
+                    painter: PenPainter(tool: p.tool, ink: p.color, size: p.size, raised: selected),
+                  ),
+                null => Icon(icon, size: Sizes.toolIcon, color: fg),
+              },
             ),
           ),
         ),

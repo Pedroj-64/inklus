@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'inklus_colors.dart';
@@ -29,13 +30,30 @@ abstract final class AppTheme {
       brightness: brightness,
       // fidelity: respeta el tono de la marca (tonalSpot lo vira a violeta).
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-      // Neutros cálidos (papel) en claro; grafito en oscuro.
-      surface: isDark ? const Color(0xFF1B1C1F) : const Color(0xFFF7F5F0),
-    ).copyWith(error: extra.danger);
+    ).copyWith(
+      error: extra.danger,
+      primary: isDark ? const Color(0xFF9DB4FF) : const Color(0xFF2F5BE0),
+      // Lo seleccionado se marca con marcatextos, como en los apuntes.
+      secondaryContainer: isDark ? const Color(0xFF5C4A12) : const Color(0xFFFFE08A),
+      onSecondaryContainer: isDark ? const Color(0xFFFFE9AE) : extra.onMarker,
+      primaryContainer: isDark ? const Color(0xFF5C4A12) : const Color(0xFFFFE08A),
+      onPrimaryContainer: isDark ? const Color(0xFFFFE9AE) : extra.onMarker,
+      // Papel azulado y hojas blancas; de noche, tinta azul en vez de gris.
+      surface: isDark ? const Color(0xFF12162E) : const Color(0xFFF1F5FF),
+      onSurface: isDark ? const Color(0xFFE8ECFF) : const Color(0xFF1A2257),
+      onSurfaceVariant: isDark ? const Color(0xFFB4BCE0) : const Color(0xFF4A5488),
+      outlineVariant: isDark ? const Color(0xFF343C69) : const Color(0xFFC6D1F2),
+      surfaceContainerLowest: isDark ? const Color(0xFF0D1024) : Colors.white,
+      surfaceContainerLow: isDark ? const Color(0xFF1A1F3D) : Colors.white,
+      surfaceContainer: isDark ? const Color(0xFF1E2444) : Colors.white,
+      surfaceContainerHigh: isDark ? const Color(0xFF252B50) : Colors.white,
+      surfaceContainerHighest: isDark ? const Color(0xFF2E355F) : const Color(0xFFE1E9FF),
+    );
 
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      fontFamily: 'Lato',
       brightness: brightness,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -53,13 +71,19 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: false,
+        // La barra puede ser transparente: el sistema no adivina bien el contraste.
+        systemOverlayStyle: (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+            .copyWith(statusBarColor: Colors.transparent),
         titleTextStyle: text.titleLarge,
       ),
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLow,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: Radii.lgAll),
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.mdAll,
+          side: BorderSide(color: scheme.outlineVariant, width: 1.5),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerHigh,
@@ -130,8 +154,9 @@ abstract final class AppTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
+        backgroundColor: extra.marker,
+        foregroundColor: extra.onMarker,
+        extendedTextStyle: text.titleMedium,
         shape: const RoundedRectangleBorder(borderRadius: Radii.lgAll),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -150,10 +175,13 @@ abstract final class AppTheme {
   static TextTheme _textTheme(TextTheme base, ColorScheme scheme) {
     TextStyle? t(TextStyle? s, double size, FontWeight w, {double? height}) =>
         s?.copyWith(fontSize: size, fontWeight: w, height: height, color: scheme.onSurface);
+    // Títulos a mano (Caveat es menuda: pide ~1,4× el tamaño de Lato).
+    TextStyle? hand(TextStyle? s, double size) =>
+        t(s, size, FontWeight.w700, height: 1.1)?.copyWith(fontFamily: 'Caveat', letterSpacing: 0);
     return base.copyWith(
-      displaySmall: t(base.displaySmall, 34, FontWeight.w600),
-      headlineMedium: t(base.headlineMedium, 28, FontWeight.w600),
-      headlineSmall: t(base.headlineSmall, 24, FontWeight.w600),
+      displaySmall: hand(base.displaySmall, 48),
+      headlineMedium: hand(base.headlineMedium, 42),
+      headlineSmall: hand(base.headlineSmall, 34),
       titleLarge: t(base.titleLarge, 20, FontWeight.w600),
       titleMedium: t(base.titleMedium, 16, FontWeight.w600),
       titleSmall: t(base.titleSmall, 14, FontWeight.w600),

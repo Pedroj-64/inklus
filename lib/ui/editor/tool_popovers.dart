@@ -174,6 +174,56 @@ class EraserPopover extends StatelessWidget {
   }
 }
 
+/// Cómo se rodea y qué se queda dentro del lazo.
+class LassoPopover extends StatelessWidget {
+  const LassoPopover({super.key, required this.canvas});
+
+  final CanvasController canvas;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ListenableBuilder(
+      listenable: canvas,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SectionTitle(l.popLassoShape),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: false, icon: const Icon(Icons.gesture), label: Text(l.popLassoFree)),
+              ButtonSegment(value: true, icon: const Icon(Icons.highlight_alt), label: Text(l.popLassoRect)),
+            ],
+            selected: {canvas.lassoRect},
+            onSelectionChanged: (v) => canvas.setLassoRect(v.first),
+          ),
+          const SizedBox(height: Spacing.lg),
+          _SectionTitle(l.popLassoPicks),
+          Wrap(
+            spacing: Spacing.sm,
+            children: [
+              for (final (target, label) in [
+                (LassoTarget.ink, l.popLassoInk),
+                (LassoTarget.images, l.popLassoImages),
+                (LassoTarget.text, l.toolText),
+              ])
+                FilterChip(
+                  label: Text(label),
+                  selected: canvas.lassoTargets.contains(target),
+                  onSelected: (_) => canvas.toggleLassoTarget(target),
+                ),
+            ],
+          ),
+          const SizedBox(height: Spacing.sm),
+          Text(l.popLassoHint, style: context.text.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
 /// Solo color (texto, rellenar).
 class ColorPopover extends StatelessWidget {
   const ColorPopover({super.key, required this.canvas, required this.presets});
@@ -451,7 +501,8 @@ class _SizeDot extends StatelessWidget {
         height: Sizes.minTouch,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: selected ? context.colors.primaryContainer : null,
+          color: selected ? context.colors.surfaceContainerHighest : null,
+          border: selected ? Border.all(color: context.colors.primary, width: 2) : null,
         ),
         alignment: Alignment.center,
         child: Container(

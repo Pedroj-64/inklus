@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+import '../theme/inklus_colors.dart';
+
 /// Marca de Inklus: una plumilla estilizada sobre una gota de tinta.
 /// Vectorial (CustomPainter): nítida a cualquier tamaño y sin dependencias.
 class InklusLogo extends StatelessWidget {
@@ -10,22 +13,22 @@ class InklusLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label: 'Inklus',
       child: CustomPaint(
         size: Size.square(size),
-        painter: _LogoPainter(ink: scheme.primary, nib: scheme.onPrimary),
+        painter: _LogoPainter(ink: AppTheme.seed, nib: context.inklus.paper, marker: context.inklus.marker),
       ),
     );
   }
 }
 
 class _LogoPainter extends CustomPainter {
-  _LogoPainter({required this.ink, required this.nib});
+  _LogoPainter({required this.ink, required this.nib, required this.marker});
 
   final Color ink;
   final Color nib;
+  final Color marker;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -33,6 +36,19 @@ class _LogoPainter extends CustomPainter {
     // Fondo: squircle con la tinta de marca.
     final bg = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * 0.28));
     canvas.drawRRect(bg, Paint()..color = ink);
+
+    // El trazo de marcatextos del icono de la app.
+    canvas.drawPath(
+      Path()
+        ..moveTo(s * 0.50, s * 0.80)
+        ..cubicTo(s * 0.20, s * 0.98, s * 0.42, s * 0.72, s * 0.62, s * 0.84)
+        ..quadraticBezierTo(s * 0.74, s * 0.90, s * 0.84, s * 0.76),
+      Paint()
+        ..color = marker
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.08
+        ..strokeCap = StrokeCap.round,
+    );
 
     // Plumilla: rombo alargado con ranura y respiradero.
     final nibPath = Path()

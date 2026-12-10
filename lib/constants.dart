@@ -18,7 +18,7 @@ import 'models/stroke.dart';
 /// Variante ligera (sin reconocimiento de escritura): `--dart-define=INKLUS_LITE=true`.
 const bool kLiteBuild = bool.fromEnvironment('INKLUS_LITE');
 
-const String kAppVersion = '3.0.0';
+const String kAppVersion = '3.1.0';
 
 /// Idioma fijo SOLO para las capturas de pantalla (`tool/screenshots`) y los
 /// tests; la app real sigue el idioma del sistema.
@@ -58,13 +58,13 @@ const Color kPaperColorLight = Color(0xFFFEFDF9);
 
 /// Fondo del escritorio en modo claro.
 /// Debe ser lo suficientemente oscuro para que el papel blanco se distinga.
-const Color kDeskColorLight = Color(0xFFE4E1DA);
+const Color kDeskColorLight = Color(0xFFD9E1F7);
 
 /// Fondo de la hoja en modo oscuro.
 const Color kPaperColorDark = Color(0xFF4A4A4A);
 
 /// Fondo del escritorio en modo oscuro.
-const Color kDeskColorDark = Color(0xFF16171A);
+const Color kDeskColorDark = Color(0xFF0D1024);
 
 /// Fondo del scaffold en modo claro.
 const Color kScaffoldLight = Color(0xFFEFEDE8);

@@ -54,6 +54,23 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('editor en teléfono: la barra cabe y las plumas se ven', (tester) async {
+    tester.view.physicalSize = const Size(360, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('es'),
+      localizationsDelegates: kLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: HomeScreen(note: Note.newBlank(), notebookId: 'nb'),
+    ));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Resaltador').hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('crear cuaderno', (tester) => check(tester, const CreateNotebookScreen(notebookCount: 1)));
 
   testWidgets('marketplace', (tester) => check(tester, const MarketplaceScreen()));

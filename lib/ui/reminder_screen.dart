@@ -156,7 +156,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.notifications_none,
+              sticker: 'clock',
               title: context.l10n.remEmptyTitle,
               message: context.l10n.remEmptyBody,
             ),

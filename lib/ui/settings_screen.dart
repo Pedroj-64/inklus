@@ -17,6 +17,7 @@ import '../services/storage_service.dart';
 import '../services/study_modules.dart';
 import '../l10n/l10n.dart';
 import '../theme_controller.dart';
+import 'pen_screen.dart';
 import 'reminder_screen.dart';
 import 'study/migrate_screen.dart';
 import 'theme/inklus_colors.dart';
@@ -83,6 +84,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: on,
                   onChanged: LowPowerMode.set,
                 ),
+              ),
+            ]),
+            SectionLabel(context.l10n.settingsSectionPen),
+            SectionCard(children: [
+              SettingsTile(
+                icon: Icons.draw_outlined,
+                title: context.l10n.penTitle,
+                subtitle: context.l10n.penSubtitle,
+                onTap: () => _push(const PenScreen()),
               ),
             ]),
             SectionLabel(context.l10n.settingsSectionModules),
@@ -201,6 +211,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: context.l10n.settingsSourceTitle,
                   subtitle: context.l10n.settingsSourceSubtitle,
                   onTap: () => _open(kSourceCodeUrl),
+                ),
+                SettingsTile(
+                  icon: Icons.attribution_outlined,
+                  title: context.l10n.settingsLicenses,
+                  onTap: () => showLicensePage(context: context, applicationName: 'Inklus', applicationVersion: kAppVersion),
                 ),
                 SettingsTile(
                   icon: Icons.bug_report_outlined,
@@ -486,7 +501,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _checkUpdatesNow() async {
     final l10n = context.l10n;
     setState(() => _busy = true);
-    final info = await UpdateService.check(force: true);
+    final UpdateInfo? info;
+    try {
+      info = await UpdateService.check(force: true);
+    } catch (_) {
+      if (mounted) setState(() => _busy = false);
+      _snack(l10n.updateFailed);
+      return;
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     if (info == null) {
