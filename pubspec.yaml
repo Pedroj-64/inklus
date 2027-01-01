@@ -37,7 +37,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   perfect_freehand: ^2.5.2+1
   path_provider: ^2.1.6
-  file_picker: ^13.4.1
+  file_picker: ^13.6.3
   pdf: ^3.13.0
   google_sign_in: ^7.2.0
   googleapis: ^19.0.0
