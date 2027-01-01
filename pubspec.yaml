@@ -43,7 +43,7 @@ dependencies:
   googleapis: ^19.0.0
   _discoveryapis_commons: ^1.0.7
   http: ^1.6.0
-  archive: ^4.0.9
+  archive: ^4.8.3
   share_plus: ^13.3.0
   google_mlkit_text_recognition: ^1.0.3
   google_mlkit_digital_ink_recognition: ^1.0.3
